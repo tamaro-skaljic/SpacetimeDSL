@@ -12,8 +12,8 @@
 
 Authoritative reference to transform **SpacetimeDB** Rust Server Modules to use **SpacetimeDSL**.
 
-- **SpacetimeDSL** version **0.28.0**
-- **SpacetimeDB** version **2.15.0**
+- **SpacetimeDSL** version **0.29.0**
+- **SpacetimeDB** version **2.17.0**
 
 Upgrading from an earlier release? See [`MIGRATION.md`](MIGRATION.md).
 
