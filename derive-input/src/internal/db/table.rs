@@ -55,8 +55,11 @@ impl SpacetimeDBTableVisibility {
 }
 
 impl Index {
+    /// Maps an index once `ColumnArgs::parse` has paired it with `#[unique]` and `#[primary_key]`,
+    /// which `IndexArg::table_handle_method` needs.
     pub(crate) fn map(index: &IndexArg) -> Index {
         let name = index.accessor.clone();
+        let table_handle_method = index.table_handle_method().clone();
         let is_unique = index.is_unique;
         let r#type = match &index.kind {
             SpacetimeIndexType::Direct { column } => {
@@ -88,6 +91,7 @@ impl Index {
 
         Index {
             name,
+            table_handle_method,
             is_unique,
             index_type: r#type,
         }

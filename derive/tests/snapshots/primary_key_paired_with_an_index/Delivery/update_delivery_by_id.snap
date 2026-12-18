@@ -1,0 +1,75 @@
+---
+source: derive/src/characterization_tests.rs
+---
+impl<T: crate::spacetimedsl::WriteContext> crate::spacetimedsl::DSL<'_, T> {
+    #[allow(clippy::needless_lifetimes, clippy::too_many_arguments)]
+    /**
+
+Try to update a `Delivery` row of the `delivery` table whose value matches the value from the unique single-column hash index on the `id` column.
+
+# Foreign keys
+
+Fails with `ReferenceIntegrityViolation` unless each of these columns references a row whenever its value changes:
+
+- `recipient_id`: a row of the `recipient` table (`self`), or `0`*/
+    pub fn update_delivery_by_id<'a>(
+        &'a self,
+        delivery: Delivery,
+    ) -> Result<Delivery, crate::spacetimedsl::error::SpacetimeDSLError> {
+        use crate::spacetimedsl::Wrapper;
+        use ::spacetimedb::{CtxDbRead, CtxDbWrite, Table as _};
+        let mut delivery = delivery;
+        let mut the_same_or_another_delivery: Option<Delivery> = None;
+        let recipient_id = delivery.get_recipient_id().value();
+        if recipient_id.ne(&0) {
+            if the_same_or_another_delivery.is_none() {
+                the_same_or_another_delivery = match self
+                    .db()
+                    .delivery()
+                    .id()
+                    .find(delivery.get_id().value())
+                {
+                    Some(delivery) => Some(delivery),
+                    None => {
+                        return Err(crate::spacetimedsl::error::SpacetimeDSLError::NotFoundError {
+                            table_name: "delivery".into(),
+                            column_names_and_row_values: format!(
+                                "{{ id : {} }}", delivery.get_id().value()
+                            )
+                                .into(),
+                        });
+                    }
+                };
+            }
+            if the_same_or_another_delivery
+                .as_ref()
+                .expect(
+                    "the stored row is looked up by its primary key before the row to write is compared with it",
+                )
+                .get_recipient_id()
+                .ne(&delivery.get_recipient_id())
+            {
+                match self::RecipientTable::get_by_primary_key(
+                    &crate::spacetimedsl::read_only_dsl(self.ctx()),
+                    delivery.get_recipient_id(),
+                ) {
+                    Ok(_) => {}
+                    Err(_) => {
+                        return Err(
+                            crate::spacetimedsl::error::SpacetimeDSLError::ReferenceIntegrityViolation(crate::spacetimedsl::error::ReferenceIntegrityViolationError::OnCreateOrUpdate {
+                                table_name: "delivery".into(),
+                                create_or_update: crate::spacetimedsl::error::CreateOrUpdate::Update,
+                                column_names_and_row_values: format!(
+                                    "{{ recipient_id : {} }}", recipient_id
+                                )
+                                    .into(),
+                            }),
+                        );
+                    }
+                };
+            }
+        }
+        let delivery = self.db().delivery().id().update(delivery);
+        Ok(delivery)
+    }
+}

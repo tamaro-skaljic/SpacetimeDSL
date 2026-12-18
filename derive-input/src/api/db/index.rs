@@ -6,6 +6,11 @@ pub struct Index {
     /// The accessor of the index: the `accessor` of an `index(...)` of the table, or the name
     /// of the field for an index declared on the field.
     pub name: Ident,
+    /// The method through which SpacetimeDB's table handle and view handle reach the index, and
+    /// which the names of its DSL methods take: the column's name for an index that SpacetimeDB
+    /// makes unique on one column, such as `email` for `index(accessor = by_email, ...)` paired
+    /// with a `#[unique]` or `#[primary_key]` column `email`, and `name` otherwise.
+    pub table_handle_method: Ident,
     /// Whether no two rows share a value of the index: a `#[primary_key]` or `#[unique]`
     /// field, or a multi-column index named in `#[dsl(unique_index(name = ...))]`.
     pub is_unique: bool,

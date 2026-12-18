@@ -1,0 +1,189 @@
+---
+source: derive/src/characterization_tests.rs
+---
+// Documentation appended to the struct:
+///
+/// # Foreign keys of the `delivery` table
+///
+/// - `recipient_id` references the `id` column of the `recipient` table (`self`).
+///   - On delete: `Delete`
+///   - On soft delete: none, the `recipient` table is not soft-deletable
+
+/// The type through which the tables on the other side of this table's foreign keys
+/// reach it.
+#[doc(hidden)]
+pub struct DeliveryTable;
+impl crate::spacetimedsl::internal::AcceptedTable for delivery__TableHandle {}
+impl crate::spacetimedsl::internal::HasDeleteMethod for DeliveryTable {}
+impl crate::spacetimedsl::internal::IsSoftDeletable for DeliveryTable {}
+const _: () = {
+    const _: () = {
+        #[diagnostic::on_unimplemented(
+            message = "the `recipient` table can't be referenced, because it has no accepted `#[spacetimedsl::dsl]`",
+            label = "fix the `#[spacetimedsl::dsl]` of the `recipient` table first, or add one"
+        )]
+        trait RecipientTableIsAccepted {
+            const HOLDS: () = ();
+        }
+        #[diagnostic::do_not_recommend]
+        impl<T: crate::spacetimedsl::internal::AcceptedTable> RecipientTableIsAccepted
+        for T {}
+        const _: () = <self::recipient__TableHandle as RecipientTableIsAccepted>::HOLDS;
+    };
+    const _: () = {
+        #[diagnostic::on_unimplemented(
+            message = "the `recipient` table has no `#[referenced_by]` naming the `delivery` table",
+            label = "the `recipient` table doesn't know about this foreign key",
+            note = "add `#[referenced_by(path = …, table = delivery)]` to the primary key column of the `recipient` table, or remove this `#[foreign_key]`"
+        )]
+        trait ReferencedByTheDeliveryTable {
+            const HOLDS: () = ();
+        }
+        #[diagnostic::do_not_recommend]
+        impl<
+            T: crate::spacetimedsl::internal::ReferencedBy<DeliveryTable>,
+        > ReferencedByTheDeliveryTable for T {}
+        const _: () = <self::RecipientTable as ReferencedByTheDeliveryTable>::HOLDS;
+    };
+    const _: () = {
+        #[diagnostic::on_unimplemented(
+            message = "the `recipient` table has no delete method, so `on_delete` can't apply",
+            label = "remove `on_delete`, or add `delete = true` to the `recipient`'s `#[dsl(method(...))]`"
+        )]
+        trait RecipientTableHasADeleteMethod {
+            const HOLDS: () = ();
+        }
+        #[diagnostic::do_not_recommend]
+        impl<
+            T: crate::spacetimedsl::internal::HasDeleteMethod,
+        > RecipientTableHasADeleteMethod for T {}
+        const _: () = <self::RecipientTable as RecipientTableHasADeleteMethod>::HOLDS;
+    };
+    const _: () = {
+        #[diagnostic::on_unimplemented(
+            message = "the `recipient` table is soft-deletable, so this foreign key needs `on_soft_delete`",
+            label = "add `on_soft_delete = …`, or remove `soft_delete = true` from the `recipient`'s `#[dsl(method(...))]`",
+            note = "`on_soft_delete` takes `Error`, `SoftDelete` or `Ignore`"
+        )]
+        trait RecipientTableIsNotSoftDeletable {
+            const HOLDS: () = ();
+        }
+        #[diagnostic::do_not_recommend]
+        impl<
+            T: crate::spacetimedsl::internal::IsNotSoftDeletable,
+        > RecipientTableIsNotSoftDeletable for T {}
+        const _: () = <self::RecipientTable as RecipientTableIsNotSoftDeletable>::HOLDS;
+    };
+};
+#[derive(
+    Clone,
+    Debug,
+    PartialEq,
+    PartialOrd,
+    Eq,
+    Ord,
+    Hash,
+    ::spacetimedb::SpacetimeType
+)]
+pub struct DeliveryId {
+    value: u64,
+}
+impl Default for DeliveryId {
+    fn default() -> DeliveryId {
+        DeliveryId {
+            value: Default::default(),
+        }
+    }
+}
+impl std::fmt::Display for DeliveryId {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        write!(f, "{} {{ id: {:?} }}", "DeliveryId", self.value)
+    }
+}
+impl crate::spacetimedsl::Wrapper<u64> for DeliveryId {
+    fn new(value: u64) -> Self {
+        Self { value }
+    }
+    fn value(&self) -> u64 {
+        self.value.clone()
+    }
+}
+impl From<&Delivery> for DeliveryId {
+    fn from(value: &Delivery) -> Self {
+        DeliveryId {
+            value: value.id.clone(),
+        }
+    }
+}
+impl From<&Delivery> for Option<DeliveryId> {
+    fn from(value: &Delivery) -> Option<DeliveryId> {
+        Some(DeliveryId {
+            value: value.id.clone(),
+        })
+    }
+}
+impl From<&DeliveryId> for Option<DeliveryId> {
+    fn from(value: &DeliveryId) -> Option<DeliveryId> {
+        use crate::spacetimedsl::Wrapper;
+        Some(DeliveryId::new(value.value()))
+    }
+}
+impl From<&DeliveryId> for DeliveryId {
+    fn from(value: &DeliveryId) -> Self {
+        use crate::spacetimedsl::Wrapper;
+        DeliveryId::new(value.value())
+    }
+}
+impl Delivery {
+    ///
+    pub fn get_id(&self) -> DeliveryId {
+        use crate::spacetimedsl::Wrapper;
+        DeliveryId::new(self.id.clone())
+    }
+    /**References the `id` column of the `recipient` table (`self`).
+
+- On delete: `Delete`
+- On soft delete: none, the `recipient` table is not soft-deletable*/
+    pub fn get_recipient_id(&self) -> RecipientId {
+        use crate::spacetimedsl::Wrapper;
+        RecipientId::new(self.recipient_id.clone())
+    }
+    /**References the `id` column of the `recipient` table (`self`).
+
+- On delete: `Delete`
+- On soft delete: none, the `recipient` table is not soft-deletable*/
+    pub fn set_recipient_id(
+        &mut self,
+        recipient_id: impl Into<RecipientId>,
+    ) -> RecipientId {
+        use crate::spacetimedsl::Wrapper;
+        let old_value = std::mem::replace(
+            &mut self.recipient_id,
+            recipient_id.into().value(),
+        );
+        RecipientId::new(old_value)
+    }
+    ///
+    pub fn get_deleted(&self) -> &bool {
+        use crate::spacetimedsl::Wrapper;
+        &self.deleted
+    }
+}
+///
+pub struct CreateDelivery {
+    pub recipient_id: RecipientId,
+}
+
+// Generated DSL methods:
+// RecipientTable
+// count_of_all_deliveries
+// create_delivery
+// delete_deliveries_by_recipient_id
+// delete_delivery_by_id
+// get_all_deliveries
+// get_by_primary_key
+// get_deliveries_by_recipient_id
+// get_delivery_by_id
+// soft_delete_deliveries_by_recipient_id
+// soft_delete_delivery_by_id
+// update_delivery_by_id

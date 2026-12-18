@@ -20,6 +20,7 @@ pub mod hand_written_wrapper_test;
 pub mod hash_index_test;
 pub mod hook_trait_name_test;
 pub mod mutual_reference_cascade_test;
+pub mod paired_unique_index_test;
 pub mod primary_key_foreign_key_cascade_test;
 pub mod reference_integrity_message_test;
 pub mod referenced_row_method_opt_out_test;
@@ -126,6 +127,10 @@ const TEST_GROUPS: &[(&str, TestGroup)] = &[
     (
         "cache_policy_and_canonical_names_test",
         cache_policy_and_canonical_names_test::run_tests,
+    ),
+    (
+        "paired_unique_index_test",
+        paired_unique_index_test::run_tests,
     ),
 ];
 

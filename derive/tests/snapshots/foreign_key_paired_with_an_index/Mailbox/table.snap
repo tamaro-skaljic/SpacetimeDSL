@@ -1,0 +1,193 @@
+---
+source: derive/src/characterization_tests.rs
+---
+// Documentation appended to the struct:
+///
+/// # Foreign keys of the `mailbox` table
+///
+/// - `owner_id` references the `id` column of the `owner` table (`self`).
+///   - On delete: `Delete`
+///   - On soft delete: none, the `owner` table is not soft-deletable
+
+/// The type through which the tables on the other side of this table's foreign keys
+/// reach it.
+#[doc(hidden)]
+pub struct MailboxTable;
+impl crate::spacetimedsl::internal::AcceptedTable for mailbox__TableHandle {}
+impl crate::spacetimedsl::internal::HasDeleteMethod for MailboxTable {}
+impl crate::spacetimedsl::internal::IsNotSoftDeletable for MailboxTable {}
+const _: () = {
+    const _: () = {
+        #[diagnostic::on_unimplemented(
+            message = "the `owner` table can't be referenced, because it has no accepted `#[spacetimedsl::dsl]`",
+            label = "fix the `#[spacetimedsl::dsl]` of the `owner` table first, or add one"
+        )]
+        trait OwnerTableIsAccepted {
+            const HOLDS: () = ();
+        }
+        #[diagnostic::do_not_recommend]
+        impl<T: crate::spacetimedsl::internal::AcceptedTable> OwnerTableIsAccepted
+        for T {}
+        const _: () = <self::owner__TableHandle as OwnerTableIsAccepted>::HOLDS;
+    };
+    const _: () = {
+        #[diagnostic::on_unimplemented(
+            message = "the `owner` table has no `#[referenced_by]` naming the `mailbox` table",
+            label = "the `owner` table doesn't know about this foreign key",
+            note = "add `#[referenced_by(path = …, table = mailbox)]` to the primary key column of the `owner` table, or remove this `#[foreign_key]`"
+        )]
+        trait ReferencedByTheMailboxTable {
+            const HOLDS: () = ();
+        }
+        #[diagnostic::do_not_recommend]
+        impl<
+            T: crate::spacetimedsl::internal::ReferencedBy<MailboxTable>,
+        > ReferencedByTheMailboxTable for T {}
+        const _: () = <self::OwnerTable as ReferencedByTheMailboxTable>::HOLDS;
+    };
+    const _: () = {
+        #[diagnostic::on_unimplemented(
+            message = "the `owner` table has no delete method, so `on_delete` can't apply",
+            label = "remove `on_delete`, or add `delete = true` to the `owner`'s `#[dsl(method(...))]`"
+        )]
+        trait OwnerTableHasADeleteMethod {
+            const HOLDS: () = ();
+        }
+        #[diagnostic::do_not_recommend]
+        impl<
+            T: crate::spacetimedsl::internal::HasDeleteMethod,
+        > OwnerTableHasADeleteMethod for T {}
+        const _: () = <self::OwnerTable as OwnerTableHasADeleteMethod>::HOLDS;
+    };
+    const _: () = {
+        #[diagnostic::on_unimplemented(
+            message = "the `owner` table is soft-deletable, so this foreign key needs `on_soft_delete`",
+            label = "add `on_soft_delete = …`, or remove `soft_delete = true` from the `owner`'s `#[dsl(method(...))]`",
+            note = "`on_soft_delete` takes `Error`, `SoftDelete` or `Ignore`"
+        )]
+        trait OwnerTableIsNotSoftDeletable {
+            const HOLDS: () = ();
+        }
+        #[diagnostic::do_not_recommend]
+        impl<
+            T: crate::spacetimedsl::internal::IsNotSoftDeletable,
+        > OwnerTableIsNotSoftDeletable for T {}
+        const _: () = <self::OwnerTable as OwnerTableIsNotSoftDeletable>::HOLDS;
+    };
+};
+#[derive(
+    Clone,
+    Debug,
+    PartialEq,
+    PartialOrd,
+    Eq,
+    Ord,
+    Hash,
+    ::spacetimedb::SpacetimeType
+)]
+pub struct MailboxId {
+    value: u64,
+}
+impl Default for MailboxId {
+    fn default() -> MailboxId {
+        MailboxId {
+            value: Default::default(),
+        }
+    }
+}
+impl std::fmt::Display for MailboxId {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        write!(f, "{} {{ id: {:?} }}", "MailboxId", self.value)
+    }
+}
+impl crate::spacetimedsl::Wrapper<u64> for MailboxId {
+    fn new(value: u64) -> Self {
+        Self { value }
+    }
+    fn value(&self) -> u64 {
+        self.value.clone()
+    }
+}
+impl From<&Mailbox> for MailboxId {
+    fn from(value: &Mailbox) -> Self {
+        MailboxId {
+            value: value.id.clone(),
+        }
+    }
+}
+impl From<&Mailbox> for Option<MailboxId> {
+    fn from(value: &Mailbox) -> Option<MailboxId> {
+        Some(MailboxId {
+            value: value.id.clone(),
+        })
+    }
+}
+impl From<&MailboxId> for Option<MailboxId> {
+    fn from(value: &MailboxId) -> Option<MailboxId> {
+        use crate::spacetimedsl::Wrapper;
+        Some(MailboxId::new(value.value()))
+    }
+}
+impl From<&MailboxId> for MailboxId {
+    fn from(value: &MailboxId) -> Self {
+        use crate::spacetimedsl::Wrapper;
+        MailboxId::new(value.value())
+    }
+}
+impl Mailbox {
+    ///
+    pub fn get_id(&self) -> MailboxId {
+        use crate::spacetimedsl::Wrapper;
+        MailboxId::new(self.id.clone())
+    }
+    /**References the `id` column of the `owner` table (`self`).
+
+- On delete: `Delete`
+- On soft delete: none, the `owner` table is not soft-deletable*/
+    pub fn get_owner_id(&self) -> OwnerId {
+        use crate::spacetimedsl::Wrapper;
+        OwnerId::new(self.owner_id.clone())
+    }
+    /**References the `id` column of the `owner` table (`self`).
+
+- On delete: `Delete`
+- On soft delete: none, the `owner` table is not soft-deletable*/
+    pub fn set_owner_id(&mut self, owner_id: impl Into<OwnerId>) -> OwnerId {
+        use crate::spacetimedsl::Wrapper;
+        let old_value = std::mem::replace(&mut self.owner_id, owner_id.into().value());
+        OwnerId::new(old_value)
+    }
+    ///
+    pub fn get_label(&self) -> &String {
+        use crate::spacetimedsl::Wrapper;
+        &self.label
+    }
+    ///
+    pub fn get_label_mut(&mut self) -> &mut String {
+        use crate::spacetimedsl::Wrapper;
+        &mut self.label
+    }
+    ///
+    pub fn set_label(&mut self, label: String) -> String {
+        use crate::spacetimedsl::Wrapper;
+        let old_value = std::mem::replace(&mut self.label, label);
+        old_value
+    }
+}
+///
+pub struct CreateMailbox {
+    pub owner_id: OwnerId,
+    pub label: String,
+}
+
+// Generated DSL methods:
+// OwnerTable
+// count_of_all_mailboxes
+// create_mailbox
+// delete_mailbox_by_id
+// delete_mailbox_by_owner_id
+// get_all_mailboxes
+// get_by_primary_key
+// get_mailbox_by_id
+// get_mailbox_by_owner_id
+// update_mailbox_by_id

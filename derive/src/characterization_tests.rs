@@ -229,6 +229,21 @@ fn cache_policy_and_canonical_names() {
 }
 
 #[test]
+fn unique_column_paired_with_an_index() {
+    snapshot_fixture("unique_column_paired_with_an_index");
+}
+
+#[test]
+fn primary_key_paired_with_an_index() {
+    snapshot_fixture("primary_key_paired_with_an_index");
+}
+
+#[test]
+fn foreign_key_paired_with_an_index() {
+    snapshot_fixture("foreign_key_paired_with_an_index");
+}
+
+#[test]
 fn delete_hooks_with_foreign_key_on_unique_index() {
     snapshot_fixture("delete_hooks_with_foreign_key_on_unique_index");
 }

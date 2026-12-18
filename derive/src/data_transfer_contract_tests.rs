@@ -109,6 +109,7 @@ fn the_model_holds_what_a_table_declares() {
         panic!("the table declares one multi-column index");
     };
     assert_eq!(multi_column_index.name, "owner_id_and_name");
+    assert_eq!(multi_column_index.table_handle_method, "owner_id_and_name");
     assert!(multi_column_index.is_unique);
     let IndexType::BTreeMultiColumn { columns } = &multi_column_index.index_type else {
         panic!("`owner_id_and_name` is a btree index over two columns");
@@ -561,6 +562,43 @@ fn the_model_holds_what_a_table_declares() {
     );
 }
 
+#[test]
+fn a_paired_unique_index_keeps_its_accessor_and_is_reached_through_its_column() {
+    let subscriber = parse_table(
+        quote! {
+            plural_name = subscribers,
+            method(update = true),
+        },
+        quote! {
+            #[spacetimedb::table(
+                accessor = subscriber,
+                index(accessor = by_email, hash(columns = [email])),
+                public,
+            )]
+            pub struct Subscriber {
+                #[primary_key]
+                #[auto_inc]
+                #[create_wrapper]
+                id: u64,
+
+                #[unique]
+                pub email: String,
+            }
+        },
+    );
+    visit_table(&subscriber);
+
+    let email_index = column(&subscriber, "email")
+        .spacetimedb_column
+        .single_column_index
+        .as_ref()
+        .expect("`#[unique]` pairs `email` with the `by_email` index");
+
+    assert_eq!(email_index.name, "by_email");
+    assert_eq!(email_index.table_handle_method, "email");
+    assert!(email_index.is_unique);
+}
+
 fn parse_table(args: TokenStream, item: TokenStream) -> Table {
     let derive_input: syn::DeriveInput = syn::parse2(item).expect("the fixture should be a struct");
 
@@ -628,6 +666,7 @@ fn visit_spacetimedb_table(spacetimedb_table: &SpacetimeDBTable) {
 fn visit_index(index: &Index) {
     let Index {
         name: _,
+        table_handle_method: _,
         is_unique: _,
         index_type,
     } = index;

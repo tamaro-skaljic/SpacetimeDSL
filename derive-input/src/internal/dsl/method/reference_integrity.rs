@@ -340,7 +340,7 @@ pub fn multi_column_index_checks(
                 .expect("A multi-column index column should exist in the internal columns")
         };
 
-        let index_name = &multi_column_index.name;
+        let table_handle_method = &multi_column_index.table_handle_method;
 
         // Built from the same ordered column list as the message, so the placeholder count
         // and the getter count cannot drift apart.
@@ -355,7 +355,7 @@ pub fn multi_column_index_checks(
             &action,
             singular_table_name,
             field_name_for_found_value,
-            index_name,
+            table_handle_method,
             index_column_names,
             &row_value_getters,
         );
@@ -413,7 +413,7 @@ pub fn unique_multi_column_index_check(
     action: &Action,
     singular_table_name: &Ident,
     field_name_for_found_value: &Ident,
-    index_name: &Ident,
+    table_handle_method: &Ident,
     index_column_names: &[Ident],
     row_value_getters: &[TokenStream],
 ) -> TokenStream {
@@ -425,7 +425,7 @@ pub fn unique_multi_column_index_check(
     );
 
     quote! {
-        #field_name_for_found_value = match self.db().#singular_table_name().#index_name().filter((#(#row_value_getters),*)).at_most_one() {
+        #field_name_for_found_value = match self.db().#singular_table_name().#table_handle_method().filter((#(#row_value_getters),*)).at_most_one() {
             Ok(#singular_table_name) => #singular_table_name,
             Err(_) => return Err(#unique_constraint_violation_error),
         };

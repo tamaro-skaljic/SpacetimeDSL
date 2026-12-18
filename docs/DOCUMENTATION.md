@@ -1124,6 +1124,8 @@ let identifier = dsl.get_identifier_by_entity_id(&entity)?;
 let identifier = dsl.get_identifier_by_value("PLAYER")?;
 ```
 
+A `#[unique]` or `#[primary_key]` column paired with an `index(...)` of `#[table]` on it alone, such as `index(accessor = by_email, hash(columns = [email]))` with `#[unique] email`, has one unique index, of the algorithm that the `index(...)` names. Its methods take the column's name, as **SpacetimeDB**'s table handle does: `get_subscriber_by_email`, not `get_subscriber_by_by_email`.
+
 #### By BTree Index
 
 Returns an iterator over matching rows:

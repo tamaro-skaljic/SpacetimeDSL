@@ -78,7 +78,7 @@ pub fn for_get_many(shape: &IndexShape, context: &MethodGenerationContext) -> Sp
         ..
     } = context;
 
-    let index_name = &shape.index_name;
+    let table_handle_method = &shape.table_handle_method;
     let described_as = &shape.described_as;
 
     let IndexColumnArguments {
@@ -87,7 +87,7 @@ pub fn for_get_many(shape: &IndexShape, context: &MethodGenerationContext) -> Sp
         wrapper_option_mappers,
     } = index_column_arguments(shape, &OneOrMultiple::Multiple, context);
 
-    let index_accessor = index_accessor(singular_table_name, index_name);
+    let index_accessor = index_accessor(singular_table_name, table_handle_method);
 
     // A multi-column index is filtered by the tuple of its columns.
     let method_impl = match shape.is_multi_column {
@@ -109,7 +109,7 @@ pub fn for_get_many(shape: &IndexShape, context: &MethodGenerationContext) -> Sp
         doc_comment: format!(
             "Get a `{struct_name}` iterator that contains all rows in the `{singular_table_name}` table {described_as}."
         ),
-        method_name: naming::get_by_index_method_name(plural_table_name, index_name),
+        method_name: naming::get_by_index_method_name(plural_table_name, table_handle_method),
         method_args,
         return_type: quote! {
             impl Iterator<Item = #struct_name>
@@ -130,7 +130,7 @@ pub fn for_get_one(shape: &IndexShape, context: &MethodGenerationContext) -> Spa
         ..
     } = context;
 
-    let index_name = &shape.index_name;
+    let table_handle_method = &shape.table_handle_method;
     let described_as = &shape.described_as;
     let unique_multi_column_index_hint = shape.unique_multi_column_hint;
 
@@ -140,7 +140,7 @@ pub fn for_get_one(shape: &IndexShape, context: &MethodGenerationContext) -> Spa
         wrapper_option_mappers,
     } = index_column_arguments(shape, &OneOrMultiple::One, context);
 
-    let index_accessor = index_accessor(singular_table_name, index_name);
+    let index_accessor = index_accessor(singular_table_name, table_handle_method);
 
     let method_impl = match shape.is_multi_column {
         true => {
@@ -149,7 +149,7 @@ pub fn for_get_one(shape: &IndexShape, context: &MethodGenerationContext) -> Spa
                 &Action::Get,
                 singular_table_name,
                 field_name_for_found_value,
-                index_name,
+                table_handle_method,
                 &shape.index_columns,
                 &row_value_getters,
             );
@@ -199,7 +199,7 @@ pub fn for_get_one(shape: &IndexShape, context: &MethodGenerationContext) -> Spa
         doc_comment: format!(
             "{unique_multi_column_index_hint}\n\nTry to get a `{struct_name}` from the `{singular_table_name}` table {described_as}."
         ),
-        method_name: naming::get_by_index_method_name(singular_table_name, index_name),
+        method_name: naming::get_by_index_method_name(singular_table_name, table_handle_method),
         method_args,
         return_type: runtime::error_result_type(struct_name),
         method_impl,

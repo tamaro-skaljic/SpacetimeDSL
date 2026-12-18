@@ -1,7 +1,8 @@
 //! What an index tells the generators that look rows up through it.
 //!
-//! [`IndexShape`] is the per-index analysis: its name, its columns, whether it is the
-//! primary key, and the prose fragments every generated doc comment ends with.
+//! [`IndexShape`] is the per-index analysis: the method of the table handle that reaches it,
+//! its columns, whether it is the primary key, and the prose fragments every generated doc
+//! comment ends with.
 //! [`index_column_arguments`] is the per-column analysis: the method argument, the row-value
 //! getter and the wrapper unwrapping for each column, built from one walk so the n-th of
 //! each belongs to the same column. [`lookup_argument_from_row`] and
@@ -26,13 +27,13 @@ use {
     syn::{Ident, Path, parse_str},
 };
 
-/// `self.db().<table>().<index>()`, where every index-based body starts.
-pub fn index_accessor(singular_table_name: &Ident, index_name: &Ident) -> TokenStream {
+/// `self.db().<table>().<table handle method>()`, where every index-based body starts.
+pub fn index_accessor(singular_table_name: &Ident, table_handle_method: &Ident) -> TokenStream {
     quote! {
         self
             .db()
             .#singular_table_name()
-            .#index_name()
+            .#table_handle_method()
     }
 }
 
@@ -41,7 +42,9 @@ pub fn index_accessor(singular_table_name: &Ident, index_name: &Ident) -> TokenS
 /// The four prose fragments the doc comments are built from are assembled here into the one
 /// phrase all five of them end with, so a wording change is one edit.
 pub struct IndexShape {
-    pub index_name: Ident,
+    /// The index's [`Index::table_handle_method`], which the generated code calls and the names
+    /// of the DSL methods take.
+    pub table_handle_method: Ident,
     pub index_columns: Vec<Ident>,
     pub is_multi_column: bool,
     /// Whether this is the table's primary key index.
@@ -65,8 +68,6 @@ pub struct IndexShape {
 
 impl IndexShape {
     pub fn of(index: &Index, context: &MethodGenerationContext) -> IndexShape {
-        let index_name = index.name.clone();
-
         let (index_columns, is_multi_column, value_matches, single_or_multi, on_the_columns) =
             match &index.index_type {
                 IndexType::BTreeSingleColumn { column }
@@ -96,7 +97,7 @@ impl IndexShape {
 
         let index_documentation = match is_multi_column {
             false => format!("{} index", index_kind(&index.index_type)),
-            true => format!("{} index `{index_name}`", index_kind(&index.index_type)),
+            true => format!("{} index `{}`", index_kind(&index.index_type), index.name),
         };
 
         // Only a unique index reaches the one-row generators, and only they say "unique".
@@ -122,7 +123,7 @@ impl IndexShape {
                     "Warning: The unique multi-column index feature of SpacetimeDSL is experimental.\n- It will be removed if unique multi-column indices are implemented in SpacetimeDB.\n- SpacetimeDSL is only able to enforce referential integrity if you never use the (mutating) `insert`, `update` and `delete` methods of `spacetimedb::ReducerContext` yourself."
                 }
             },
-            index_name,
+            table_handle_method: index.table_handle_method.clone(),
             index_columns,
             is_multi_column,
         }

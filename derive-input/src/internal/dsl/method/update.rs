@@ -44,7 +44,7 @@ pub fn for_update(shape: &IndexShape, context: &MethodGenerationContext) -> Spac
         ..
     } = context;
 
-    let index_name = &shape.index_name;
+    let table_handle_method = &shape.table_handle_method;
     let described_as = &shape.described_as;
     let unique_multi_column_index_hint = shape.unique_multi_column_hint;
     let is_singleton_pk = shape.is_singleton_primary_key;
@@ -207,7 +207,7 @@ pub fn for_update(shape: &IndexShape, context: &MethodGenerationContext) -> Spac
         ]),
         method_name: match is_singleton_pk {
             true => format_ident!("update_{singular_table_name}"),
-            false => format_ident!("update_{singular_table_name}_by_{index_name}"),
+            false => format_ident!("update_{singular_table_name}_by_{table_handle_method}"),
         },
         method_args,
         return_type: runtime::error_result_type(struct_name),
@@ -238,7 +238,7 @@ pub fn for_update(shape: &IndexShape, context: &MethodGenerationContext) -> Spac
             let #singular_table_name = self
                 .db()
                 .#singular_table_name()
-                .#index_name()
+                .#table_handle_method()
                 .update(#singular_table_name);
 
             #after_update_hook
