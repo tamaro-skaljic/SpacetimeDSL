@@ -12,8 +12,8 @@
 
 Authoritative reference to transform **SpacetimeDB** Rust Server Modules to use **SpacetimeDSL**.
 
-- **SpacetimeDSL** version **0.29.0**
-- **SpacetimeDB** version **2.17.0**
+- **SpacetimeDSL** version **0.30.0**
+- **SpacetimeDB** version **2.19.0**
 
 Upgrading from an earlier release? See [`MIGRATION.md`](MIGRATION.md).
 
@@ -216,7 +216,12 @@ pub struct Task {
 ```rust
 #[spacetimedb::table(accessor = my_table)]           // Private table (default)
 #[spacetimedb::table(accessor = my_table, public)]   // Public — clients can subscribe
+#[spacetimedb::table(accessor = my_table, name = "my_tables")]  // Canonical name, which the database stores, instead of one derived from the accessor
+#[spacetimedb::table(accessor = my_table, cache_policy = required_on_disk)]  // The furthest storage tier of the table's rows: required_in_memory (default), required_on_disk or no_requirement
+#[spacetimedb::table(accessor = my_table, index(accessor = by_owner, name = "my_tables_by_owner", btree(columns = [owner])))]  // An index's canonical name
 ```
+
+`#[spacetimedsl::dsl]` passes these arguments on unchanged. Its own arguments name a table and an index by their accessors, also where they have canonical names.
 
 #### Column Attributes
 
@@ -641,7 +646,7 @@ pub struct GameConfig {
 - No `#[index]` or `#[unique]` attributes (`#[foreign_key]` allowed without them here!)
 - No `index(...)` in `#[spacetimedb::table]`
 - No `#[referenced_by]` (are only allowed on `#[primary_key]` and it's generated automatically for you here)
-- Only one `#[spacetimedb::table]` attribute allowed (disallows [multiple `#[spacetimedsl::dsl]` + `#[spacetimedb::table]` pairs on the same struct](#multiple-dsl--table-on-same-struct))
+- Only one `#[spacetimedb::table]` attribute allowed (disallows [multiple `#[spacetimedsl::dsl]` + `#[spacetimedb::table]` pairs on the same struct](#multiple-spacetimedsldsl--spacetimedbtable-on-same-struct))
 
 **Example:**
 
@@ -684,7 +689,7 @@ Implement `DefaultSingleton` on the table struct. It is part of the prelude.
 > - [random](https://github.com/tamaro-skaljic/SpacetimeDSL/blob/main/src/get_random.rs),
 > - [random number generator](https://github.com/tamaro-skaljic/SpacetimeDSL/blob/main/src/get_random_number_generator.rs),
 > - [sender (user identity)](https://github.com/tamaro-skaljic/SpacetimeDSL/blob/main/src/get_sender.rs), and
-> - [timestamp]([TODO](https://github.com/tamaro-skaljic/SpacetimeDSL/blob/main/src/get_timestamp.rs)) (see https://github.com/clockworklabs/SpacetimeDB/issues/4533).
+> - [timestamp](https://github.com/tamaro-skaljic/SpacetimeDSL/blob/main/src/get_timestamp.rs) (see [SpacetimeDB#4533](https://github.com/clockworklabs/SpacetimeDB/issues/4533)).
 >
 > This is also the reason why you are only allowed to define `Option<Timestamp>` columns (even for `#[set_on_create]` columns) on `singleton(with_default)`-tables, not `Timestamp` columns.
 

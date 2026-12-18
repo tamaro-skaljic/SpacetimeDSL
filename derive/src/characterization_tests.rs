@@ -224,6 +224,11 @@ fn multiple_table_attributes() {
 }
 
 #[test]
+fn cache_policy_and_canonical_names() {
+    snapshot_fixture("cache_policy_and_canonical_names");
+}
+
+#[test]
 fn delete_hooks_with_foreign_key_on_unique_index() {
     snapshot_fixture("delete_hooks_with_foreign_key_on_unique_index");
 }

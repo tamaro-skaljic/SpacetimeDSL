@@ -1,0 +1,124 @@
+---
+source: derive/src/characterization_tests.rs
+---
+/// The type through which the tables on the other side of this table's foreign keys
+/// reach it.
+#[doc(hidden)]
+pub struct ArchivedReportTable;
+impl crate::spacetimedsl::internal::AcceptedTable for archived_report__TableHandle {}
+impl crate::spacetimedsl::internal::HasDeleteMethod for ArchivedReportTable {}
+impl crate::spacetimedsl::internal::IsNotSoftDeletable for ArchivedReportTable {}
+#[derive(
+    Clone,
+    Debug,
+    PartialEq,
+    PartialOrd,
+    Eq,
+    Ord,
+    Hash,
+    ::spacetimedb::SpacetimeType
+)]
+pub struct ArchivedReportId {
+    value: u64,
+}
+impl Default for ArchivedReportId {
+    fn default() -> ArchivedReportId {
+        ArchivedReportId {
+            value: Default::default(),
+        }
+    }
+}
+impl std::fmt::Display for ArchivedReportId {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        write!(f, "{} {{ id: {:?} }}", "ArchivedReportId", self.value)
+    }
+}
+impl crate::spacetimedsl::Wrapper<u64> for ArchivedReportId {
+    fn new(value: u64) -> Self {
+        Self { value }
+    }
+    fn value(&self) -> u64 {
+        self.value.clone()
+    }
+}
+impl From<&ArchivedReport> for ArchivedReportId {
+    fn from(value: &ArchivedReport) -> Self {
+        ArchivedReportId {
+            value: value.id.clone(),
+        }
+    }
+}
+impl From<&ArchivedReport> for Option<ArchivedReportId> {
+    fn from(value: &ArchivedReport) -> Option<ArchivedReportId> {
+        Some(ArchivedReportId {
+            value: value.id.clone(),
+        })
+    }
+}
+impl From<&ArchivedReportId> for Option<ArchivedReportId> {
+    fn from(value: &ArchivedReportId) -> Option<ArchivedReportId> {
+        use crate::spacetimedsl::Wrapper;
+        Some(ArchivedReportId::new(value.value()))
+    }
+}
+impl From<&ArchivedReportId> for ArchivedReportId {
+    fn from(value: &ArchivedReportId) -> Self {
+        use crate::spacetimedsl::Wrapper;
+        ArchivedReportId::new(value.value())
+    }
+}
+impl ArchivedReport {
+    ///
+    pub fn get_id(&self) -> ArchivedReportId {
+        use crate::spacetimedsl::Wrapper;
+        ArchivedReportId::new(self.id.clone())
+    }
+    ///
+    pub fn get_author(&self) -> &String {
+        use crate::spacetimedsl::Wrapper;
+        &self.author
+    }
+    ///
+    pub fn get_author_mut(&mut self) -> &mut String {
+        use crate::spacetimedsl::Wrapper;
+        &mut self.author
+    }
+    ///
+    pub fn set_author(&mut self, author: String) -> String {
+        use crate::spacetimedsl::Wrapper;
+        let old_value = std::mem::replace(&mut self.author, author);
+        old_value
+    }
+    ///
+    pub fn get_title(&self) -> &String {
+        use crate::spacetimedsl::Wrapper;
+        &self.title
+    }
+    ///
+    pub fn get_title_mut(&mut self) -> &mut String {
+        use crate::spacetimedsl::Wrapper;
+        &mut self.title
+    }
+    ///
+    pub fn set_title(&mut self, title: String) -> String {
+        use crate::spacetimedsl::Wrapper;
+        let old_value = std::mem::replace(&mut self.title, title);
+        old_value
+    }
+}
+///
+pub struct CreateArchivedReport {
+    pub author: String,
+    pub title: String,
+}
+
+// Generated DSL methods:
+// count_of_all_archived_reports
+// create_archived_report
+// delete_archived_report_by_author_and_title
+// delete_archived_report_by_id
+// get_all_archived_reports
+// get_archived_report_by_author_and_title
+// get_archived_report_by_id
+// get_by_primary_key
+// update_archived_report_by_id

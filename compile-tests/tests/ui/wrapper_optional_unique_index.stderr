@@ -32,16 +32,16 @@ error[E0277]: `&'a Option<spacetimedb::Timestamp>` cannot appear as an argument 
    |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ should be an integer type, `bool`, `String`, `&str`, `Identity`, `Uuid`, `Timestamp`, `ConnectionId`, `Hash` or a no-payload enum which derives `SpacetimeType`, not `&'a Option<spacetimedb::Timestamp>`
    |
    = help: the trait `for<'a> FilterableValue` is not implemented for `&'a Option<spacetimedb::Timestamp>`
-   = note: The allowed set of types are limited to integers, bool, strings, `Identity`, `Uuid`, `Timestamp`, `ConnectionId`, `Hash` and no-payload enums which derive `SpacetimeType`,
+   = note: The allowed set of types are limited to integers, bool, strings, `Identity`, `Uuid`, `Timestamp`, `ConnectionId`, `Hash`, `FileId`, `FileRef` and no-payload enums which derive `SpacetimeType`,
    = help: the following other types implement trait `FilterableValue`:
              &ConnectionId
+             &FileId
+             &FileRef
              &FunctionVisibility
              &Identity
              &Lifecycle
              &TableAccess
              &TableCachePolicy
-             &TableType
-             &bool
            and $N others
 note: required by a bound in `UniqueColumn::<Tbl, <Col as spacetimedb::table::Column>::ColType, Col>::find`
   --> $CARGO/spacetimedb-$VERSION/src/table.rs
@@ -73,16 +73,16 @@ error[E0277]: `&'a Option<spacetimedb::Timestamp>` cannot appear as an argument 
    |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ should be an integer type, `bool`, `String`, `&str`, `Identity`, `Uuid`, `Timestamp`, `ConnectionId`, `Hash` or a no-payload enum which derives `SpacetimeType`, not `&'a Option<spacetimedb::Timestamp>`
    |
    = help: the trait `for<'a> FilterableValue` is not implemented for `&'a Option<spacetimedb::Timestamp>`
-   = note: The allowed set of types are limited to integers, bool, strings, `Identity`, `Uuid`, `Timestamp`, `ConnectionId`, `Hash` and no-payload enums which derive `SpacetimeType`,
+   = note: The allowed set of types are limited to integers, bool, strings, `Identity`, `Uuid`, `Timestamp`, `ConnectionId`, `Hash`, `FileId`, `FileRef` and no-payload enums which derive `SpacetimeType`,
    = help: the following other types implement trait `FilterableValue`:
              &ConnectionId
+             &FileId
+             &FileRef
              &FunctionVisibility
              &Identity
              &Lifecycle
              &TableAccess
              &TableCachePolicy
-             &TableType
-             &bool
            and $N others
 note: required by a bound in `UniqueColumnReadOnly::<Tbl, <Col as spacetimedb::table::Column>::ColType, Col>::find`
   --> $CARGO/spacetimedb-$VERSION/src/table.rs

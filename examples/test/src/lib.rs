@@ -7,6 +7,7 @@ use {
 };
 
 pub mod after_update_hook_test;
+pub mod cache_policy_and_canonical_names_test;
 pub mod cascade_hook_error_test;
 pub mod component;
 pub mod creation_default_test;
@@ -122,6 +123,10 @@ const TEST_GROUPS: &[(&str, TestGroup)] = &[
     ),
     ("string_reference_test", string_reference_test::run_tests),
     ("after_update_hook_test", after_update_hook_test::run_tests),
+    (
+        "cache_policy_and_canonical_names_test",
+        cache_policy_and_canonical_names_test::run_tests,
+    ),
 ];
 
 /// Runs every test group, also after one of them failed, and fails with the messages of all

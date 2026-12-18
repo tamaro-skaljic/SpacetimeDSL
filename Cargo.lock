@@ -749,9 +749,9 @@ checksum = "67b1b7a3b5fe4f1376887184045fcf45c69e92af734b7aaddc05fb777b6fbd03"
 
 [[package]]
 name = "spacetime-bindings-macro-input"
-version = "2.10.1"
+version = "2.19.0"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "998afeb3a6e4095141e3651627b0b594b68130ef27453ae0f3a6b6912cf2dd81"
+checksum = "da417c0cf1e62c58808dbfc2ca882f688fe9d9f041551c107e775503c0d7065e"
 dependencies = [
  "ident_case",
  "proc-macro2",
@@ -761,9 +761,9 @@ dependencies = [
 
 [[package]]
 name = "spacetimedb"
-version = "2.17.0"
+version = "2.19.0"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "f682349e78980ce844a6ce50d459eac4e26872311d71778f7a72cdbe535e461a"
+checksum = "68353de5e7c9c80bcf5dce6f9c5b2d5385cb818e23d28163847b29dfbe8087f0"
 dependencies = [
  "anyhow",
  "bytemuck",
@@ -782,9 +782,9 @@ dependencies = [
 
 [[package]]
 name = "spacetimedb-bindings-macro"
-version = "2.17.0"
+version = "2.19.0"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "1cb9e0039298bdb2df5a48a4e47c82ef89027506ef00e5b06a128129fb4fa639"
+checksum = "5bea2e2c815dc8e9c0a437564eb9555b5cdb2dcf82a74582309305403d9c72f3"
 dependencies = [
  "heck 0.4.1",
  "humantime",
@@ -795,18 +795,18 @@ dependencies = [
 
 [[package]]
 name = "spacetimedb-bindings-sys"
-version = "2.17.0"
+version = "2.19.0"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "33d2fbcb842244b82da61c1bf16b54dae4541f374365e0eaab6ce464a7b10d05"
+checksum = "1ea764718af1a8a451b593685929e648d6b7a64ab155037c32220c18e239770f"
 dependencies = [
  "spacetimedb-primitives",
 ]
 
 [[package]]
 name = "spacetimedb-lib"
-version = "2.17.0"
+version = "2.19.0"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "073b5c7100d300ebae16210cf016db5e2dbbba01a269eebbb6468718f25db2f0"
+checksum = "d4da1a6ac1b159c9d330fa506f025e572ceb7cbbb761886468a8c57512f7149a"
 dependencies = [
  "anyhow",
  "blake3",
@@ -819,9 +819,9 @@ dependencies = [
 
 [[package]]
 name = "spacetimedb-primitives"
-version = "2.17.0"
+version = "2.19.0"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "58dfad7307a1589d893549fbf5d12b8db551ed10d6e1aba44c33a3a26011fb7a"
+checksum = "52c82e38b928bac6ff588155b348b3c3bd03f941d1b437963146bdc18c2fd6cb"
 dependencies = [
  "bitflags",
  "either",
@@ -832,18 +832,18 @@ dependencies = [
 
 [[package]]
 name = "spacetimedb-query-builder"
-version = "2.17.0"
+version = "2.19.0"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "c49e75404c713f5b5274ad993d18c3ad2f32f46d6831bbc90265f2b649ac54ad"
+checksum = "4df056d5f7d6530d01c716358ecf88ca700ec90d10d6939b26b1548475752ec7"
 dependencies = [
  "spacetimedb-lib",
 ]
 
 [[package]]
 name = "spacetimedb-sats"
-version = "2.17.0"
+version = "2.19.0"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "dbc947ed357ccd2ed7a4c34a69af40fb4c6fd208309d233c92c612cf586b7ffe"
+checksum = "966ac8a63d76b0b348bc34c3734ae254497498d1b05eec25c5a17cf25edee99a"
 dependencies = [
  "anyhow",
  "arrayvec",
@@ -869,7 +869,7 @@ dependencies = [
 
 [[package]]
 name = "spacetimedsl"
-version = "0.29.0"
+version = "0.30.0"
 dependencies = [
  "itertools 0.15.0",
  "spacetimedb",
@@ -878,7 +878,7 @@ dependencies = [
 
 [[package]]
 name = "spacetimedsl-compile-tests"
-version = "0.29.0"
+version = "0.30.0"
 dependencies = [
  "spacetimedb",
  "spacetimedsl",
@@ -896,7 +896,7 @@ dependencies = [
 
 [[package]]
 name = "spacetimedsl_blackholio"
-version = "0.29.0"
+version = "0.30.0"
 dependencies = [
  "log",
  "spacetimedb",
@@ -905,7 +905,7 @@ dependencies = [
 
 [[package]]
 name = "spacetimedsl_derive"
-version = "0.29.0"
+version = "0.30.0"
 dependencies = [
  "ident_case",
  "insta",
@@ -918,7 +918,7 @@ dependencies = [
 
 [[package]]
 name = "spacetimedsl_derive-input"
-version = "0.29.0"
+version = "0.30.0"
 dependencies = [
  "ident_case",
  "itertools 0.15.0",
@@ -931,7 +931,7 @@ dependencies = [
 
 [[package]]
 name = "spacetimedsl_test"
-version = "0.29.0"
+version = "0.30.0"
 dependencies = [
  "log",
  "spacetimedb",
