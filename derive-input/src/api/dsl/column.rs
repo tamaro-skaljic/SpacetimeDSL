@@ -59,7 +59,7 @@ pub struct SpacetimeDSLColumnMethodsForUniqueIndex {
 /// The DSL methods of an index several rows can share a value of.
 #[derive(Clone)]
 pub struct SpacetimeDSLColumnMethodsForIndex {
-    /// `get_<plural_name>_by_<index>`, which returns every row with the value.
+    /// `get_<plural_accessor>_by_<index>`, which returns every row with the value.
     pub get_many: SpacetimeDSLMethod,
     /// `Some` when the table has a delete method.
     pub delete_many: Option<SpacetimeDSLMethod>,

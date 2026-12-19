@@ -30,17 +30,17 @@ pub enum SpacetimeDSLTableKind {
     Normal {
         /// `plural_accessor = ...`, used in the names of the methods which return many rows,
         /// such as `get_all_entities`.
-        plural_name: Ident,
+        plural_accessor: Ident,
     },
     /// `#[dsl(singleton)]` or `#[dsl(singleton(with_default))]`. A singleton has no
-    /// `plural_name`: it holds one row, so no method returns many.
+    /// `plural_accessor`: it holds one row, so no method returns many.
     Singleton(SingletonKind),
 }
 
 /// What `#[spacetimedsl::dsl]` declares for the struct.
 #[derive(Clone)]
 pub struct SpacetimeDSLTable {
-    /// Whether the table is an ordinary table, with its `plural_name`, or a singleton.
+    /// Whether the table is an ordinary table, with its `plural_accessor`, or a singleton.
     pub kind: SpacetimeDSLTableKind,
     /// `method(update = ...)`, which every `#[dsl]` states.
     pub has_update_method: bool,
@@ -149,9 +149,9 @@ pub struct SpacetimeDSLTableMethods {
     /// `None` on a `SingletonKind::WithDefault` table: its row is written by
     /// `upsert_<table>`, so it has no create method and no `Create<Table>` argument struct.
     pub create: Option<SpacetimeDSLMethod>,
-    /// `get_all_<plural_name>`. `None` on a singleton.
+    /// `get_all_<plural_accessor>`. `None` on a singleton.
     pub get_all: Option<SpacetimeDSLMethod>,
-    /// `count_of_all_<plural_name>`. `None` on a singleton.
+    /// `count_of_all_<plural_accessor>`. `None` on a singleton.
     pub get_count: Option<SpacetimeDSLMethod>,
     /// The cascade entry points the tables named in `#[referenced_by(...)]` call when a row
     /// of this table is removed. `None` when no table references this one, or when this table

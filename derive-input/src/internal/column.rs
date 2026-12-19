@@ -80,7 +80,7 @@ pub fn try_parse(
         reject_primary_key_prefixed_with_table_name(
             &rust_field.name,
             is_primary_key,
-            &spacetimedb_table.singular_name,
+            &spacetimedb_table.accessor,
         )?;
 
         if spacetimedsl_table.is_singleton() {
@@ -111,7 +111,7 @@ pub fn try_parse(
             .map(|index| {
                 unique_indices
                     .iter()
-                    .find(|unique_index| unique_index.accessor == index.name)
+                    .find(|unique_index| unique_index.accessor == index.accessor)
                     .expect("a multi-column index is unique because a `unique_index` names it")
             });
 
@@ -125,7 +125,7 @@ pub fn try_parse(
         )?;
 
         let internal_column = InternalColumn {
-            spacetimedb_table_singular_name: spacetimedb_table.singular_name.clone(),
+            spacetimedb_table_singular_name: spacetimedb_table.accessor.clone(),
             rust_field_visibility: rust_field.visibility.clone(),
             rust_field_name: rust_field.name.clone(),
             rust_field_type_name_or_path: rust_field.type_name_or_path.clone(),

@@ -1,5 +1,5 @@
 use {
-    crate::api::db::{index::Index, reducer::ScheduledReducer},
+    crate::api::db::{function::ScheduledFunction, index::Index},
     syn::Ident,
 };
 
@@ -7,14 +7,14 @@ use {
 #[derive(Clone)]
 pub struct SpacetimeDBTable {
     /// The `accessor` of the table, such as `entity`.
-    pub singular_name: Ident,
+    pub accessor: Ident,
     /// Whether clients can read the table.
     pub visibility: SpacetimeDBTableVisibility,
     /// The indices which cover more than one column, in declaration order. An index covering
     /// one column is held by that column's `SpacetimeDBColumn::single_column_index` instead.
     pub multi_column_indices: Vec<Index>,
     /// `Some` for a table with `scheduled(...)`.
-    pub scheduled_reducer: Option<ScheduledReducer>,
+    pub scheduled_function: Option<ScheduledFunction>,
 }
 
 /// Whether clients can read the table.

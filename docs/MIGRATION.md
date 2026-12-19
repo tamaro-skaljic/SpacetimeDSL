@@ -21,15 +21,29 @@ What changes for a module, or for a crate building on `spacetimedsl_derive-input
 
 ### For crates building on `spacetimedsl_derive-input`
 
+#### Fields that hold an accessor are named after it
+
+| 0.29                                            | 0.30                                                |
+| ----------------------------------------------- | --------------------------------------------------- |
+| `Index::name`                                   | `Index::accessor`                                   |
+| `SpacetimeDBTable::singular_name`               | `SpacetimeDBTable::accessor`                        |
+| `SpacetimeDSLTableKind::Normal { plural_name }` | `SpacetimeDSLTableKind::Normal { plural_accessor }` |
+| `ForeignKey::table_name`                        | `ForeignKey::table_accessor`                        |
+| `ReferencingTable::table_name`                  | `ReferencingTable::table_accessor`                  |
+
+#### `ScheduledFunction` replaces `ScheduledReducer`
+
+A scheduled table calls a reducer or a procedure, so `api::db::reducer::ScheduledReducer { reducer_path }` became `api::db::function::ScheduledFunction { function_path }`, and `SpacetimeDBTable::scheduled_reducer` became `scheduled_function`.
+
 #### `SpacetimeDSLTable::deprecation_warnings`
 
 `SpacetimeDSLTable::deprecation_warnings: TokenStream` holds a deprecation warning at each `#[spacetimedsl::dsl]` argument written in a deprecated form, which names its replacement, and is empty when there is none. Emit it once per table at module level, as `spacetimedsl_derive` does, so that the deprecated forms warn.
 
 #### `Index::table_handle_method`
 
-`api::db::index::Index` gained `table_handle_method: Ident`, the method through which **SpacetimeDB**'s table handle and view handle reach the index. Call the index through it rather than through `Index::name`, which stays the accessor.
+`api::db::index::Index` gained `table_handle_method: Ident`, the method through which **SpacetimeDB**'s table handle and view handle reach the index. Call the index through it rather than through `Index::accessor`.
 
-The two differ where a `#[unique]` or `#[primary_key]` column is paired with an `index(...)` of `#[table]` on it alone, which **SpacetimeDB** makes one unique index: `index(accessor = by_email, hash(columns = [email]))` with `#[unique] email` has the `name` `by_email` and the `table_handle_method` `email`. **SpacetimeDSL** names the DSL methods of such an index after it: see [By Unique Column](DOCUMENTATION.md#by-unique-column).
+The two differ where a `#[unique]` or `#[primary_key]` column is paired with an `index(...)` of `#[table]` on it alone, which **SpacetimeDB** makes one unique index: `index(accessor = by_email, hash(columns = [email]))` with `#[unique] email` has the `accessor` `by_email` and the `table_handle_method` `email`. **SpacetimeDSL** names the DSL methods of such an index after it: see [By Unique Column](DOCUMENTATION.md#by-unique-column).
 
 ## 0.25 → 0.26
 

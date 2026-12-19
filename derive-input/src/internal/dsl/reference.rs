@@ -29,7 +29,7 @@ impl ReferencingTable {
             }
 
             let mut path_value: Option<Path> = None;
-            let mut table_name: Option<Ident> = None;
+            let mut table_accessor: Option<Ident> = None;
 
             attr.parse_nested_meta(|meta| {
                 match_meta!(match meta {
@@ -38,8 +38,8 @@ impl ReferencingTable {
                         path_value = Some(meta.value()?.parse()?);
                     }
                     table => {
-                        check_duplicate(&table_name, &meta)?;
-                        table_name = Some(meta.value()?.parse()?);
+                        check_duplicate(&table_accessor, &meta)?;
+                        table_accessor = Some(meta.value()?.parse()?);
                     }
                 });
 
@@ -49,21 +49,21 @@ impl ReferencingTable {
             let path_value =
                 path_value.ok_or_else(|| error::missing_referenced_by_path(&attr.meta))?;
 
-            let table_name =
-                table_name.ok_or_else(|| error::missing_referenced_by_table(&attr.meta))?;
+            let table_accessor =
+                table_accessor.ok_or_else(|| error::missing_referenced_by_table(&attr.meta))?;
 
             // A second attribute naming the same table, whatever path it spells, would repeat
             // the table's pairing import, which does not compile, and its cascade call.
             if referencing_tables
                 .iter()
-                .any(|referencing_table| referencing_table.table_name == table_name)
+                .any(|referencing_table| referencing_table.table_accessor == table_accessor)
             {
-                return Err(error::repeated_referenced_by(&table_name));
+                return Err(error::repeated_referenced_by(&table_accessor));
             }
 
             referencing_tables.push(ReferencingTable {
                 path: path_value,
-                table_name,
+                table_accessor,
             });
         }
 

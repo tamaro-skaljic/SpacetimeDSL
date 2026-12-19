@@ -1,7 +1,7 @@
 use {
     crate::api::db::{
+        function::ScheduledFunction,
         index::{Index, IndexType},
-        reducer::ScheduledReducer,
         table::{SpacetimeDBTable, SpacetimeDBTableVisibility},
     },
     spacetime_bindings_macro_input::table::{
@@ -21,23 +21,23 @@ impl SpacetimeDBTable {
         multi_column_indices: Vec<Index>,
         dsl_unique_index_names: &BTreeSet<Ident>,
     ) -> SpacetimeDBTable {
-        let singular_name = table.accessor.unraw();
+        let accessor = table.accessor.unraw();
         let visibility = SpacetimeDBTableVisibility::map(&table.access);
-        let scheduled_reducer = table.scheduled.as_ref().map(ScheduledReducer::map);
+        let scheduled_function = table.scheduled.as_ref().map(ScheduledFunction::map);
 
         let multi_column_indices = multi_column_indices
             .into_iter()
             .map(|index| Index {
-                is_unique: index.is_unique || dsl_unique_index_names.contains(&index.name),
+                is_unique: index.is_unique || dsl_unique_index_names.contains(&index.accessor),
                 ..index
             })
             .collect();
 
         SpacetimeDBTable {
-            singular_name,
+            accessor,
             visibility,
             multi_column_indices,
-            scheduled_reducer,
+            scheduled_function,
         }
     }
 }
@@ -58,7 +58,7 @@ impl Index {
     /// Maps an index once `ColumnArgs::parse` has paired it with `#[unique]` and `#[primary_key]`,
     /// which `IndexArg::table_handle_method` needs.
     pub(crate) fn map(index: &IndexArg) -> Index {
-        let name = index.accessor.clone();
+        let accessor = index.accessor.clone();
         let table_handle_method = index.table_handle_method().clone();
         let is_unique = index.is_unique;
         let r#type = match &index.kind {
@@ -90,7 +90,7 @@ impl Index {
         };
 
         Index {
-            name,
+            accessor,
             table_handle_method,
             is_unique,
             index_type: r#type,
@@ -98,10 +98,10 @@ impl Index {
     }
 }
 
-impl ScheduledReducer {
-    fn map(scheduled: &ScheduledArg) -> ScheduledReducer {
-        ScheduledReducer {
-            reducer_path: scheduled.reducer_or_procedure.clone(),
+impl ScheduledFunction {
+    fn map(scheduled: &ScheduledArg) -> ScheduledFunction {
+        ScheduledFunction {
+            function_path: scheduled.reducer_or_procedure.clone(),
         }
     }
 }

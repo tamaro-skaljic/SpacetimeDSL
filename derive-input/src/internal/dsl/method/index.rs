@@ -98,7 +98,11 @@ impl IndexShape {
 
         let index_documentation = match is_multi_column {
             false => format!("{} index", index_kind(&index.index_type)),
-            true => format!("{} index `{}`", index_kind(&index.index_type), index.name),
+            true => format!(
+                "{} index `{}`",
+                index_kind(&index.index_type),
+                index.accessor
+            ),
         };
 
         // Only a unique index reaches the one-row generators, and only they say "unique".

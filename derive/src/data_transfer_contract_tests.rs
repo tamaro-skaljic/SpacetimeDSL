@@ -14,8 +14,8 @@ use {
         Column, Table,
         db::{
             column::SpacetimeDBColumn,
+            function::ScheduledFunction,
             index::{Index, IndexType},
-            reducer::ScheduledReducer,
             table::{SpacetimeDBTable, SpacetimeDBTableVisibility},
         },
         dsl::{
@@ -99,16 +99,16 @@ fn the_model_holds_what_a_table_declares() {
     assert_eq!(gadget.primary_key_column.rust_field.name, "id");
 
     let spacetimedb_table = &gadget.spacetimedb_table;
-    assert_eq!(spacetimedb_table.singular_name, "gadget");
+    assert_eq!(spacetimedb_table.accessor, "gadget");
     assert!(matches!(
         spacetimedb_table.visibility,
         SpacetimeDBTableVisibility::Public
     ));
-    assert!(spacetimedb_table.scheduled_reducer.is_none());
+    assert!(spacetimedb_table.scheduled_function.is_none());
     let [multi_column_index] = spacetimedb_table.multi_column_indices.as_slice() else {
         panic!("the table declares one multi-column index");
     };
-    assert_eq!(multi_column_index.name, "owner_id_and_name");
+    assert_eq!(multi_column_index.accessor, "owner_id_and_name");
     assert_eq!(multi_column_index.table_handle_method, "owner_id_and_name");
     assert!(multi_column_index.is_unique);
     let IndexType::BTreeMultiColumn { columns } = &multi_column_index.index_type else {
@@ -117,10 +117,10 @@ fn the_model_holds_what_a_table_declares() {
     assert_eq!(columns, &["owner_id", "name"]);
 
     let spacetimedsl_table = &gadget.spacetimedsl_table;
-    let SpacetimeDSLTableKind::Normal { plural_name } = &spacetimedsl_table.kind else {
+    let SpacetimeDSLTableKind::Normal { plural_accessor } = &spacetimedsl_table.kind else {
         panic!("`gadget` is not a singleton");
     };
-    assert_eq!(plural_name, "gadgets");
+    assert_eq!(plural_accessor, "gadgets");
     assert!(spacetimedsl_table.has_update_method);
     assert!(spacetimedsl_table.has_delete_method);
     let soft_delete_marker = spacetimedsl_table
@@ -147,7 +147,7 @@ fn the_model_holds_what_a_table_declares() {
     let [referencing_table] = spacetimedsl_table.referencing_tables.as_slice() else {
         panic!("one table references the table");
     };
-    assert_eq!(referencing_table.table_name, "part");
+    assert_eq!(referencing_table.table_accessor, "part");
     let pairing = spacetimedsl_table.pairing.to_string();
     for fact in [
         "impl crate :: spacetimedsl :: internal :: AcceptedTable for gadget__TableHandle { }",
@@ -239,7 +239,7 @@ fn the_model_holds_what_a_table_declares() {
         .foreign_key
         .as_ref()
         .expect("`owner_id` has `#[foreign_key]`");
-    assert_eq!(foreign_key.table_name, "owner");
+    assert_eq!(foreign_key.table_accessor, "owner");
     assert_eq!(foreign_key.primary_key_column_name, "id");
     assert_eq!(
         foreign_key.on_delete_strategy,
@@ -509,7 +509,7 @@ fn the_model_holds_what_a_table_declares() {
     let cleanup_timer = parse_table(
         quote! { plural_accessor = cleanup_timers, method(update = false) },
         quote! {
-            #[spacetimedb::table(accessor = cleanup_timer, scheduled(run_cleanup))]
+            #[spacetimedb::table(accessor = cleanup_timer, scheduled(crate::timers::send_reminder))]
             pub struct CleanupTimer {
                 #[primary_key]
                 #[auto_inc]
@@ -526,14 +526,16 @@ fn the_model_holds_what_a_table_declares() {
         cleanup_timer.spacetimedb_table.visibility,
         SpacetimeDBTableVisibility::Private
     ));
-    assert!(
+    assert_eq!(
         cleanup_timer
             .spacetimedb_table
-            .scheduled_reducer
+            .scheduled_function
             .as_ref()
-            .expect("the table declares `scheduled(run_cleanup)`")
-            .reducer_path
-            .is_ident("run_cleanup")
+            .expect("the table declares `scheduled(crate::timers::send_reminder)`, a procedure")
+            .function_path
+            .to_token_stream()
+            .to_string(),
+        "crate :: timers :: send_reminder"
     );
     assert!(!cleanup_timer.spacetimedsl_table.has_update_method);
 
@@ -598,7 +600,7 @@ fn a_paired_unique_index_keeps_its_accessor_and_is_reached_through_its_column() 
         .as_ref()
         .expect("`#[unique]` pairs `email` with the `by_email` index");
 
-    assert_eq!(email_index.name, "by_email");
+    assert_eq!(email_index.accessor, "by_email");
     assert_eq!(email_index.table_handle_method, "email");
     assert!(email_index.is_unique);
 }
@@ -637,12 +639,16 @@ fn a_deprecated_argument_means_what_its_accessor_form_does_and_warns_with_its_re
     );
     visit_table(&seat);
 
-    let SpacetimeDSLTableKind::Normal { plural_name } = &seat.spacetimedsl_table.kind else {
+    let SpacetimeDSLTableKind::Normal { plural_accessor } = &seat.spacetimedsl_table.kind else {
         panic!("`seat` is not a singleton");
     };
-    assert_eq!(plural_name, "seats");
+    assert_eq!(plural_accessor, "seats");
     for index in &seat.spacetimedb_table.multi_column_indices {
-        assert!(index.is_unique, "`{}` is unique in either form", index.name);
+        assert!(
+            index.is_unique,
+            "`{}` is unique in either form",
+            index.accessor
+        );
     }
 
     let deprecation_warnings = seat.spacetimedsl_table.deprecation_warnings.to_string();
@@ -712,22 +718,22 @@ fn visit_rust_visibility(visibility: &RustVisibility) {
 
 fn visit_spacetimedb_table(spacetimedb_table: &SpacetimeDBTable) {
     let SpacetimeDBTable {
-        singular_name: _,
+        accessor: _,
         visibility,
         multi_column_indices,
-        scheduled_reducer,
+        scheduled_function,
     } = spacetimedb_table;
 
     match visibility {
         SpacetimeDBTableVisibility::Public | SpacetimeDBTableVisibility::Private => {}
     }
     multi_column_indices.iter().for_each(visit_index);
-    if let Some(ScheduledReducer { reducer_path: _ }) = scheduled_reducer {}
+    if let Some(ScheduledFunction { function_path: _ }) = scheduled_function {}
 }
 
 fn visit_index(index: &Index) {
     let Index {
-        name: _,
+        accessor: _,
         table_handle_method: _,
         is_unique: _,
         index_type,
@@ -758,7 +764,7 @@ fn visit_spacetimedsl_table(spacetimedsl_table: &SpacetimeDSLTable) {
     } = spacetimedsl_table;
 
     match kind {
-        SpacetimeDSLTableKind::Normal { plural_name: _ } => {}
+        SpacetimeDSLTableKind::Normal { plural_accessor: _ } => {}
         SpacetimeDSLTableKind::Singleton(
             SingletonKind::WithoutDefault | SingletonKind::WithDefault,
         ) => {}
@@ -774,7 +780,7 @@ fn visit_spacetimedsl_table(spacetimedsl_table: &SpacetimeDSLTable) {
     }
     for ReferencingTable {
         path: _,
-        table_name: _,
+        table_accessor: _,
     } in referencing_tables
     {}
     if let Some(CreateDSLMethodArg {
@@ -867,7 +873,7 @@ fn visit_spacetimedsl_column(spacetimedsl_column: &SpacetimeDSLColumn) {
     }
     if let Some(ForeignKey {
         path: _,
-        table_name: _,
+        table_accessor: _,
         primary_key_column_name: _,
         on_delete_strategy,
         on_soft_delete_strategy,

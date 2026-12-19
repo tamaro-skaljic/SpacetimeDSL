@@ -40,7 +40,7 @@ pub fn cascade_into(
     this_table: &Ident,
     item: &Ident,
 ) -> TokenStream {
-    let referencing_table_name = &referencing_table.table_name;
+    let referencing_table_name = &referencing_table.table_accessor;
     let referencing_table_type = table_type_path(&referencing_table.path, referencing_table_name);
     let check_name = naming::foreign_key_back_check_name(referencing_table_name, this_table);
 
@@ -114,7 +114,7 @@ fn facts(context: &MethodGenerationContext) -> TokenStream {
             .map(|referencing_table| {
                 let referenced_by = runtime::referenced_by_trait(&table_type_path(
                     &referencing_table.path,
-                    &referencing_table.table_name,
+                    &referencing_table.table_accessor,
                 ));
 
                 quote! {
@@ -156,7 +156,7 @@ fn checks_of_referenced_tables(
     for (referenced_table, columns_with_foreign_key) in foreign_key_columns_by_referenced_table {
         for column in columns_with_foreign_key {
             let foreign_key = foreign_key_of(column);
-            let span = foreign_key.table_name.span();
+            let span = foreign_key.table_accessor.span();
             let referenced_table_type = table_type_path(&foreign_key.path, referenced_table);
 
             checks.push(check(
@@ -219,7 +219,7 @@ fn gates_of_referencing_tables(context: &MethodGenerationContext) -> Vec<TokenSt
         .referencing_tables
         .iter()
         .map(|referencing_table| {
-            let referencing_table_name = &referencing_table.table_name;
+            let referencing_table_name = &referencing_table.table_accessor;
 
             check(
                 referencing_table_name.span(),
@@ -295,7 +295,7 @@ fn foreign_key_back_checks(context: &MethodGenerationContext) -> Vec<TokenStream
         .referencing_tables
         .iter()
         .map(|referencing_table| {
-            let referencing_table_name = &referencing_table.table_name;
+            let referencing_table_name = &referencing_table.table_accessor;
             let check_name =
                 naming::foreign_key_back_check_name(referencing_table_name, this_table);
             let words::Words { message, label, .. } =

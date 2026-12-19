@@ -50,7 +50,7 @@ impl ForeignKey {
             }
 
             let mut path_value: Option<Path> = None;
-            let mut table_name: Option<Ident> = None;
+            let mut table_accessor: Option<Ident> = None;
             let mut primary_key_column_name: Option<Ident> = None;
             let mut on_delete_strategy = None;
             let mut on_soft_delete_strategy = None;
@@ -63,8 +63,8 @@ impl ForeignKey {
                         path_value = Some(meta.value()?.parse()?);
                     }
                     table => {
-                        check_duplicate(&table_name, &meta)?;
-                        table_name = Some(meta.value()?.parse()?);
+                        check_duplicate(&table_accessor, &meta)?;
+                        table_accessor = Some(meta.value()?.parse()?);
                     }
                     column => {
                         check_duplicate(&primary_key_column_name, &meta)?;
@@ -95,8 +95,8 @@ impl ForeignKey {
             let path_value =
                 path_value.ok_or_else(|| error::missing_foreign_key_path(&attr.meta))?;
 
-            let table_name =
-                table_name.ok_or_else(|| error::missing_foreign_key_table(&attr.meta))?;
+            let table_accessor =
+                table_accessor.ok_or_else(|| error::missing_foreign_key_table(&attr.meta))?;
 
             let primary_key_column_name = primary_key_column_name
                 .ok_or_else(|| error::missing_foreign_key_column(&attr.meta))?;
@@ -168,7 +168,7 @@ impl ForeignKey {
 
             foreign_key_value = Some(ForeignKey {
                 path: path_value,
-                table_name,
+                table_accessor,
                 primary_key_column_name,
                 on_delete_strategy,
                 on_soft_delete_strategy,

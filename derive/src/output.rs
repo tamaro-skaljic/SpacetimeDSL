@@ -140,7 +140,7 @@ pub fn build(input: &Table, pass: DSLAttributePass) -> syn::Result<GeneratedOutp
         }
     }
 
-    let table_type = table_type_name(&input.spacetimedb_table.singular_name);
+    let table_type = table_type_name(&input.spacetimedb_table.accessor);
 
     for strategies in &input
         .spacetimedsl_methods

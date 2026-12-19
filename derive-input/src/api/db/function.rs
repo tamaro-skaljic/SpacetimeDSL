@@ -5,8 +5,8 @@ use syn::Path;
 ///
 /// SpacetimeDSL does not read it itself; it is kept for crates building on this one.
 #[derive(Clone)]
-pub struct ScheduledReducer {
+pub struct ScheduledFunction {
     /// The path of the reducer or procedure as written, such as `run_cleanup` or
     /// `crate::timers::send_reminder`.
-    pub reducer_path: Path,
+    pub function_path: Path,
 }

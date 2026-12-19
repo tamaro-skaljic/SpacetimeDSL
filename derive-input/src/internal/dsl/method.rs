@@ -344,7 +344,7 @@ fn foreign_key_columns_by_referenced_table(
         };
 
         let columns_of_the_referenced_table = columns_by_referenced_table
-            .entry(&foreign_key.table_name)
+            .entry(&foreign_key.table_accessor)
             .or_default();
 
         if let Some(first_column) = columns_of_the_referenced_table.first() {

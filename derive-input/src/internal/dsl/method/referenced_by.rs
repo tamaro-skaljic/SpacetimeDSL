@@ -117,7 +117,7 @@ pub fn for_referenced_by(
     let primary_key_values_of_rows_to_delete =
         cascade_binding::primary_key_values_of_rows_to_delete();
 
-    let singular_table_name = &spacetimedb_table.singular_name;
+    let singular_table_name = &spacetimedb_table.accessor;
     let primary_key_column_type = &primary_key_column.rust_field_type_name_or_path;
 
     let function_name =
@@ -178,7 +178,7 @@ pub fn for_referenced_by(
 
     for referencing_table in &spacetimedsl_table.referencing_tables {
         let referencing_table_path = &referencing_table.path;
-        let referencing_table_type = table_type_name(&referencing_table.table_name);
+        let referencing_table_type = table_type_name(&referencing_table.table_accessor);
         let cascade = cascade_into(referencing_table, singular_table_name, &cascade_method_name);
 
         let referencing_table_call = quote! {

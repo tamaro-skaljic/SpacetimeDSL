@@ -56,10 +56,10 @@ impl<'a> MethodGenerationContext<'a> {
         internal_columns: &'a [InternalColumn],
         primary_key_column: &'a InternalColumn,
     ) -> MethodGenerationContext<'a> {
-        let singular_table_name = spacetimedb_table.singular_name.clone();
+        let singular_table_name = spacetimedb_table.accessor.clone();
         let primary_key_column_name = primary_key_column.rust_field_name.clone();
         let plural_table_name = match &spacetimedsl_table.kind {
-            SpacetimeDSLTableKind::Normal { plural_name } => plural_name.clone(),
+            SpacetimeDSLTableKind::Normal { plural_accessor } => plural_accessor.clone(),
             SpacetimeDSLTableKind::Singleton(_) => singular_table_name.clone(),
         };
 

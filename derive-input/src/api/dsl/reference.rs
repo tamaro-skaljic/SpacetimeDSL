@@ -7,5 +7,5 @@ pub struct ReferencingTable {
     /// The module of the referencing table, from `path = ...`.
     pub path: Path,
     /// The accessor of the referencing table, from `table = ...`.
-    pub table_name: Ident,
+    pub table_accessor: Ident,
 }

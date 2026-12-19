@@ -136,8 +136,8 @@ fn assign_indices(table_args: &TableArgs, column_names: &[&Ident]) -> syn::Resul
         {
             return Err(error::multiple_single_column_indices_on_column(
                 column_name,
-                &index.name,
-                &second_index.name,
+                &index.accessor,
+                &second_index.accessor,
             ));
         }
 
@@ -169,8 +169,8 @@ fn dsl_unique_index_names(dsl_data: &DSLData, multi_column_indices: &[Index]) ->
             dsl_data
                 .unique_indices
                 .iter()
-                .any(|unique_index| unique_index.accessor == index.name)
+                .any(|unique_index| unique_index.accessor == index.accessor)
         })
-        .map(|index| index.name.clone())
+        .map(|index| index.accessor.clone())
         .collect()
 }

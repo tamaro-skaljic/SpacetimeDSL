@@ -186,7 +186,7 @@ pub fn for_referenced_row_methods(
                 &referenced_primary_key,
             );
             let referenced_row_type =
-                spacetimedb::table_row_type(&foreign_key.path, &foreign_key.table_name);
+                spacetimedb::table_row_type(&foreign_key.path, &foreign_key.table_accessor);
 
             // The value which references no row finds none, as create and update treat it,
             // even where the referenced table holds a row under that key.
@@ -194,7 +194,7 @@ pub fn for_referenced_row_methods(
                 reference_integrity::value_referencing_no_row(column_type_kind).map(
                     |value_referencing_no_row| {
                         let not_found_error = runtime::not_found_error(
-                            &foreign_key.table_name.to_string(),
+                            &foreign_key.table_accessor.to_string(),
                             &message::single_column_and_value(
                                 &foreign_key.primary_key_column_name,
                                 &value_referencing_no_row,

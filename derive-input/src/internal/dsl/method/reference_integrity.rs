@@ -133,7 +133,7 @@ pub fn referenced_row_lookup(
     primary_key: &TokenStream,
 ) -> TokenStream {
     let referenced_table_path = &foreign_key.path;
-    let referenced_table_type = naming::table_type_name(&foreign_key.table_name);
+    let referenced_table_type = naming::table_type_name(&foreign_key.table_accessor);
     let get_by_primary_key = naming::get_by_primary_key_method_name();
 
     quote! {
@@ -153,7 +153,7 @@ pub fn reference_integrity_checks_on_create(
     columns: &[InternalColumn],
 ) -> Vec<TokenStream> {
     reference_integrity_checks(columns, false, |column, foreign_key| {
-        let referencing_table_name = &spacetimedb_table.singular_name;
+        let referencing_table_name = &spacetimedb_table.accessor;
         let referencing_table_name_as_string = referencing_table_name.to_string();
         let referencing_table_column_name = &column.rust_field_name;
         let referencing_table_column_getter_name =
@@ -263,7 +263,7 @@ pub fn reference_integrity_checks_on_update(
     primary_key_column: &InternalColumn,
     is_singleton: bool,
 ) -> Vec<TokenStream> {
-    let referencing_table_name = &spacetimedb_table.singular_name;
+    let referencing_table_name = &spacetimedb_table.accessor;
     let stored_row_lookup = look_up_the_stored_row(
         referencing_table_name,
         field_name_for_found_value,

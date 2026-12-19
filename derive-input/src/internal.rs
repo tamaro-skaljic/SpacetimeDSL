@@ -376,7 +376,7 @@ fn validate(parsed: ParsedDSLArguments, args: &proc_macro2::TokenStream) -> syn:
         })
     } else {
         SpacetimeDSLTableKind::Normal {
-            plural_name: plural_accessor_argument
+            plural_accessor: plural_accessor_argument
                 .ok_or_else(|| error::missing_plural_accessor(args))?
                 .accessor,
         }
