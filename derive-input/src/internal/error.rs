@@ -231,6 +231,34 @@ pub fn unknown_unique_index(unique_index_accessor: &Ident, declared_indices: &[&
     )
 }
 
+pub fn unique_index_on_single_column_index(
+    unique_index: &AccessorArgument,
+    column: &Ident,
+) -> Error {
+    let accessor = &unique_index.accessor;
+
+    Error::new_spanned(
+        accessor,
+        format!(
+            "`{accessor}` is an index over the one column `{column}`, which `unique_index` doesn't make unique! Put `#[unique]` on `{column}`, which makes `{accessor}` unique, and remove `unique_index({unique_index})`."
+        ),
+    )
+}
+
+pub fn unique_index_on_unique_single_column_index(
+    unique_index: &AccessorArgument,
+    column: &Ident,
+) -> Error {
+    let accessor = &unique_index.accessor;
+
+    Error::new_spanned(
+        accessor,
+        format!(
+            "`{accessor}` is an index over the one column `{column}`, which is unique already! Remove `unique_index({unique_index})`."
+        ),
+    )
+}
+
 pub fn repeated_unique_index(unique_index: &AccessorArgument) -> Error {
     Error::new_spanned(
         &unique_index.accessor,

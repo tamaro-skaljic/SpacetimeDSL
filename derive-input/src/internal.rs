@@ -18,7 +18,11 @@ use {
         },
     },
     proc_macro2::Span,
-    spacetime_bindings_macro_input::{match_meta, sym, table::TableArgs, util::check_duplicate},
+    spacetime_bindings_macro_input::{
+        match_meta, sym,
+        table::{IndexType, TableArgs},
+        util::check_duplicate,
+    },
     std::collections::{BTreeMap, BTreeSet},
     syn::{
         Ident,
@@ -62,7 +66,7 @@ pub fn try_parse(
         reject_unique_index_on_singleton(&dsl_data.unique_indices, &table_args)?;
     }
 
-    reject_unknown_or_repeated_unique_indices(&dsl_data.unique_indices, &table_args)?;
+    reject_unknown_single_column_or_repeated_unique_indices(&dsl_data.unique_indices, &table_args)?;
 
     table::try_parse(input, dsl_data, &table_args, &column_args)
 }
@@ -92,9 +96,10 @@ fn reject_unique_index_on_singleton(
     ))
 }
 
-/// `unique_index(accessor = …)` makes an index declared in `#[table]` unique, so it has to
-/// name one of those, and each only once.
-fn reject_unknown_or_repeated_unique_indices(
+/// `unique_index(accessor = …)` makes an index over several columns declared in `#[table]`
+/// unique, so it has to name one of those, and each only once. **SpacetimeDB** makes an
+/// index over one column unique itself, through `#[unique]` on that column.
+fn reject_unknown_single_column_or_repeated_unique_indices(
     unique_indices: &[AccessorArgument],
     table_args: &TableArgs,
 ) -> syn::Result<()> {
@@ -105,11 +110,24 @@ fn reject_unknown_or_repeated_unique_indices(
         .collect();
 
     for (position, unique_index_argument) in unique_indices.iter().enumerate() {
-        if !declared_indices.contains(&&unique_index_argument.accessor) {
+        let Some(index) = table_args
+            .indices
+            .iter()
+            .find(|index| index.accessor == unique_index_argument.accessor)
+        else {
             return Err(error::unknown_unique_index(
                 &unique_index_argument.accessor,
                 &declared_indices,
             ));
+        };
+
+        if let Some(column) = single_column_of(&index.kind) {
+            return Err(match index.is_unique {
+                true => {
+                    error::unique_index_on_unique_single_column_index(unique_index_argument, column)
+                }
+                false => error::unique_index_on_single_column_index(unique_index_argument, column),
+            });
         }
 
         if unique_indices[..position]
@@ -121,6 +139,17 @@ fn reject_unknown_or_repeated_unique_indices(
     }
 
     Ok(())
+}
+
+/// The column of an index over one column, `None` for an index over several.
+fn single_column_of(kind: &IndexType) -> Option<&Ident> {
+    match kind {
+        IndexType::BTree { columns } | IndexType::Hash { columns } => match columns.as_slice() {
+            [column] => Some(column),
+            _ => None,
+        },
+        IndexType::Direct { column } => Some(column),
+    }
 }
 
 fn try_parse_dsl(args: &proc_macro2::TokenStream) -> syn::Result<DSLData> {

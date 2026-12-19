@@ -1,0 +1,5 @@
+error: `by_isbn` is an index over the one column `isbn`, which `unique_index` doesn't make unique! Put `#[unique]` on `isbn`, which makes `by_isbn` unique, and remove `unique_index(accessor = by_isbn)`.
+  --> tests/ui/unique_index_on_single_column_index.rs:11:33
+   |
+11 |         unique_index(accessor = by_isbn),
+   |                                 ^^^^^^^
