@@ -2,7 +2,7 @@
 
 # SpacetimeDSL Feature Reference
 
-SpacetimeDSL is the first and only SpacetimeDB Rust Server Module meta-framework. It is a procedural macro crate that provides an ergonomic DSL for SpacetimeDB, generates type-safe CRUD operations, enforces referential integrity, and adds features missing from vanilla SpacetimeDB: foreign keys with cascade strategies, unique multi-column indices, before/after hooks, wrapper types, automatic accessors, smart defaults, and rich error types. This document is a comprehensive, self-contained feature reference for LLM coding agents working with SpacetimeDSL.
+SpacetimeDSL is the first and only SpacetimeDB Rust Server Module meta-framework. It is a procedural macro crate that provides an ergonomic DSL for SpacetimeDB, generates type-safe CRUD operations, enforces referential integrity, and adds features missing from vanilla SpacetimeDB: foreign keys with cascade strategies, unique multi-column indices, before/after hooks, wrapper types, automatic getters and setters, smart defaults, and rich error types. This document is a comprehensive, self-contained feature reference for LLM coding agents working with SpacetimeDSL.
 
 ## Installation & Setup
 
@@ -32,7 +32,7 @@ The prelude provides these types and functions:
 - `SpacetimeDSLError`, `ReferenceIntegrityViolationError` — error types
 - `hook` — hook attribute macro
 - `WriteContext`, `ReadContext` — context traits
-- `GetAuth`, `GetSender`, `GetTimestamp`, `GetConnectionId`, `GetModuleIdentity`, `GetRandom`, `GetRandomNumberGenerator`, `GetImmutableDatabase`, `GetMutableDatabase`, `AsReducerContext`, `AsViewContext`, `AsAnonymousViewContext` — context accessor traits
+- `GetAuth`, `GetSender`, `GetTimestamp`, `GetConnectionId`, `GetModuleIdentity`, `GetRandom`, `GetRandomNumberGenerator`, `GetImmutableDatabase`, `GetMutableDatabase`, `AsReducerContext`, `AsViewContext`, `AsAnonymousViewContext` — traits for the parts of a context
 - `Itertools` — re-exported from `itertools` crate
 
 ### Cross-Module Imports
@@ -106,7 +106,7 @@ pub struct Task {
 use spacetimedb::{table, reducer, Table, ReducerContext, Identity, Timestamp};
 use spacetimedsl::prelude::*;
 
-#[dsl(plural_name = users, method(update = true, delete = true))]
+#[dsl(plural_accessor = users, method(update = true, delete = true))]
 #[table(accessor = user, public)]
 pub struct User {
     #[primary_key]
@@ -120,7 +120,7 @@ pub struct User {
     pub online: bool,
 }
 
-#[dsl(plural_name = messages, method(update = false))]
+#[dsl(plural_accessor = messages, method(update = false))]
 #[table(accessor = message, public)]
 pub struct Message {
     #[primary_key]
@@ -133,7 +133,7 @@ pub struct Message {
     sent: Timestamp,
 }
 
-#[dsl(plural_name = tasks, method(update = true, delete = true))]
+#[dsl(plural_accessor = tasks, method(update = true, delete = true))]
 #[table(accessor = task, public)]
 pub struct Task {
     #[primary_key]
@@ -264,7 +264,7 @@ DSL does not do anything special with `ScheduleAt` columns — use standard Spac
 ```rust
 use spacetimedb::{table, reducer, ReducerContext, ScheduleAt, Timestamp};
 
-#[dsl(plural_name = cleanup_jobs, method(update = false))]
+#[dsl(plural_accessor = cleanup_jobs, method(update = false))]
 #[table(accessor = cleanup_job, scheduled(cleanup_expired))]
 pub struct CleanupJob {
     #[primary_key]
@@ -433,7 +433,7 @@ fn helper<T: ReadContext>(dsl: &DSL<'_, T>) -> Result<(), SpacetimeDSLError> {
 Every `#[dsl]` attribute requires a `method(...)` configuration:
 
 ```rust
-#[dsl(plural_name = entities, method(update = true, delete = true))]
+#[dsl(plural_accessor = entities, method(update = true, delete = true))]
 ```
 
 Rules:
@@ -458,12 +458,16 @@ Compile-time validation:
 
 ```rust
 #[dsl(
-    plural_name = entities,
+    plural_accessor = entities,
     method(update = true, delete = true),
-    unique_index(name = some_index),
+    unique_index(accessor = some_index),
     hook(before(insert, update, delete), after(insert, update, delete)),
 )]
-#[table(accessor = entity, public)]
+#[table(
+    accessor = entity,
+    index(accessor = some_index, btree(columns = [some_column, another_column])),
+    public,
+)]
 pub struct Entity {
     // columns...
 }
@@ -476,18 +480,18 @@ Use the short form `#[dsl]` — not `#[spacetimedsl::dsl]` — in all code.
 The `#[dsl]` attribute must appear directly above the `#[table]` attribute:
 
 ```rust
-#[dsl(plural_name = entities, method(update = true, delete = true))]
+#[dsl(plural_accessor = entities, method(update = true, delete = true))]
 #[table(accessor = entity, public)]
 pub struct Entity { ... }
 ```
 
-### plural_name Requirement
+### plural_accessor Requirement
 
-The `plural_name` parameter is required and controls method names for multi-row operations:
+The `plural_accessor` parameter is required and controls method names for multi-row operations:
 
-- `get_all_{plural_name}()` — e.g., `get_all_entities()`
-- `count_of_all_{plural_name}()` — e.g., `count_of_all_entities()`
-- `delete_{plural_name}_by_{column}()` — e.g., `delete_entities_by_status()`
+- `get_all_{plural_accessor}()` — e.g., `get_all_entities()`
+- `count_of_all_{plural_accessor}()` — e.g., `count_of_all_entities()`
+- `delete_{plural_accessor}_by_{column}()` — e.g., `delete_entities_by_status()`
 
 ### Multiple #[dsl] + #[table] on Same Struct
 
@@ -495,9 +499,10 @@ A single struct can have multiple `#[dsl]` + `#[table]` pairs, each generating a
 
 ```rust
 #[dsl(
-    plural_name = modules1,
+    plural_accessor = modules1,
+    table = module1,
     method(update = true),
-    unique_index(name = database_and_parent_id_and_name),
+    unique_index(accessor = database_and_parent_id_and_name),
 )]
 #[table(
     accessor = module1,
@@ -505,9 +510,10 @@ A single struct can have multiple `#[dsl]` + `#[table]` pairs, each generating a
     public,
 )]
 #[dsl(
-    plural_name = modules2,
+    plural_accessor = modules2,
+    table = module2,
     method(update = true),
-    unique_index(name = database_and_name_and_parent_id),
+    unique_index(accessor = database_and_name_and_parent_id),
 )]
 #[table(
     accessor = module2,
@@ -663,7 +669,7 @@ Timestamp protection rules:
 Simple example:
 
 ```rust
-#[dsl(plural_name = entities, method(update = true, delete = true))]
+#[dsl(plural_accessor = entities, method(update = true, delete = true))]
 #[table(accessor = entity, public)]
 pub struct Entity {
     #[primary_key]
@@ -683,7 +689,7 @@ let entity = dsl.create_entity()?;
 Example with explicit fields:
 
 ```rust
-#[dsl(plural_name = config, method(update = false))]
+#[dsl(plural_accessor = config, method(update = false))]
 #[table(accessor = config, public)]
 pub struct Config {
     #[primary_key]
@@ -871,7 +877,7 @@ entry_id, parent_entry_id, table_name, column_name, strategy, row_value,
 
 ---
 
-## Accessor Methods (Getters/Setters/Mut-Getters)
+## Getters and Setters
 
 All fields become private automatically when `#[dsl]` is applied.
 
@@ -906,7 +912,7 @@ pub struct Entity {
 **With SpacetimeDSL:**
 
 ```rust
-#[dsl(plural_name = entities, method(update = true, delete = true))]
+#[dsl(plural_accessor = entities, method(update = true, delete = true))]
 #[table(accessor = entity, public)]
 pub struct Entity {
     #[primary_key]
@@ -1031,7 +1037,7 @@ Allow dangling references:
 ### Full Foreign Key Example
 
 ```rust
-#[dsl(plural_name = entities, method(update = true, delete = true))]
+#[dsl(plural_accessor = entities, method(update = true, delete = true))]
 #[table(accessor = entity, public)]
 pub struct Entity {
     #[primary_key]
@@ -1046,7 +1052,7 @@ pub struct Entity {
     pub mass: i32,
 }
 
-#[dsl(plural_name = circles, method(update = true, delete = true))]
+#[dsl(plural_accessor = circles, method(update = true, delete = true))]
 #[table(accessor = circle, public)]
 pub struct Circle {
     #[primary_key]
@@ -1067,7 +1073,7 @@ pub struct Circle {
 ### Self-Referencing Tables
 
 ```rust
-#[dsl(plural_name = entity_relationships3, method(update = true, delete = true))]
+#[dsl(plural_accessor = entity_relationships3, method(update = true, delete = true))]
 #[table(accessor = entity_relationship3, public)]
 pub struct EntityRelationship3 {
     #[primary_key]
@@ -1086,8 +1092,8 @@ pub struct EntityRelationship3 {
 ### Multiple Foreign Keys to Same Table
 
 ```rust
-#[dsl(plural_name = entity_relationships, method(update = true, delete = true),
-    unique_index(name = parent_child_entity_id))]
+#[dsl(plural_accessor = entity_relationships, method(update = true, delete = true),
+    unique_index(accessor = parent_child_entity_id))]
 #[table(accessor = entity_relationship,
     index(accessor = parent_child_entity_id, btree(columns = [parent_entity_id, child_entity_id])),
     public)]
@@ -1131,13 +1137,13 @@ You MUST return the error from the reducer or procedure, otherwise deletions whi
 
 ### Declaration
 
-The `unique_index(name = ...)` in `#[dsl]` must match a SpacetimeDB `index(accessor = ...)` on the same table. Use `name` (not `accessor`) in the DSL attribute:
+The `unique_index(accessor = ...)` in `#[dsl]` must name a SpacetimeDB `index(accessor = ...)` over several columns of the same table:
 
 ```rust
 #[dsl(
-    plural_name = entity_relationships,
+    plural_accessor = entity_relationships,
     method(update = true, delete = true),
-    unique_index(name = parent_child_entity_id)
+    unique_index(accessor = parent_child_entity_id)
 )]
 #[table(
     accessor = entity_relationship,
@@ -1189,7 +1195,7 @@ Like foreign keys, uniqueness is only enforced via DSL methods. Bypassing the DS
 
 ```rust
 #[dsl(
-    plural_name = attributes,
+    plural_accessor = attributes,
     method(update = true, delete = true),
     hook(before(insert, update, delete), after(insert, update, delete))
 )]
@@ -1493,25 +1499,26 @@ use crate::component::position::{
 | `&mut ReducerContext`                    | `&ReducerContext` — always an immutable reference                      |
 | Missing `use spacetimedb::Table;`        | Add import — required for `.insert()`, `.iter()`, etc.                 |
 | `ScheduleAt::At(time)`                   | `ScheduleAt::Time(time)` — wrong variant name                          |
-| `#[table(name = t, schedule(...))]`      | `#[table(name = t, scheduled(...))]` — `scheduled` not `schedule`      |
+| `#[table(accessor = t, schedule(...))]`  | `#[table(accessor = t, scheduled(...))]` — `scheduled` not `schedule`  |
 | Network/filesystem in reducer            | Use procedures instead — sandbox violation                             |
 | Panic for expected errors                | Return `Result<(), SpacetimeDSLError>` — WASM instance destroyed       |
 
 ### DSL-Specific Mistakes
 
-| Mistake                                           | Fix                                                                                                 |
-| ------------------------------------------------- | --------------------------------------------------------------------------------------------------- |
-| Bypassing DSL: `ctx.db.table().insert(...)`       | Use `dsl.create_table(...)` — raw access breaks FK/unique checks                                    |
-| `dsl.ctx().db.table().insert(...)`                | Still bypasses DSL — use DSL methods exclusively                                                    |
-| Wrong hook name: `before_entity_create`           | Correct: `before_entity_insert`                                                                     |
-| Missing `#[referenced_by]` for a `#[foreign_key]` | Every FK needs a matching `referenced_by` on the referenced PK                                      |
-| `update = true` without pub fields or timestamp   | Add a `pub` field or `modified_at`/`updated_at` column                                              |
-| Omitting `update` parameter entirely              | Compilation error — `update` is required (unlike `delete` which defaults to `true`)                 |
-| `unique_index(accessor = ...)`                    | Correct: `unique_index(name = ...)` — `accessor` is for SpacetimeDB `index`, not DSL `unique_index` |
-| Passing raw numeric where wrapper expected        | Use `EntityId::new(42)` or `entity.get_id()`                                                        |
-| Using `read_only_dsl` in a reducer                | `read_only_dsl` is for views only — use `dsl` for reducers                                          |
-| Missing `column` param in `#[foreign_key]`        | `column` is always required — name the PK column of the referenced table                            |
-| `#[spacetimedsl::dsl]` in code                    | Use short form `#[dsl]` with prelude import                                                         |
+| Mistake                                           | Fix                                                                                 |
+| ------------------------------------------------- | ----------------------------------------------------------------------------------- |
+| Bypassing DSL: `ctx.db.table().insert(...)`       | Use `dsl.create_table(...)` — raw access breaks FK/unique checks                    |
+| `dsl.ctx().db.table().insert(...)`                | Still bypasses DSL — use DSL methods exclusively                                    |
+| Wrong hook name: `before_entity_create`           | Correct: `before_entity_insert`                                                     |
+| Missing `#[referenced_by]` for a `#[foreign_key]` | Every FK needs a matching `referenced_by` on the referenced PK                      |
+| `update = true` without pub fields or timestamp   | Add a `pub` field or `modified_at`/`updated_at` column                              |
+| Omitting `update` parameter entirely              | Compilation error — `update` is required (unlike `delete` which defaults to `true`) |
+| `plural_name = ...`                               | Correct: `plural_accessor = ...` — `plural_name` is deprecated                      |
+| `unique_index(name = ...)`                        | Correct: `unique_index(accessor = ...)` — `name` is deprecated                      |
+| Passing raw numeric where wrapper expected        | Use `EntityId::new(42)` or `entity.get_id()`                                        |
+| Using `read_only_dsl` in a reducer                | `read_only_dsl` is for views only — use `dsl` for reducers                          |
+| Missing `column` param in `#[foreign_key]`        | `column` is always required — name the PK column of the referenced table            |
+| `#[spacetimedsl::dsl]` in code                    | Use short form `#[dsl]` with prelude import                                         |
 
 ---
 
