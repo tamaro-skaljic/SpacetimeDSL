@@ -509,7 +509,7 @@ mod tests {
 
 #### Limits
 
-- **Canonical names outside a transaction:** there, `test_context.db`, `view_context(..)` and `anonymous_view_context()` find a table by its canonical name only. Counting the rows of a table whose canonical name differs from its accessor, such as `score2`, canonically `score_2`, or a table with a `name = "..."` of its own, panics with `No such table`, also through `count_of_all_*()`. Index lookups work there, and inside `with_reducer_tx` everything does.
+- **Canonical names outside a transaction:** there, `test_context.db`, `view_context(..)` and `anonymous_view_context()` find a table by its canonical name only. Counting the rows of a table whose canonical name differs from its accessor, such as `score2`, canonically `score_2`, or a table with a `name = "..."` of its own, panics with `No such table`, also through `count_of_all_*()`. Index lookups work there, and inside `with_reducer_tx` everything does. **SpacetimeDB**'s issue [#6909](https://github.com/clockworklabs/SpacetimeDB/issues/6909) tracks it.
 
 The rest of `TestContext`, such as `fork()`, `template()` and `set_env(..)`, stands in its source, [`test_utils.rs`](https://github.com/clockworklabs/SpacetimeDB/blob/v2.19.0/crates/bindings/src/test_utils.rs), since docs.rs builds **SpacetimeDB** without `test-utils`.
 
