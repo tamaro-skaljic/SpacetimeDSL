@@ -1,4 +1,4 @@
-use crate::{ContextType, SpacetimeDSLError, as_view_context::read_only_database_of};
+use crate::{ContextType, SpacetimeDSLError};
 
 pub trait AsAnonymousViewContext {
     fn as_anonymous_view_context(
@@ -27,11 +27,7 @@ macro_rules! impl_as_anonymous_view_context_ok {
             fn as_anonymous_view_context(
                 &self,
             ) -> Result<spacetimedb::AnonymousViewContext, SpacetimeDSLError> {
-                let mut anonymous_view_context = self.as_anonymous_read_only();
-
-                anonymous_view_context.db = read_only_database_of(self);
-
-                Ok(anonymous_view_context)
+                Ok(self.as_anonymous_read_only())
             }
         }
     };
@@ -48,11 +44,7 @@ impl AsAnonymousViewContext for spacetimedb::ViewContext {
     fn as_anonymous_view_context(
         &self,
     ) -> Result<spacetimedb::AnonymousViewContext, SpacetimeDSLError> {
-        let mut anonymous_view_context = self.as_anonymous();
-
-        anonymous_view_context.db = read_only_database_of(self);
-
-        Ok(anonymous_view_context)
+        Ok(self.as_anonymous())
     }
 }
 

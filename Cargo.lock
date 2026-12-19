@@ -2207,8 +2207,7 @@ dependencies = [
 [[package]]
 name = "spacetimedb"
 version = "2.19.0"
-source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "68353de5e7c9c80bcf5dce6f9c5b2d5385cb818e23d28163847b29dfbe8087f0"
+source = "git+https://github.com/tamaro-skaljic/SpacetimeDB?branch=view-contexts-of-a-reducer-on-2.19.0#3f323c077847fa26ce0fbf0aa9be3c5b2dbf0a8b"
 dependencies = [
  "anyhow",
  "bytemuck",
@@ -2230,8 +2229,7 @@ dependencies = [
 [[package]]
 name = "spacetimedb-auth"
 version = "2.19.0"
-source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "94921f849b07341c7d9b95cbcc099e098c3f74116daae5d1dd3fc570fb4336fc"
+source = "git+https://github.com/tamaro-skaljic/SpacetimeDB?branch=view-contexts-of-a-reducer-on-2.19.0#3f323c077847fa26ce0fbf0aa9be3c5b2dbf0a8b"
 dependencies = [
  "anyhow",
  "jsonwebtoken",
@@ -2245,8 +2243,7 @@ dependencies = [
 [[package]]
 name = "spacetimedb-bindings-macro"
 version = "2.19.0"
-source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "5bea2e2c815dc8e9c0a437564eb9555b5cdb2dcf82a74582309305403d9c72f3"
+source = "git+https://github.com/tamaro-skaljic/SpacetimeDB?branch=view-contexts-of-a-reducer-on-2.19.0#3f323c077847fa26ce0fbf0aa9be3c5b2dbf0a8b"
 dependencies = [
  "heck 0.4.1",
  "humantime",
@@ -2258,8 +2255,7 @@ dependencies = [
 [[package]]
 name = "spacetimedb-bindings-sys"
 version = "2.19.0"
-source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "1ea764718af1a8a451b593685929e648d6b7a64ab155037c32220c18e239770f"
+source = "git+https://github.com/tamaro-skaljic/SpacetimeDB?branch=view-contexts-of-a-reducer-on-2.19.0#3f323c077847fa26ce0fbf0aa9be3c5b2dbf0a8b"
 dependencies = [
  "spacetimedb-primitives",
 ]
@@ -2267,8 +2263,7 @@ dependencies = [
 [[package]]
 name = "spacetimedb-commitlog"
 version = "2.19.0"
-source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "cd9cf6652306ced3c3b1deb408b9e24e9192b37841828e203dd017aa999966d5"
+source = "git+https://github.com/tamaro-skaljic/SpacetimeDB?branch=view-contexts-of-a-reducer-on-2.19.0#3f323c077847fa26ce0fbf0aa9be3c5b2dbf0a8b"
 dependencies = [
  "bitflags 2.11.0",
  "crc32c",
@@ -2290,8 +2285,7 @@ dependencies = [
 [[package]]
 name = "spacetimedb-data-structures"
 version = "2.19.0"
-source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "54a25713106a150c91cc3985a96a8e05d47f094c1f78206ad4f924fd0d6a6def"
+source = "git+https://github.com/tamaro-skaljic/SpacetimeDB?branch=view-contexts-of-a-reducer-on-2.19.0#3f323c077847fa26ce0fbf0aa9be3c5b2dbf0a8b"
 dependencies = [
  "ahash",
  "crossbeam-queue",
@@ -2306,8 +2300,7 @@ dependencies = [
 [[package]]
 name = "spacetimedb-datastore"
 version = "2.19.0"
-source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "994ed5a432ce6530677e7276a5378276242e316bd1534e06df296cc4e03a62f4"
+source = "git+https://github.com/tamaro-skaljic/SpacetimeDB?branch=view-contexts-of-a-reducer-on-2.19.0#3f323c077847fa26ce0fbf0aa9be3c5b2dbf0a8b"
 dependencies = [
  "anyhow",
  "bytes",
@@ -2343,8 +2336,7 @@ dependencies = [
 [[package]]
 name = "spacetimedb-durability"
 version = "2.19.0"
-source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "3b0849b60a1235d694826c468079e699d9ae2f9fbe4b0f60afcdf162d5565ff8"
+source = "git+https://github.com/tamaro-skaljic/SpacetimeDB?branch=view-contexts-of-a-reducer-on-2.19.0#3f323c077847fa26ce0fbf0aa9be3c5b2dbf0a8b"
 dependencies = [
  "async-channel",
  "futures",
@@ -2363,8 +2355,7 @@ dependencies = [
 [[package]]
 name = "spacetimedb-engine"
 version = "2.19.0"
-source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "5afe3199fdc43c442090f812294e79a39e59a8ea2ca57854b459afd17515f88b"
+source = "git+https://github.com/tamaro-skaljic/SpacetimeDB?branch=view-contexts-of-a-reducer-on-2.19.0#3f323c077847fa26ce0fbf0aa9be3c5b2dbf0a8b"
 dependencies = [
  "anyhow",
  "async-trait",
@@ -2407,8 +2398,7 @@ dependencies = [
 [[package]]
 name = "spacetimedb-execution"
 version = "2.19.0"
-source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "055ac5eff21723c65364326a89f6c9581a4fb561ecf876ceb3d9d9f7ff664d46"
+source = "git+https://github.com/tamaro-skaljic/SpacetimeDB?branch=view-contexts-of-a-reducer-on-2.19.0#3f323c077847fa26ce0fbf0aa9be3c5b2dbf0a8b"
 dependencies = [
  "anyhow",
  "itertools 0.12.1",
@@ -2423,8 +2413,7 @@ dependencies = [
 [[package]]
 name = "spacetimedb-expr"
 version = "2.19.0"
-source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "e546c38d633a1aabdf1efa96b5547658fde359d5ba9a32e9d84229767848311e"
+source = "git+https://github.com/tamaro-skaljic/SpacetimeDB?branch=view-contexts-of-a-reducer-on-2.19.0#3f323c077847fa26ce0fbf0aa9be3c5b2dbf0a8b"
 dependencies = [
  "anyhow",
  "bigdecimal",
@@ -2441,8 +2430,7 @@ dependencies = [
 [[package]]
 name = "spacetimedb-file-store"
 version = "2.19.0"
-source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "65b29e240dc33d0178f7bbd337b8e50e70b092e0d93dffdf1b8954a1f08bd0b6"
+source = "git+https://github.com/tamaro-skaljic/SpacetimeDB?branch=view-contexts-of-a-reducer-on-2.19.0#3f323c077847fa26ce0fbf0aa9be3c5b2dbf0a8b"
 dependencies = [
  "async-trait",
  "blake3",
@@ -2457,8 +2445,7 @@ dependencies = [
 [[package]]
 name = "spacetimedb-fs-utils"
 version = "2.19.0"
-source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "e0014854631549d5aaae6508fcda7d93bf3b03615eb9bcdf1b6816422bd9a288"
+source = "git+https://github.com/tamaro-skaljic/SpacetimeDB?branch=view-contexts-of-a-reducer-on-2.19.0#3f323c077847fa26ce0fbf0aa9be3c5b2dbf0a8b"
 dependencies = [
  "anyhow",
  "chrono",
@@ -2474,8 +2461,7 @@ dependencies = [
 [[package]]
 name = "spacetimedb-lib"
 version = "2.19.0"
-source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "d4da1a6ac1b159c9d330fa506f025e572ceb7cbbb761886468a8c57512f7149a"
+source = "git+https://github.com/tamaro-skaljic/SpacetimeDB?branch=view-contexts-of-a-reducer-on-2.19.0#3f323c077847fa26ce0fbf0aa9be3c5b2dbf0a8b"
 dependencies = [
  "anyhow",
  "blake3",
@@ -2493,8 +2479,7 @@ dependencies = [
 [[package]]
 name = "spacetimedb-memory-usage"
 version = "2.19.0"
-source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "c55147b51a665ad77661d89be6070feffc0a2634773380b24187eae97868d97f"
+source = "git+https://github.com/tamaro-skaljic/SpacetimeDB?branch=view-contexts-of-a-reducer-on-2.19.0#3f323c077847fa26ce0fbf0aa9be3c5b2dbf0a8b"
 dependencies = [
  "decorum",
  "ethnum",
@@ -2505,8 +2490,7 @@ dependencies = [
 [[package]]
 name = "spacetimedb-metrics"
 version = "2.19.0"
-source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "2f70d2296b135359d6252d7ca5c24052bb3c26397f0f09a23a65b4d98eac8ab6"
+source = "git+https://github.com/tamaro-skaljic/SpacetimeDB?branch=view-contexts-of-a-reducer-on-2.19.0#3f323c077847fa26ce0fbf0aa9be3c5b2dbf0a8b"
 dependencies = [
  "arrayvec",
  "itertools 0.12.1",
@@ -2517,8 +2501,7 @@ dependencies = [
 [[package]]
 name = "spacetimedb-paths"
 version = "2.19.0"
-source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "1cf26774edb7ca30c76c0f7770a98f8ca324b8716ae3787114cdd3038db6d3c6"
+source = "git+https://github.com/tamaro-skaljic/SpacetimeDB?branch=view-contexts-of-a-reducer-on-2.19.0#3f323c077847fa26ce0fbf0aa9be3c5b2dbf0a8b"
 dependencies = [
  "anyhow",
  "chrono",
@@ -2535,8 +2518,7 @@ dependencies = [
 [[package]]
 name = "spacetimedb-physical-plan"
 version = "2.19.0"
-source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "410ee77bacbeb3a3981cb6c5e95cb2ac90dc4dfb01360f0d830538e319fe265d"
+source = "git+https://github.com/tamaro-skaljic/SpacetimeDB?branch=view-contexts-of-a-reducer-on-2.19.0#3f323c077847fa26ce0fbf0aa9be3c5b2dbf0a8b"
 dependencies = [
  "anyhow",
  "derive_more",
@@ -2553,8 +2535,7 @@ dependencies = [
 [[package]]
 name = "spacetimedb-primitives"
 version = "2.19.0"
-source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "52c82e38b928bac6ff588155b348b3c3bd03f941d1b437963146bdc18c2fd6cb"
+source = "git+https://github.com/tamaro-skaljic/SpacetimeDB?branch=view-contexts-of-a-reducer-on-2.19.0#3f323c077847fa26ce0fbf0aa9be3c5b2dbf0a8b"
 dependencies = [
  "bitflags 2.11.0",
  "either",
@@ -2567,8 +2548,7 @@ dependencies = [
 [[package]]
 name = "spacetimedb-query"
 version = "2.19.0"
-source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "47241ece528b70de027d0a7f8bf1ddfd9b5cdaca8884ba357e8130dde14856bc"
+source = "git+https://github.com/tamaro-skaljic/SpacetimeDB?branch=view-contexts-of-a-reducer-on-2.19.0#3f323c077847fa26ce0fbf0aa9be3c5b2dbf0a8b"
 dependencies = [
  "anyhow",
  "spacetimedb-datastore",
@@ -2584,8 +2564,7 @@ dependencies = [
 [[package]]
 name = "spacetimedb-query-builder"
 version = "2.19.0"
-source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "4df056d5f7d6530d01c716358ecf88ca700ec90d10d6939b26b1548475752ec7"
+source = "git+https://github.com/tamaro-skaljic/SpacetimeDB?branch=view-contexts-of-a-reducer-on-2.19.0#3f323c077847fa26ce0fbf0aa9be3c5b2dbf0a8b"
 dependencies = [
  "spacetimedb-lib",
 ]
@@ -2593,8 +2572,7 @@ dependencies = [
 [[package]]
 name = "spacetimedb-runtime"
 version = "2.19.0"
-source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "b7b8b2d5457beae15228706644e1f42701d85a44ac788226e922197309fa09b2"
+source = "git+https://github.com/tamaro-skaljic/SpacetimeDB?branch=view-contexts-of-a-reducer-on-2.19.0#3f323c077847fa26ce0fbf0aa9be3c5b2dbf0a8b"
 dependencies = [
  "tokio",
 ]
@@ -2602,8 +2580,7 @@ dependencies = [
 [[package]]
 name = "spacetimedb-sats"
 version = "2.19.0"
-source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "966ac8a63d76b0b348bc34c3734ae254497498d1b05eec25c5a17cf25edee99a"
+source = "git+https://github.com/tamaro-skaljic/SpacetimeDB?branch=view-contexts-of-a-reducer-on-2.19.0#3f323c077847fa26ce0fbf0aa9be3c5b2dbf0a8b"
 dependencies = [
  "anyhow",
  "arrayvec",
@@ -2634,8 +2611,7 @@ dependencies = [
 [[package]]
 name = "spacetimedb-schema"
 version = "2.19.0"
-source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "ba6d46d55d02481bbc6f63b1da1e6a48b85c71b9c14146dee07d5aabf5891858"
+source = "git+https://github.com/tamaro-skaljic/SpacetimeDB?branch=view-contexts-of-a-reducer-on-2.19.0#3f323c077847fa26ce0fbf0aa9be3c5b2dbf0a8b"
 dependencies = [
  "anyhow",
  "convert_case 0.6.0",
@@ -2663,8 +2639,7 @@ dependencies = [
 [[package]]
 name = "spacetimedb-snapshot"
 version = "2.19.0"
-source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "20bcc5af1d4ba6065cdc8e22d2d16eb95c7322de8660e7a1962d1cabc594db21"
+source = "git+https://github.com/tamaro-skaljic/SpacetimeDB?branch=view-contexts-of-a-reducer-on-2.19.0#3f323c077847fa26ce0fbf0aa9be3c5b2dbf0a8b"
 dependencies = [
  "blake3",
  "bytes",
@@ -2691,8 +2666,7 @@ dependencies = [
 [[package]]
 name = "spacetimedb-sql-parser"
 version = "2.19.0"
-source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "16154eb1dfaada562e030dd382c9ee4f600466cf0ea32dd97bfadfe3c75a4677"
+source = "git+https://github.com/tamaro-skaljic/SpacetimeDB?branch=view-contexts-of-a-reducer-on-2.19.0#3f323c077847fa26ce0fbf0aa9be3c5b2dbf0a8b"
 dependencies = [
  "spacetimedb-lib",
  "sqlparser",
@@ -2702,8 +2676,7 @@ dependencies = [
 [[package]]
 name = "spacetimedb-table"
 version = "2.19.0"
-source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "5d46966fad12711fc532b22460e522f2f76850ad77f950b2a7213b6f9b8e949c"
+source = "git+https://github.com/tamaro-skaljic/SpacetimeDB?branch=view-contexts-of-a-reducer-on-2.19.0#3f323c077847fa26ce0fbf0aa9be3c5b2dbf0a8b"
 dependencies = [
  "ahash",
  "blake3",
@@ -2729,8 +2702,7 @@ dependencies = [
 [[package]]
 name = "spacetimedb-test-datastore"
 version = "2.19.0"
-source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "2d71890e083973180bfac576887a9227fa833cce86e086998f1620cba1eff581"
+source = "git+https://github.com/tamaro-skaljic/SpacetimeDB?branch=view-contexts-of-a-reducer-on-2.19.0#3f323c077847fa26ce0fbf0aa9be3c5b2dbf0a8b"
 dependencies = [
  "anyhow",
  "scopeguard",
