@@ -1,6 +1,6 @@
-//! Covers `#[dsl(unique_index(accessor = ...))]` over an `#[index(accessor = ..., btree(columns = [...]))]`:
-//! the experimental path that also emits the uniqueness compile-error check and the
-//! experimental-feature warning `IndexShape::of` attaches to a unique multi-column index.
+//! Covers `#[dsl(unique_index(accessor = ...))]` over an `index(accessor = ..., btree(columns = [...]))`
+//! of `#[spacetimedb::table]`: the experimental path that also emits the uniqueness check and
+//! the experimental-feature warning `IndexShape::of` attaches to a unique multi-column index.
 
 #[spacetimedsl::dsl(
     plural_accessor = seats,

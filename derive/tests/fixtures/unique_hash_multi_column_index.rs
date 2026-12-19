@@ -1,6 +1,7 @@
-//! Covers `#[dsl(unique_index(accessor = ...))]` over an `#[index(accessor = ..., hash(columns = [...]))]`,
-//! beside one over a B-tree index: each gets the uniqueness check, its error and the
-//! experimental-feature warning that `IndexShape::of` attaches to a unique multi-column index.
+//! Covers `#[dsl(unique_index(accessor = ...))]` over an `index(accessor = ..., hash(columns = [...]))`
+//! of `#[spacetimedb::table]`, beside one over a B-tree index: each gets the uniqueness check,
+//! its error and the experimental-feature warning that `IndexShape::of` attaches to a unique
+//! multi-column index.
 
 #[spacetimedsl::dsl(
     plural_accessor = lessons,

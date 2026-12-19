@@ -19,6 +19,18 @@ What changes for a module, or for a crate building on `spacetimedsl_derive-input
 #[spacetimedsl::dsl(plural_accessor = seats, method(update = true), unique_index(accessor = row_and_number))]
 ```
 
+#### `unique_index` on an index over one column is rejected
+
+`unique_index(accessor = …)` naming an index over one column used to be accepted without effect, and is rejected now: *`…` is an index over the one column `…`, which `unique_index` doesn't make unique!* Put `#[unique]` on that column, which makes the index unique, and remove the `unique_index`. Where `#[unique]` or `#[primary_key]` makes the index unique already, the refusal says so, and only the removal is left.
+
+#### A hash index over several columns becomes unique through `unique_index`
+
+`unique_index(accessor = …)` naming a hash index over several columns used to be accepted without effect, and makes the index unique now, as it does a B-tree one:
+
+- Its methods find or delete one row: `get_{table}_by_{index}` returns a `Result` where `get_{plural}_by_{index}` returned an iterator, and `delete_{table}_by_{index}` replaces `delete_{plural}_by_{index}`. Rename their calls.
+- Create and update refuse a row whose values another row holds in the index. Rows that hold the same values from before aren't refused, but `get_{table}_by_{index}` and `delete_{table}_by_{index}` fail on those values with `UniqueConstraintViolation`: delete all but one of the rows through their primary key.
+- `on_delete = SetZero` on one of its columns is rejected, as on a B-tree one: choose another strategy, or remove the `unique_index`.
+
 ### For crates building on `spacetimedsl_derive-input`
 
 #### Fields that hold an accessor are named after it
@@ -34,6 +46,10 @@ What changes for a module, or for a crate building on `spacetimedsl_derive-input
 #### `ScheduledFunction` replaces `ScheduledReducer`
 
 A scheduled table calls a reducer or a procedure, so `api::db::reducer::ScheduledReducer { reducer_path }` became `api::db::function::ScheduledFunction { function_path }`, and `SpacetimeDBTable::scheduled_reducer` became `scheduled_function`.
+
+#### A unique hash index over several columns
+
+`Index::is_unique` is `true` for a hash index over several columns that `unique_index` names, as for a B-tree one, and its entry of `SpacetimeDSLTableMethods::multi_column_indices` is `SpacetimeDSLColumnMethods::ForUniqueIndex`.
 
 #### `SpacetimeDSLTable::deprecation_warnings`
 

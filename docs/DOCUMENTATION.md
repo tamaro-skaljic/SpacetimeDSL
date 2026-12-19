@@ -559,7 +559,11 @@ Compile-time validation:
     unique_index(accessor = some_index),
     hook(before(insert, update, delete), after(insert, update, delete)),
 )]
-#[spacetimedb::table(accessor = entity, public)]
+#[spacetimedb::table(
+    accessor = entity,
+    index(accessor = some_index, btree(columns = [some_column, another_column])),
+    public,
+)]
 pub struct Entity {
     // columns...
 }
@@ -783,11 +787,7 @@ dsl.upsert_world_settings(settings)?;
 
 ### `plural_accessor`
 
-The `plural_accessor` parameter is required (except on singleton tables) and controls method names for multi-row operations:
-
-- `get_all_{plural_accessor}()` — e.g., `get_all_entities()`
-- `count_of_all_{plural_accessor}()` — e.g., `count_of_all_entities()`
-- `delete_{plural_accessor}_by_{column}()` — e.g., `delete_entities_by_status()`
+The `plural_accessor` parameter is required (except on singleton tables) and names the methods that return or delete many rows, such as `get_all_entities()`, `count_of_all_entities()` and `delete_entities_by_status()`: it is `{plural}` in the [method naming patterns](#method-naming-patterns).
 
 `plural_name = ...` is its deprecated form: it means the same, gets a deprecation warning, and a later release removes it.
 
@@ -855,7 +855,7 @@ Primitive obsession — passing a raw `u128` where an `EntityId` is expected lea
 
 ```rust
 #[primary_key]
-#[create_wrapper]            // Generates EntityId wrapper (default: {TableName}{ColumnName})
+#[create_wrapper]            // Generates EntityId wrapper (default: {Table}{Column})
 id: u128,
 
 #[primary_key]
@@ -1767,7 +1767,7 @@ let circles: Vec<Circle> = player.get_id().get_circles(&dsl);
 
 - A unique column (`#[primary_key]` or `#[unique]`) adds `get_{table}`. It returns `Result<Row, SpacetimeDSLError>`, like `dsl.get_{table}_by_{column}(...)`.
 - A non-unique column (`#[index]`) adds `get_{plural}`. It returns a `Vec<Row>`.
-  - Note that the `dsl.get_{plural}_by_{column}(...)` returns an `impl Iterator` rather than a `Vec`, which is preferred because it avoids allocating a `Vec` unnecessarily. This is because the method creates an internal `ReadOnlyDSL` which that iterator would borrow.
+  - Note that the `dsl.get_{plural}_by_{index}(...)` returns an `impl Iterator` rather than a `Vec`, which is preferred because it avoids allocating a `Vec` unnecessarily. This is because the method creates an internal `ReadOnlyDSL` which that iterator would borrow.
 - Two or more columns of one table reference the same table, or a column references its own table: each method takes the full name of the DSL method it calls, for example `get_entity_relationships_by_parent_entity_id`.
 - Multi-column indices and the foreign key columns of singleton tables add no method.
 - Pass `&dsl` from a reducer or `&read_only_dsl` from a view.
@@ -1840,7 +1840,13 @@ You MUST return the error from the reducer or procedure, otherwise deletions whi
 
 ### Declaration
 
-The `unique_index(accessor = ...)` in `#[spacetimedsl::dsl]` gives the accessor of a **SpacetimeDB** `index(accessor = ...)` over several columns on the same table, a B-tree or a hash index, as an identifier: a string, such as the canonical `name = "..."` that the `index(...)` may also have, is rejected with the accessor to write. An index over one column is made unique by `#[unique]` on its column instead, so naming one is rejected with that fix. An accessor no index of the table has is rejected with a list of the table's indices, and so is naming the same index twice:
+The `unique_index(accessor = ...)` in `#[spacetimedsl::dsl]` gives the accessor of a **SpacetimeDB** `index(accessor = ...)` of the same table:
+
+- **Over several columns:** a B-tree or a hash index. An index over one column is made unique by `#[unique]` on its column instead, which the refusal of such an index says.
+- **As an identifier:** a string, such as the canonical `name = "..."` that the `index(...)` may also have, is rejected with the accessor to write where it names an index, and with the accessors of the table's indices over several columns otherwise.
+- **Once each, of an index the table has:** an unknown accessor is rejected with the accessors of the table's indices over several columns, and naming the same index twice is rejected as well.
+
+For example:
 
 ```rust
 #[spacetimedsl::dsl(
@@ -2038,7 +2044,8 @@ pub enum SpacetimeDSLError {
         column_names_and_row_values: Box<str>,
     },
 
-    /// Unique constraint violated on create/update
+    /// Unique constraint violated on create or update, or several rows found through a
+    /// unique multi-column index on get or delete
     UniqueConstraintViolation {
         table_name: Box<str>,
         action: Action,          // Create, Get, Update, Delete
@@ -2176,18 +2183,25 @@ The generated names follow these patterns, in which `{table}` is the table's acc
 
 ### Method Naming Patterns
 
-| Operation                              | Method Name Pattern            | Example                                                  |
-| -------------------------------------- | ------------------------------ | -------------------------------------------------------- |
-| Create                                 | `create_{table}()`             | `create_entity()`                                        |
-| Get by primary key or unique column    | `get_{table}_by_{column}()`    | `get_entity_by_id()`                                     |
-| Get by unique multi-column index       | `get_{table}_by_{index}()`     | `get_entity_relationship_by_parent_child_entity_id()`    |
-| Get by non-unique index (many)         | `get_{plural}_by_{index}()`    | `get_positions_by_player_id()`                           |
-| Get all                                | `get_all_{plural}()`           | `get_all_entities()`                                     |
-| Count all                              | `count_of_all_{plural}()`      | `count_of_all_entities()`                                |
-| Update by primary key                  | `update_{table}_by_{column}()` | `update_entity_by_id()`                                  |
-| Delete by primary key or unique column | `delete_{table}_by_{column}()` | `delete_entity_by_id()`                                  |
-| Delete by unique multi-column index    | `delete_{table}_by_{index}()`  | `delete_entity_relationship_by_parent_child_entity_id()` |
-| Delete by non-unique index (many)      | `delete_{plural}_by_{index}()` | `delete_positions_by_player_id()`                        |
+| Operation                                   | Method Name Pattern                 | Example                                                       |
+| ------------------------------------------- | ----------------------------------- | ------------------------------------------------------------- |
+| Create                                      | `create_{table}()`                  | `create_entity()`                                             |
+| Get by primary key or unique column         | `get_{table}_by_{column}()`         | `get_entity_by_id()`                                          |
+| Get by unique multi-column index            | `get_{table}_by_{index}()`          | `get_entity_relationship_by_parent_child_entity_id()`         |
+| Get by non-unique index (many)              | `get_{plural}_by_{index}()`         | `get_positions_by_player_id()`                                |
+| Get all                                     | `get_all_{plural}()`                | `get_all_entities()`                                          |
+| Count all                                   | `count_of_all_{plural}()`           | `count_of_all_entities()`                                     |
+| Update by primary key                       | `update_{table}_by_{column}()`      | `update_entity_by_id()`                                       |
+| Delete by primary key or unique column      | `delete_{table}_by_{column}()`      | `delete_entity_by_id()`                                       |
+| Delete by unique multi-column index         | `delete_{table}_by_{index}()`       | `delete_entity_relationship_by_parent_child_entity_id()`      |
+| Delete by non-unique index (many)           | `delete_{plural}_by_{index}()`      | `delete_positions_by_player_id()`                             |
+| Soft-delete by primary key or unique column | `soft_delete_{table}_by_{column}()` | `soft_delete_ticket_by_id()`                                  |
+| Soft-delete by unique multi-column index    | `soft_delete_{table}_by_{index}()`  | `soft_delete_entity_relationship_by_parent_child_entity_id()` |
+| Soft-delete by non-unique index (many)      | `soft_delete_{plural}_by_{index}()` | `soft_delete_tickets_by_priority()`                           |
+| Get a singleton's row                       | `get_{table}()`                     | `get_game_config()`                                           |
+| Update a singleton's row                    | `update_{table}()`                  | `update_game_config()`                                        |
+| Write a singleton's row, with a default     | `upsert_{table}()`                  | `upsert_world_settings()`                                     |
+| Delete a singleton's row                    | `delete_{table}()`                  | `delete_game_config()`                                        |
 
 A unique column, also one paired with an `index(...)` of `#[table]` on it alone, takes the column's name, as [By Unique Column](#by-unique-column) says; every other index takes its accessor, as [By Non-Unique Index](#by-non-unique-index) says.
 
