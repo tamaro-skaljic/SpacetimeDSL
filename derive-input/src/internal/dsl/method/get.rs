@@ -1,7 +1,7 @@
 use {
     super::{
         context::MethodGenerationContext,
-        index::{IndexColumnArguments, IndexShape, index_accessor, index_column_arguments},
+        index::{IndexColumnArguments, IndexShape, index_column_arguments, index_handle},
         message, naming,
         reference_integrity::{Action, unique_multi_column_index_check},
     },
@@ -87,20 +87,20 @@ pub fn for_get_many(shape: &IndexShape, context: &MethodGenerationContext) -> Sp
         wrapper_option_mappers,
     } = index_column_arguments(shape, &OneOrMultiple::Multiple, context);
 
-    let index_accessor = index_accessor(singular_table_name, table_handle_method);
+    let index_handle = index_handle(singular_table_name, table_handle_method);
 
     // A multi-column index is filtered by the tuple of its columns.
     let method_impl = match shape.is_multi_column {
         true => quote! {
             #(#wrapper_option_mappers)*
 
-            #index_accessor
+            #index_handle
                 .filter((#(#row_value_getters),*))
         },
         false => quote! {
             #(#wrapper_option_mappers)*
 
-            #index_accessor
+            #index_handle
                 .filter(#(#row_value_getters),*)
         },
     };
@@ -140,7 +140,7 @@ pub fn for_get_one(shape: &IndexShape, context: &MethodGenerationContext) -> Spa
         wrapper_option_mappers,
     } = index_column_arguments(shape, &OneOrMultiple::One, context);
 
-    let index_accessor = index_accessor(singular_table_name, table_handle_method);
+    let index_handle = index_handle(singular_table_name, table_handle_method);
 
     let method_impl = match shape.is_multi_column {
         true => {
@@ -187,7 +187,7 @@ pub fn for_get_one(shape: &IndexShape, context: &MethodGenerationContext) -> Spa
             quote! {
                 #(#wrapper_option_mappers)*
 
-                match #index_accessor.find(#(#row_value_getters),*) {
+                match #index_handle.find(#(#row_value_getters),*) {
                     Some(#singular_table_name) => Ok(#singular_table_name),
                     None => return Err(#not_found_error)
                 }

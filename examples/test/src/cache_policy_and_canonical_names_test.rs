@@ -16,11 +16,11 @@ use crate::spacetimedsl::prelude::*;
 )]
 #[spacetimedb::table(
     accessor = archived_report,
-    name = "archived_reports",
+    name = "report_archive",
     cache_policy = required_on_disk,
     index(
         accessor = author_and_title,
-        name = "archived_reports_by_author_and_title",
+        name = "report_archive_by_author_and_title",
         btree(columns = [author, title]),
     ),
     public,
@@ -43,17 +43,17 @@ const TITLE: &str = "Notes on the Analytical Engine";
 /// Archives a report, finds it through its primary key and through the index with a canonical
 /// name, and archives no second report of the same author and title, which
 /// `unique_index(name = author_and_title)` forbids through the index's accessor.
-pub fn run_tests<T: WriteContext>(dsl: &DSL<'_, T>) -> Result<(), String> {
+pub(crate) fn run_tests<T: WriteContext>(dsl: &DSL<'_, T>) -> Result<(), String> {
     let archived_report = dsl
         .create_archived_report(CreateArchivedReport {
             author: AUTHOR.to_string(),
             title: TITLE.to_string(),
         })
-        .map_err(|e| format!("Should be able to archive a report! Got:\n{e}"))?;
+        .map_err(|error| format!("Should be able to archive a report! Got:\n{error}"))?;
 
     let found_by_id = dsl
         .get_archived_report_by_id(archived_report.get_id())
-        .map_err(|e| format!("Should find the archived report by its id! Got:\n{e}"))?;
+        .map_err(|error| format!("Should find the archived report by its id! Got:\n{error}"))?;
 
     if found_by_id.get_title().ne(TITLE) {
         return Err(format!(
@@ -63,9 +63,9 @@ pub fn run_tests<T: WriteContext>(dsl: &DSL<'_, T>) -> Result<(), String> {
     }
 
     dsl.get_archived_report_by_author_and_title(AUTHOR, TITLE)
-        .map_err(|e| {
+        .map_err(|error| {
             format!(
-                "Should find the archived report through the index with a canonical name! Got:\n{e}"
+                "Should find the archived report through the index with a canonical name! Got:\n{error}"
             )
         })?;
 

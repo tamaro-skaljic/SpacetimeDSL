@@ -60,7 +60,7 @@ When transforming a **SpacetimeDB** module to use **SpacetimeDSL**, follow these
 ```toml
 
 # https://crates.io/crates/spacetimedsl The SpacetimeDB Rust Server Module meta-framework
-spacetimedsl = { version = "0.21.0" }
+spacetimedsl = { version = "0.30.0" }
 
 ```
 
@@ -160,7 +160,7 @@ pub struct Task {
 > **Note on index syntax:**
 > Use `#[index(btree)]` on a single column for single-column indices.
 >
-> Use table-level `index(accessor = ..., btree(columns = [...]))` only for multi-column indices.
+> Use table-level `index(accessor = ..., btree(columns = [...]))` only for multi-column indices. On a `#[unique]` or `#[primary_key]` column, a single-column `index(...)` is that column's one unique index: see [By Unique Column](#by-unique-column).
 
 **With SpacetimeDSL:**
 
@@ -217,7 +217,7 @@ pub struct Task {
 #[spacetimedb::table(accessor = my_table)]           // Private table (default)
 #[spacetimedb::table(accessor = my_table, public)]   // Public — clients can subscribe
 #[spacetimedb::table(accessor = my_table, name = "my_tables")]  // Canonical name, which the database stores, instead of one derived from the accessor
-#[spacetimedb::table(accessor = my_table, cache_policy = required_on_disk)]  // The furthest storage tier of the table's rows: required_in_memory (default), required_on_disk or no_requirement
+#[spacetimedb::table(accessor = my_table, cache_policy = required_on_disk)]  // How far the table's rows may be evicted: required_in_memory (default, not at all), required_on_disk (to local disk) or no_requirement (any tier, remote storage included)
 #[spacetimedb::table(accessor = my_table, index(accessor = by_owner, name = "my_tables_by_owner", btree(columns = [owner])))]  // An index's canonical name
 ```
 
@@ -1838,7 +1838,7 @@ You MUST return the error from the reducer or procedure, otherwise deletions whi
 
 ### Declaration
 
-The `unique_index(name = ...)` in `#[spacetimedsl::dsl]` must match a **SpacetimeDB** `index(accessor = ...)` on the same table. Use `name` (not `accessor`) in the DSL attribute. A name no index of the table has is rejected with a list of the table's indices, and so is naming the same index twice:
+The `unique_index(name = ...)` in `#[spacetimedsl::dsl]` must match a **SpacetimeDB** `index(accessor = ...)` on the same table. Use `name` (not `accessor`) in the DSL attribute, with the index's accessor as its value, not the quoted canonical `name = "..."` that the `index(...)` may also have. A name no index of the table has is rejected with a list of the table's indices, and so is naming the same index twice:
 
 ```rust
 #[spacetimedsl::dsl(

@@ -4,7 +4,7 @@
 //! Every public struct reachable from [`Table`] is destructured without `..`, and every public
 //! enum is matched without a wildcard arm. Adding, removing or renaming a field or a variant
 //! therefore fails to compile here, which is what it does to every crate building on the model:
-//! a change of this structure is a breaking change. The assertions read a few values of three
+//! a change of this structure is a breaking change. The assertions read a few values of the
 //! parsed fixture tables, so the test also checks what the structure holds.
 
 use {

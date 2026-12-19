@@ -123,51 +123,40 @@ pub fn on_delete_strategy_implementation(
         let column_name = &column.rust_field.name;
         let column_name_as_string = column_name.to_string();
 
-        // A singleton has no index on a foreign key column, so find its one row by the
-        // injected primary key and check the column afterwards.
-        let index_uniqueness = if is_singleton {
-            // Singleton has at most 1 row, treat as unique
-            IndexUniqueness::Unique
-        } else {
-            match column
-                .spacetimedb_column
-                .single_column_index
-                .as_ref()
-                .expect("A foreign key column always has a single-column index, except in singleton-tables")
-                .is_unique
-            {
-                true => IndexUniqueness::Unique,
-                false => IndexUniqueness::NonUnique,
-            }
-        };
-
-        let row_finder = if is_singleton {
-            // For singletons, find the single row by PK and check FK column manually
+        let (index_uniqueness, row_finder) = if is_singleton {
+            // A singleton has no index on a foreign key column, but at most one row, so find
+            // that row by the injected primary key and check the column afterwards.
             let primary_key = singleton::primary_key_ident();
             let primary_key_value = singleton::primary_key_value();
 
-            quote! {
-                #spacetimedb_call_prefix.#primary_key().find(&#primary_key_value).filter(|row| row.#column_name == *#primary_key_value_of_a_row_of_another_table_to_delete)
-            }
+            (
+                IndexUniqueness::Unique,
+                quote! {
+                    #spacetimedb_call_prefix.#primary_key().find(&#primary_key_value).filter(|row| row.#column_name == *#primary_key_value_of_a_row_of_another_table_to_delete)
+                },
+            )
         } else {
-            let table_handle_method = &column
+            let index = column
                 .spacetimedb_column
                 .single_column_index
                 .as_ref()
-                .expect("A foreign key column always has a single-column index, except in singleton-tables")
-                .table_handle_method;
+                .expect("A foreign key column always has a single-column index, except in singleton-tables");
 
-            match index_uniqueness {
-                IndexUniqueness::Unique => {
+            let table_handle_method = &index.table_handle_method;
+
+            match index.is_unique {
+                true => (
+                    IndexUniqueness::Unique,
                     quote! {
                         #spacetimedb_call_prefix.#table_handle_method().find(#primary_key_value_of_a_row_of_another_table_to_delete)
-                    }
-                }
-                IndexUniqueness::NonUnique => {
+                    },
+                ),
+                false => (
+                    IndexUniqueness::NonUnique,
                     quote! {
                         #spacetimedb_call_prefix.#table_handle_method().filter(#primary_key_value_of_a_row_of_another_table_to_delete)
-                    }
-                }
+                    },
+                ),
             }
         };
         let row_value_format = if is_singleton {

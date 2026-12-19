@@ -11,7 +11,7 @@ What changes for a module, or for a crate building on `spacetimedsl_derive-input
 
 `api::db::index::Index` gained `table_handle_method: Ident`, the method through which **SpacetimeDB**'s table handle and view handle reach the index. Call the index through it rather than through `Index::name`, which stays the accessor.
 
-The two differ where a `#[unique]` or `#[primary_key]` column is paired with an `index(...)` of `#[table]` on it alone, which **SpacetimeDB** makes one unique index: `index(accessor = by_email, hash(columns = [email]))` with `#[unique] email` has the `name` `by_email` and the `table_handle_method` `email`. **SpacetimeDSL**'s DSL methods of such an index take the `table_handle_method` in their names, such as `get_subscriber_by_email`.
+The two differ where a `#[unique]` or `#[primary_key]` column is paired with an `index(...)` of `#[table]` on it alone, which **SpacetimeDB** makes one unique index: `index(accessor = by_email, hash(columns = [email]))` with `#[unique] email` has the `name` `by_email` and the `table_handle_method` `email`. **SpacetimeDSL** names the DSL methods of such an index after it: see [By Unique Column](DOCUMENTATION.md#by-unique-column).
 
 ## 0.25 → 0.26
 

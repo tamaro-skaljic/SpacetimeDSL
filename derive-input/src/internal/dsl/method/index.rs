@@ -27,8 +27,9 @@ use {
     syn::{Ident, Path, parse_str},
 };
 
-/// `self.db().<table>().<table handle method>()`, where every index-based body starts.
-pub fn index_accessor(singular_table_name: &Ident, table_handle_method: &Ident) -> TokenStream {
+/// `self.db().<table>().<table handle method>()`, the index's handle, where every index-based
+/// body starts.
+pub fn index_handle(singular_table_name: &Ident, table_handle_method: &Ident) -> TokenStream {
     quote! {
         self
             .db()

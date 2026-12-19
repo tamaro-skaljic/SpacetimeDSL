@@ -1,5 +1,5 @@
 //! Covers `#[index(hash)]` and the multi-column `hash(columns = [...])` form - the third
-//! index kind beside btree and direct, and the only one no example module uses.
+//! index kind beside btree and direct.
 //!
 //! A single-column hash index is extracted onto its column like a btree or a direct one, so
 //! its snapshots read like their btree counterparts. A multi-column hash index stays on the

@@ -1,13 +1,16 @@
-//! Covers a `#[primary_key]` paired with an `index(...)` of `#[table]` on it alone, here a hash
-//! index.
+//! Covers a `#[primary_key]` paired with an `index(...)` of `#[table]` on it alone, on a table
+//! that is referenced and on one that references it, soft-deletes and updates.
 //!
 //! Every call of the primary key's index takes the column's name, `id`, not the accessor,
-//! `by_id`, as the update and the soft deletion always did, and so do the names of the DSL
-//! methods: the wrapper's lookup of the referenced row calls `get_delivery_by_id`. The
-//! referenced table only gives the foreign key something to reference.
+//! `by_id`, and so do the names of the DSL methods: the wrapper's lookup of the referenced row
+//! calls `get_delivery_by_id`.
 
 #[spacetimedsl::dsl(plural_name = recipients, method(update = true))]
-#[spacetimedb::table(accessor = recipient, public)]
+#[spacetimedb::table(
+    accessor = recipient,
+    index(accessor = by_id, btree(columns = [id])),
+    public,
+)]
 pub struct Recipient {
     #[primary_key]
     #[auto_inc]

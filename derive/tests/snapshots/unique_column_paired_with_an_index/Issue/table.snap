@@ -1,0 +1,91 @@
+---
+source: derive/src/characterization_tests.rs
+---
+/// The type through which the tables on the other side of this table's foreign keys
+/// reach it.
+#[doc(hidden)]
+pub struct IssueTable;
+impl crate::spacetimedsl::internal::AcceptedTable for issue__TableHandle {}
+impl crate::spacetimedsl::internal::HasDeleteMethod for IssueTable {}
+impl crate::spacetimedsl::internal::IsNotSoftDeletable for IssueTable {}
+#[derive(
+    Clone,
+    Debug,
+    PartialEq,
+    PartialOrd,
+    Eq,
+    Ord,
+    Hash,
+    ::spacetimedb::SpacetimeType
+)]
+pub struct IssueId {
+    value: u64,
+}
+impl Default for IssueId {
+    fn default() -> IssueId {
+        IssueId {
+            value: Default::default(),
+        }
+    }
+}
+impl std::fmt::Display for IssueId {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        write!(f, "{} {{ id: {:?} }}", "IssueId", self.value)
+    }
+}
+impl crate::spacetimedsl::Wrapper<u64> for IssueId {
+    fn new(value: u64) -> Self {
+        Self { value }
+    }
+    fn value(&self) -> u64 {
+        self.value.clone()
+    }
+}
+impl From<&Issue> for IssueId {
+    fn from(value: &Issue) -> Self {
+        IssueId { value: value.id.clone() }
+    }
+}
+impl From<&Issue> for Option<IssueId> {
+    fn from(value: &Issue) -> Option<IssueId> {
+        Some(IssueId { value: value.id.clone() })
+    }
+}
+impl From<&IssueId> for Option<IssueId> {
+    fn from(value: &IssueId) -> Option<IssueId> {
+        use crate::spacetimedsl::Wrapper;
+        Some(IssueId::new(value.value()))
+    }
+}
+impl From<&IssueId> for IssueId {
+    fn from(value: &IssueId) -> Self {
+        use crate::spacetimedsl::Wrapper;
+        IssueId::new(value.value())
+    }
+}
+impl Issue {
+    ///
+    pub fn get_id(&self) -> IssueId {
+        use crate::spacetimedsl::Wrapper;
+        IssueId::new(self.id.clone())
+    }
+    ///
+    pub fn get_number(&self) -> &u16 {
+        use crate::spacetimedsl::Wrapper;
+        &self.number
+    }
+}
+///
+pub struct CreateIssue {
+    pub number: u16,
+}
+
+// Generated DSL methods:
+// count_of_all_issues
+// create_issue
+// delete_issue_by_id
+// delete_issue_by_number
+// get_all_issues
+// get_by_primary_key
+// get_issue_by_id
+// get_issue_by_number

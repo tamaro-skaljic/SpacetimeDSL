@@ -12,7 +12,7 @@ use {
         disallow::{self, CheckedRules, GuardedWrite},
         doc,
         hook_call::hook_tokens,
-        index::{IndexColumnArguments, IndexShape, index_accessor, index_column_arguments},
+        index::{IndexColumnArguments, IndexShape, index_column_arguments, index_handle},
         message, naming,
         reference_integrity::{Action, unique_multi_column_index_check},
         referenced_by::referenced_table_function_call_for_dsl_method,
@@ -286,9 +286,9 @@ pub fn for_removal_many(
         wrapper_option_mappers,
     } = index_column_arguments(shape, &OneOrMultiple::Multiple, context);
 
-    let index_accessor = index_accessor(singular_table_name, table_handle_method);
+    let index_handle = index_handle(singular_table_name, table_handle_method);
 
-    let let_table_handle_method = match shape.is_multi_column {
+    let lookup_value_binding = match shape.is_multi_column {
         true => quote! {
             let #table_handle_method = (#(#row_value_getters),*);
         },
@@ -321,9 +321,9 @@ pub fn for_removal_many(
 
         #(#wrapper_option_mappers)*
 
-        #let_table_handle_method
+        #lookup_value_binding
 
-        let rows_to_delete: Vec<#struct_name> = #index_accessor
+        let rows_to_delete: Vec<#struct_name> = #index_handle
             .filter(#table_handle_method)
             #skip_already_retired
             .collect();
@@ -368,7 +368,7 @@ pub fn for_removal_one(
         wrapper_option_mappers,
     } = index_column_arguments(shape, &OneOrMultiple::One, context);
 
-    let index_accessor = index_accessor(singular_table_name, table_handle_method);
+    let index_handle = index_handle(singular_table_name, table_handle_method);
 
     let get_row_to_delete;
     let return_error_on_is_none;
@@ -416,13 +416,13 @@ pub fn for_removal_one(
                 get_row_to_delete = quote! {
                     let #table_handle_method = #(#row_value_getters),*;
 
-                    let row_to_delete = #index_accessor.find(&#table_handle_method);
+                    let row_to_delete = #index_handle.find(&#table_handle_method);
                 }
             } else {
                 get_row_to_delete = quote! {
                     let #table_handle_method = #(#row_value_getters),*;
 
-                    let row_to_delete = #index_accessor.find(#table_handle_method);
+                    let row_to_delete = #index_handle.find(#table_handle_method);
                 }
             }
 
@@ -606,7 +606,7 @@ fn removal_method(
             }
         }
         (Removal::Hard, OneOrMultiple::Multiple) => {
-            let index_accessor = index_accessor(singular_table_name, table_handle_method);
+            let index_handle = index_handle(singular_table_name, table_handle_method);
 
             let count_mismatch_error = runtime::generic_error(&quote! {
                 format!(
@@ -622,7 +622,7 @@ fn removal_method(
                     .try_into()
                     .unwrap_or(u64::MAX);
 
-                let count_of_deleted_rows = #index_accessor.delete(#table_handle_method);
+                let count_of_deleted_rows = #index_handle.delete(#table_handle_method);
 
                 if count_of_rows_to_delete.ne(&count_of_deleted_rows) {
                     return Err(#count_mismatch_error);

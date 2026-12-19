@@ -15,9 +15,9 @@ use {
     ident_case::RenameRule, quote::format_ident, syn::Ident,
 };
 
-/// `get_<table>_by_<index>`, the method that finds rows by an index.
-pub fn get_by_index_method_name(table_name: &Ident, index_name: &Ident) -> Ident {
-    format_ident!("get_{table_name}_by_{index_name}")
+/// `get_<table>_by_<table handle method>`, the method that finds rows by an index.
+pub fn get_by_index_method_name(table_name: &Ident, table_handle_method: &Ident) -> Ident {
+    format_ident!("get_{table_name}_by_{table_handle_method}")
 }
 
 /// `<Table>Table`, the table type through which the tables on the other side of its foreign

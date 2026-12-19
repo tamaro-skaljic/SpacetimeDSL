@@ -1,0 +1,49 @@
+---
+source: derive/src/characterization_tests.rs
+---
+impl<T: crate::spacetimedsl::WriteContext> crate::spacetimedsl::DSL<'_, T> {
+    #[allow(clippy::needless_lifetimes, clippy::too_many_arguments)]
+    /**
+
+Try to get a `Issue` from the `issue` table whose value matches the unique single-column direct index on the `number` column.*/
+    pub fn get_issue_by_number<'a>(
+        &'a self,
+        number: &u16,
+    ) -> Result<Issue, crate::spacetimedsl::error::SpacetimeDSLError> {
+        use crate::spacetimedsl::Wrapper;
+        use ::spacetimedb::{CtxDbRead, CtxDbWrite, Table as _};
+        match self.db().issue().number().find(number) {
+            Some(issue) => Ok(issue),
+            None => {
+                return Err(crate::spacetimedsl::error::SpacetimeDSLError::NotFoundError {
+                    table_name: "issue".into(),
+                    column_names_and_row_values: format!("{{ number : {} }}", number)
+                        .into(),
+                });
+            }
+        }
+    }
+}
+impl<T: crate::spacetimedsl::ReadContext> crate::spacetimedsl::ReadOnlyDSL<'_, T> {
+    #[allow(clippy::needless_lifetimes, clippy::too_many_arguments)]
+    /**
+
+Try to get a `Issue` from the `issue` table whose value matches the unique single-column direct index on the `number` column.*/
+    pub fn get_issue_by_number<'a>(
+        &'a self,
+        number: &u16,
+    ) -> Result<Issue, crate::spacetimedsl::error::SpacetimeDSLError> {
+        use crate::spacetimedsl::Wrapper;
+        use ::spacetimedb::{CtxDbRead, CtxDbWrite, Table as _};
+        match self.db().issue().number().find(number) {
+            Some(issue) => Ok(issue),
+            None => {
+                return Err(crate::spacetimedsl::error::SpacetimeDSLError::NotFoundError {
+                    table_name: "issue".into(),
+                    column_names_and_row_values: format!("{{ number : {} }}", number)
+                        .into(),
+                });
+            }
+        }
+    }
+}

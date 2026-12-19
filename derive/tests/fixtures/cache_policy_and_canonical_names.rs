@@ -9,11 +9,11 @@
 )]
 #[spacetimedb::table(
     accessor = archived_report,
-    name = "archived_reports",
+    name = "report_archive",
     cache_policy = required_on_disk,
     index(
         accessor = author_and_title,
-        name = "archived_reports_by_author_and_title",
+        name = "report_archive_by_author_and_title",
         btree(columns = [author, title]),
     ),
     public,

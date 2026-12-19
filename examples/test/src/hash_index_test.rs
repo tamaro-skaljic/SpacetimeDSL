@@ -1,4 +1,4 @@
-//! Hash indices, which no other table here uses.
+//! Hash indices declared on fields and over several columns.
 //!
 //! The snapshots in `spacetimedsl_derive` pin the tokens generated for `#[index(hash)]`,
 //! but only a module that is actually built proves those tokens compile and run. Covers a
