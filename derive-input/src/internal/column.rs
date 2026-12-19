@@ -105,7 +105,8 @@ pub fn try_parse(
                     && index.is_unique
                     && matches!(
                         &index.index_type,
-                        IndexType::BTreeMultiColumn { columns } if columns.contains(&rust_field.name)
+                        IndexType::BTreeMultiColumn { columns } | IndexType::HashMultiColumn { columns }
+                            if columns.contains(&rust_field.name)
                     )
             })
         });

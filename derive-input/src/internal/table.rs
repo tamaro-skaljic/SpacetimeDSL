@@ -160,11 +160,11 @@ fn single_column_of(index: &Index) -> Option<&Ident> {
     }
 }
 
-/// The B-tree multi-column indices `#[dsl(unique_index(accessor = …))]` makes unique.
+/// The multi-column indices, B-tree or hash, that `#[dsl(unique_index(accessor = …))]` makes
+/// unique.
 fn dsl_unique_index_names(dsl_data: &DSLData, multi_column_indices: &[Index]) -> BTreeSet<Ident> {
     multi_column_indices
         .iter()
-        .filter(|index| matches!(index.index_type, IndexType::BTreeMultiColumn { .. }))
         .filter(|index| {
             dsl_data
                 .unique_indices

@@ -35,6 +35,7 @@ pub mod string_reference_test;
 pub mod table_level_index_foreign_key_test;
 pub mod timestamp_helper_test;
 pub mod unique_constraint_message_test;
+pub mod unique_hash_multi_column_index_test;
 pub mod update_and_soft_delete_hook_test;
 
 type TestGroup = fn(&DSL<'_, ReducerContext>) -> Result<(), String>;
@@ -131,6 +132,10 @@ const TEST_GROUPS: &[(&str, TestGroup)] = &[
     (
         "paired_unique_index_test",
         paired_unique_index_test::run_tests,
+    ),
+    (
+        "unique_hash_multi_column_index_test",
+        unique_hash_multi_column_index_test::run_tests,
     ),
 ];
 

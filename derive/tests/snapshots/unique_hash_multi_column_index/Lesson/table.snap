@@ -1,0 +1,143 @@
+---
+source: derive/src/characterization_tests.rs
+---
+/// The type through which the tables on the other side of this table's foreign keys
+/// reach it.
+#[doc(hidden)]
+pub struct LessonTable;
+impl crate::spacetimedsl::internal::AcceptedTable for lesson__TableHandle {}
+impl crate::spacetimedsl::internal::HasDeleteMethod for LessonTable {}
+impl crate::spacetimedsl::internal::IsNotSoftDeletable for LessonTable {}
+#[derive(
+    Clone,
+    Debug,
+    PartialEq,
+    PartialOrd,
+    Eq,
+    Ord,
+    Hash,
+    ::spacetimedb::SpacetimeType
+)]
+pub struct LessonId {
+    value: u64,
+}
+impl Default for LessonId {
+    fn default() -> LessonId {
+        LessonId {
+            value: Default::default(),
+        }
+    }
+}
+impl std::fmt::Display for LessonId {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        write!(f, "{} {{ id: {:?} }}", "LessonId", self.value)
+    }
+}
+impl crate::spacetimedsl::Wrapper<u64> for LessonId {
+    fn new(value: u64) -> Self {
+        Self { value }
+    }
+    fn value(&self) -> u64 {
+        self.value.clone()
+    }
+}
+impl From<&Lesson> for LessonId {
+    fn from(value: &Lesson) -> Self {
+        LessonId {
+            value: value.id.clone(),
+        }
+    }
+}
+impl From<&Lesson> for Option<LessonId> {
+    fn from(value: &Lesson) -> Option<LessonId> {
+        Some(LessonId {
+            value: value.id.clone(),
+        })
+    }
+}
+impl From<&LessonId> for Option<LessonId> {
+    fn from(value: &LessonId) -> Option<LessonId> {
+        use crate::spacetimedsl::Wrapper;
+        Some(LessonId::new(value.value()))
+    }
+}
+impl From<&LessonId> for LessonId {
+    fn from(value: &LessonId) -> Self {
+        use crate::spacetimedsl::Wrapper;
+        LessonId::new(value.value())
+    }
+}
+impl Lesson {
+    ///
+    pub fn get_id(&self) -> LessonId {
+        use crate::spacetimedsl::Wrapper;
+        LessonId::new(self.id.clone())
+    }
+    ///
+    pub fn get_room_number(&self) -> &u32 {
+        use crate::spacetimedsl::Wrapper;
+        &self.room_number
+    }
+    ///
+    pub fn get_room_number_mut(&mut self) -> &mut u32 {
+        use crate::spacetimedsl::Wrapper;
+        &mut self.room_number
+    }
+    ///
+    pub fn set_room_number(&mut self, room_number: u32) -> u32 {
+        use crate::spacetimedsl::Wrapper;
+        let old_value = std::mem::replace(&mut self.room_number, room_number);
+        old_value
+    }
+    ///
+    pub fn get_teacher_id(&self) -> &u64 {
+        use crate::spacetimedsl::Wrapper;
+        &self.teacher_id
+    }
+    ///
+    pub fn get_teacher_id_mut(&mut self) -> &mut u64 {
+        use crate::spacetimedsl::Wrapper;
+        &mut self.teacher_id
+    }
+    ///
+    pub fn set_teacher_id(&mut self, teacher_id: u64) -> u64 {
+        use crate::spacetimedsl::Wrapper;
+        let old_value = std::mem::replace(&mut self.teacher_id, teacher_id);
+        old_value
+    }
+    ///
+    pub fn get_period(&self) -> &u8 {
+        use crate::spacetimedsl::Wrapper;
+        &self.period
+    }
+    ///
+    pub fn get_period_mut(&mut self) -> &mut u8 {
+        use crate::spacetimedsl::Wrapper;
+        &mut self.period
+    }
+    ///
+    pub fn set_period(&mut self, period: u8) -> u8 {
+        use crate::spacetimedsl::Wrapper;
+        let old_value = std::mem::replace(&mut self.period, period);
+        old_value
+    }
+}
+///
+pub struct CreateLesson {
+    pub room_number: u32,
+    pub teacher_id: u64,
+    pub period: u8,
+}
+
+// Generated DSL methods:
+// count_of_all_lessons
+// create_lesson
+// delete_lesson_by_id
+// delete_lesson_by_room_and_period
+// delete_lesson_by_teacher_and_period
+// get_all_lessons
+// get_by_primary_key
+// get_lesson_by_id
+// get_lesson_by_room_and_period
+// get_lesson_by_teacher_and_period
+// update_lesson_by_id

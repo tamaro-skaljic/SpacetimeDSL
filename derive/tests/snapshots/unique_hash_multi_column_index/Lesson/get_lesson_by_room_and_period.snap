@@ -1,0 +1,105 @@
+---
+source: derive/src/characterization_tests.rs
+---
+impl<T: crate::spacetimedsl::WriteContext> crate::spacetimedsl::DSL<'_, T> {
+    #[allow(clippy::needless_lifetimes, clippy::too_many_arguments)]
+    /**Warning: The unique multi-column index feature of SpacetimeDSL is experimental.
+- It will be removed if unique multi-column indices are implemented in SpacetimeDB.
+- SpacetimeDSL is only able to enforce referential integrity if you never use the (mutating) `insert`, `update` and `delete` methods of `spacetimedb::ReducerContext` yourself.
+
+Try to get a `Lesson` from the `lesson` table whose values match the values from the unique multi-column hash index `room_and_period` on the columns `room_number` and `period`.*/
+    pub fn get_lesson_by_room_and_period<'a>(
+        &'a self,
+        room_number: &u32,
+        period: &u8,
+    ) -> Result<Lesson, crate::spacetimedsl::error::SpacetimeDSLError> {
+        use crate::spacetimedsl::Wrapper;
+        use ::spacetimedb::{CtxDbRead, CtxDbWrite, Table as _};
+        use crate::spacetimedsl::itertools::Itertools;
+        let mut the_same_or_another_lesson: Option<Lesson> = None;
+        the_same_or_another_lesson = match self
+            .db()
+            .lesson()
+            .room_and_period()
+            .filter((room_number, period))
+            .at_most_one()
+        {
+            Ok(lesson) => lesson,
+            Err(_) => {
+                return Err(crate::spacetimedsl::error::SpacetimeDSLError::UniqueConstraintViolation {
+                    table_name: "lesson".into(),
+                    action: crate::spacetimedsl::error::Action::Get,
+                    error_from: crate::spacetimedsl::error::ErrorFrom::SpacetimeDSL,
+                    one_or_multiple: crate::spacetimedsl::error::OneOrMultiple::Multiple,
+                    column_names_and_row_values: format!(
+                        "{{ room_number : {}, period : {} }}", room_number, period
+                    )
+                        .into(),
+                });
+            }
+        };
+        match the_same_or_another_lesson {
+            Some(lesson) => Ok(lesson),
+            None => {
+                return Err(crate::spacetimedsl::error::SpacetimeDSLError::NotFoundError {
+                    table_name: "lesson".into(),
+                    column_names_and_row_values: format!(
+                        "{{ room_number : {}, period : {} }}", room_number, period
+                    )
+                        .into(),
+                });
+            }
+        }
+    }
+}
+impl<T: crate::spacetimedsl::ReadContext> crate::spacetimedsl::ReadOnlyDSL<'_, T> {
+    #[allow(clippy::needless_lifetimes, clippy::too_many_arguments)]
+    /**Warning: The unique multi-column index feature of SpacetimeDSL is experimental.
+- It will be removed if unique multi-column indices are implemented in SpacetimeDB.
+- SpacetimeDSL is only able to enforce referential integrity if you never use the (mutating) `insert`, `update` and `delete` methods of `spacetimedb::ReducerContext` yourself.
+
+Try to get a `Lesson` from the `lesson` table whose values match the values from the unique multi-column hash index `room_and_period` on the columns `room_number` and `period`.*/
+    pub fn get_lesson_by_room_and_period<'a>(
+        &'a self,
+        room_number: &u32,
+        period: &u8,
+    ) -> Result<Lesson, crate::spacetimedsl::error::SpacetimeDSLError> {
+        use crate::spacetimedsl::Wrapper;
+        use ::spacetimedb::{CtxDbRead, CtxDbWrite, Table as _};
+        use crate::spacetimedsl::itertools::Itertools;
+        let mut the_same_or_another_lesson: Option<Lesson> = None;
+        the_same_or_another_lesson = match self
+            .db()
+            .lesson()
+            .room_and_period()
+            .filter((room_number, period))
+            .at_most_one()
+        {
+            Ok(lesson) => lesson,
+            Err(_) => {
+                return Err(crate::spacetimedsl::error::SpacetimeDSLError::UniqueConstraintViolation {
+                    table_name: "lesson".into(),
+                    action: crate::spacetimedsl::error::Action::Get,
+                    error_from: crate::spacetimedsl::error::ErrorFrom::SpacetimeDSL,
+                    one_or_multiple: crate::spacetimedsl::error::OneOrMultiple::Multiple,
+                    column_names_and_row_values: format!(
+                        "{{ room_number : {}, period : {} }}", room_number, period
+                    )
+                        .into(),
+                });
+            }
+        };
+        match the_same_or_another_lesson {
+            Some(lesson) => Ok(lesson),
+            None => {
+                return Err(crate::spacetimedsl::error::SpacetimeDSLError::NotFoundError {
+                    table_name: "lesson".into(),
+                    column_names_and_row_values: format!(
+                        "{{ room_number : {}, period : {} }}", room_number, period
+                    )
+                        .into(),
+                });
+            }
+        }
+    }
+}

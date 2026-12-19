@@ -49,6 +49,11 @@ fn unique_multi_column_index() {
 }
 
 #[test]
+fn unique_hash_multi_column_index() {
+    snapshot_fixture("unique_hash_multi_column_index");
+}
+
+#[test]
 fn non_unique_multi_column_index() {
     snapshot_fixture("non_unique_multi_column_index");
 }

@@ -1,0 +1,127 @@
+---
+source: derive/src/characterization_tests.rs
+---
+impl<T: crate::spacetimedsl::WriteContext> crate::spacetimedsl::DSL<'_, T> {
+    #[allow(clippy::needless_lifetimes, clippy::too_many_arguments)]
+    ///Create a row in the `lesson` table.
+    pub fn create_lesson<'a>(
+        &'a self,
+        lesson: CreateLesson,
+    ) -> Result<Lesson, crate::spacetimedsl::error::SpacetimeDSLError> {
+        use crate::spacetimedsl::Wrapper;
+        use ::spacetimedb::{CtxDbRead, CtxDbWrite, Table as _};
+        use crate::spacetimedsl::itertools::Itertools;
+        let id = u64::default();
+        let room_number = lesson.room_number;
+        let teacher_id = lesson.teacher_id;
+        let period = lesson.period;
+        let lesson = Lesson {
+            id,
+            room_number,
+            teacher_id,
+            period,
+        };
+        let mut the_same_or_another_lesson: Option<Lesson> = None;
+        the_same_or_another_lesson = match self
+            .db()
+            .lesson()
+            .room_and_period()
+            .filter((lesson.room_number, lesson.period))
+            .at_most_one()
+        {
+            Ok(lesson) => lesson,
+            Err(_) => {
+                return Err(crate::spacetimedsl::error::SpacetimeDSLError::UniqueConstraintViolation {
+                    table_name: "lesson".into(),
+                    action: crate::spacetimedsl::error::Action::Create,
+                    error_from: crate::spacetimedsl::error::ErrorFrom::SpacetimeDSL,
+                    one_or_multiple: crate::spacetimedsl::error::OneOrMultiple::Multiple,
+                    column_names_and_row_values: format!(
+                        "{{ room_number : {}, period : {} }}", lesson.room_number, lesson
+                        .period
+                    )
+                        .into(),
+                });
+            }
+        };
+        match &the_same_or_another_lesson {
+            Some(the_same_or_another_lesson) => {
+                return Err(crate::spacetimedsl::error::SpacetimeDSLError::UniqueConstraintViolation {
+                    table_name: "lesson".into(),
+                    action: crate::spacetimedsl::error::Action::Create,
+                    error_from: crate::spacetimedsl::error::ErrorFrom::SpacetimeDSL,
+                    one_or_multiple: crate::spacetimedsl::error::OneOrMultiple::Multiple,
+                    column_names_and_row_values: format!(
+                        "{{ room_number : {}, period : {} }}", lesson.room_number, lesson
+                        .period
+                    )
+                        .into(),
+                });
+            }
+            _ => {}
+        };
+        the_same_or_another_lesson = match self
+            .db()
+            .lesson()
+            .teacher_and_period()
+            .filter((lesson.teacher_id, lesson.period))
+            .at_most_one()
+        {
+            Ok(lesson) => lesson,
+            Err(_) => {
+                return Err(crate::spacetimedsl::error::SpacetimeDSLError::UniqueConstraintViolation {
+                    table_name: "lesson".into(),
+                    action: crate::spacetimedsl::error::Action::Create,
+                    error_from: crate::spacetimedsl::error::ErrorFrom::SpacetimeDSL,
+                    one_or_multiple: crate::spacetimedsl::error::OneOrMultiple::Multiple,
+                    column_names_and_row_values: format!(
+                        "{{ teacher_id : {}, period : {} }}", lesson.teacher_id, lesson
+                        .period
+                    )
+                        .into(),
+                });
+            }
+        };
+        match &the_same_or_another_lesson {
+            Some(the_same_or_another_lesson) => {
+                return Err(crate::spacetimedsl::error::SpacetimeDSLError::UniqueConstraintViolation {
+                    table_name: "lesson".into(),
+                    action: crate::spacetimedsl::error::Action::Create,
+                    error_from: crate::spacetimedsl::error::ErrorFrom::SpacetimeDSL,
+                    one_or_multiple: crate::spacetimedsl::error::OneOrMultiple::Multiple,
+                    column_names_and_row_values: format!(
+                        "{{ teacher_id : {}, period : {} }}", lesson.teacher_id, lesson
+                        .period
+                    )
+                        .into(),
+                });
+            }
+            _ => {}
+        };
+        let unique_column_values = (lesson.id.clone(),);
+        match self.db().lesson().try_insert(lesson) {
+            Ok(entity) => Ok(entity),
+            Err(error) => {
+                match error {
+                    ::spacetimedb::TryInsertError::UniqueConstraintViolation(_) => {
+                        Err(crate::spacetimedsl::error::SpacetimeDSLError::UniqueConstraintViolation {
+                            table_name: "lesson".into(),
+                            action: crate::spacetimedsl::error::Action::Create,
+                            error_from: crate::spacetimedsl::error::ErrorFrom::SpacetimeDB,
+                            one_or_multiple: crate::spacetimedsl::error::OneOrMultiple::One,
+                            column_names_and_row_values: format!(
+                                "{{ id : {} }}", unique_column_values.0
+                            )
+                                .into(),
+                        })
+                    }
+                    ::spacetimedb::TryInsertError::AutoIncOverflow(_) => {
+                        Err(crate::spacetimedsl::error::SpacetimeDSLError::AutoIncOverflow {
+                            table_name: "lesson".into(),
+                        })
+                    }
+                }
+            }
+        }
+    }
+}

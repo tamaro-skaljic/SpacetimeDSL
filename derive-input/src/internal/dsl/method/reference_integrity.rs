@@ -323,7 +323,9 @@ pub fn multi_column_index_checks(
 
     for multi_column_index in &spacetimedb_table.multi_column_indices {
         let index_column_names: &[Ident] = match &multi_column_index.index_type {
-            IndexType::BTreeMultiColumn { columns } => columns,
+            IndexType::BTreeMultiColumn { columns } | IndexType::HashMultiColumn { columns } => {
+                columns
+            }
             _ => {
                 continue;
             }
