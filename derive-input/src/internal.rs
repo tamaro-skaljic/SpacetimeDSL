@@ -408,35 +408,46 @@ pub struct DSLData {
 
 /// Parses `unique_index(accessor = ...)`, or its deprecated form `unique_index(name = ...)`.
 fn try_parse_unique_index(meta: ParseNestedMeta<'_>) -> syn::Result<AccessorArgument> {
-    let list;
-    syn::parenthesized!(list in meta.input);
-
     let mut accessor_argument: Option<AccessorArgument> = None;
     let mut name_argument: Option<AccessorArgument> = None;
 
-    // `parser` rather than `ParseNestedMeta::parse_nested_meta`, which refuses an empty list
-    // without naming the accessor it lacks.
-    parser(|meta| {
-        // Apart from `match_meta!`, for the reason `parse_dsl_arguments` gives.
-        if meta.path == sym::name {
-            check_duplicate(&name_argument, &meta)?;
-            name_argument = Some(AccessorArgument::try_parse_deprecated(
-                &meta,
-                &sym::accessor,
-            )?);
-            return Ok(());
-        }
-
-        match_meta!(match meta {
-            sym::accessor => {
-                check_duplicate(&accessor_argument, &meta)?;
-                accessor_argument = Some(AccessorArgument::try_parse(&meta)?);
+    // `ParseNestedMeta::parse_nested_meta` refuses an empty list without naming the accessor
+    // it lacks, so an empty list is only consumed, and gets the refusal below.
+    if is_an_empty_list(&meta)? {
+        let _empty_list;
+        syn::parenthesized!(_empty_list in meta.input);
+    } else {
+        meta.parse_nested_meta(|meta| {
+            // Apart from `match_meta!`, for the reason `parse_dsl_arguments` gives.
+            if meta.path == sym::name {
+                check_duplicate(&name_argument, &meta)?;
+                name_argument = Some(AccessorArgument::try_parse_deprecated(
+                    &meta,
+                    &sym::accessor,
+                )?);
+                return Ok(());
             }
-        });
-        Ok(())
-    })
-    .parse2(list.parse()?)?;
+
+            match_meta!(match meta {
+                sym::accessor => {
+                    check_duplicate(&accessor_argument, &meta)?;
+                    accessor_argument = Some(AccessorArgument::try_parse(&meta)?);
+                }
+            });
+            Ok(())
+        })?;
+    }
 
     accessor::try_to_take_either(accessor_argument, name_argument)?
         .ok_or_else(|| error::missing_unique_index_accessor(&meta))
+}
+
+/// Whether the list that `meta` holds is `()`, looked at without consuming it.
+fn is_an_empty_list(meta: &ParseNestedMeta<'_>) -> syn::Result<bool> {
+    let list = meta.input.fork();
+
+    let content;
+    syn::parenthesized!(content in list);
+
+    Ok(content.is_empty())
 }
