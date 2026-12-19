@@ -723,7 +723,7 @@ impl DefaultSingleton for WorldSettings {
 
 Through the `dsl: &ReadOnlyDSL` you have read-access to data of other tables but no write-access.
 If you want to change data of other tables, you should define [after-insert and/or after-update hooks](#hooks-system)
-and call the `upsert_<table_name>` method on `DSL` (the one with write-access).
+and call the [`upsert_{table}`](#generated-names-reference) method on `DSL` (the one with write-access).
 
 **Generated methods:**
 
@@ -740,7 +740,7 @@ and call the `upsert_<table_name>` method on `DSL` (the one with write-access).
 - There is **no** `update_*` method. `upsert_*` replaces it.
 - `#[dsl(method(update = false))]` is rejected.
 - `delete_*` still fails with a `NotFoundError` when no row exists.
-  Calling `get_<table_name>` after that returns the default again.
+  Calling `get_{table}` after that returns the default again.
   If you want you can [disable the delete DSL method](#delete-methods).
 
 **Timestamp columns:**
@@ -871,7 +871,7 @@ entity_id: u128,
 
 ### Naming Convention
 
-Default name: `{SingularTableNamePascalCase}{ColumnNamePascalCase}`
+Default name: `{Table}{Column}`
 
 | Table          | Column      | Wrapper Name          |
 | -------------- | ----------- | --------------------- |
@@ -971,7 +971,7 @@ You can see that the `consume_entity_timer`, `food` and `circle` tables each hav
 
 #### What Fields are Included
 
-`Create{SingularTableNamePascalCase}` structs include ALL non-auto-defaulted fields **regardless of visibility** (pub or private).
+`Create{Table}` structs include ALL non-auto-defaulted fields **regardless of visibility** (pub or private).
 
 #### What Fields are Excluded (Auto-Defaulted)
 
@@ -1128,9 +1128,9 @@ let identifier = dsl.get_identifier_by_value("PLAYER")?;
 
 A `#[unique]` or `#[primary_key]` column paired with an `index(...)` of `#[table]` on it alone, such as `index(accessor = by_email, hash(columns = [email]))` with `#[unique] email`, has one unique index, of the algorithm that the `index(...)` names. Its methods take the column's name, as **SpacetimeDB**'s table handle does: `get_subscriber_by_email`, not `get_subscriber_by_by_email`.
 
-#### By BTree Index
+#### By Non-Unique Index
 
-Returns an iterator over matching rows:
+Returns an iterator over matching rows. The method takes the index's accessor: the field's name for `#[index(btree)]` or `#[index(hash)]` on a field, and the `accessor` of a non-unique `index(...)` in `#[table]`, also over one column. So `index(accessor = by_player, btree(columns = [player_id]))` gives `get_circles_by_by_player`, and an accessor without `by_`, such as `player_id`, gives `get_circles_by_player_id`:
 
 ```rust
 let circles = dsl.get_circles_by_player_id(&player);
@@ -1237,12 +1237,12 @@ Returns `Result<DeletionResult, SpacetimeDSLError>`:
 let result = dsl.delete_identifier_by_entity_id(&entity)?;
 ```
 
-#### By BTree Index (Many)
+#### By Non-Unique Index (Many)
 
-Returns `Result<DeletionResult, SpacetimeDSLError>`:
+Returns `Result<DeletionResult, SpacetimeDSLError>`, and takes the index's accessor, as [the get method by a non-unique index](#by-non-unique-index) does:
 
 ```rust
-let result = dsl.delete_tests_by_btree_index(some_value)?;
+let result = dsl.delete_circles_by_player_id(&player)?;
 ```
 
 #### DeletionResult
@@ -1765,9 +1765,9 @@ let position: Position = entity.get_id().get_position(&dsl)?;
 let circles: Vec<Circle> = player.get_id().get_circles(&dsl);
 ```
 
-- A unique column (`#[primary_key]` or `#[unique]`) adds `get_<singular_table_name>`. It returns `Result<Row, SpacetimeDSLError>`, like `dsl.get_<singular_table_name>_by_<column>(...)`.
-- A non-unique column (`#[index]`) adds `get_<plural_table_name>`. It returns a `Vec<Row>`.
-  - Note that the `dsl.get_<plural_table_name>_by_<column>(...)` returns an `impl Iterator` rather than a `Vec`, which is preferred because it avoids allocating a `Vec` unnecessarily. This is because the method creates an internal `ReadOnlyDSL` which that iterator would borrow.
+- A unique column (`#[primary_key]` or `#[unique]`) adds `get_{table}`. It returns `Result<Row, SpacetimeDSLError>`, like `dsl.get_{table}_by_{column}(...)`.
+- A non-unique column (`#[index]`) adds `get_{plural}`. It returns a `Vec<Row>`.
+  - Note that the `dsl.get_{plural}_by_{column}(...)` returns an `impl Iterator` rather than a `Vec`, which is preferred because it avoids allocating a `Vec` unnecessarily. This is because the method creates an internal `ReadOnlyDSL` which that iterator would borrow.
 - Two or more columns of one table reference the same table, or a column references its own table: each method takes the full name of the DSL method it calls, for example `get_entity_relationships_by_parent_entity_id`.
 - Multi-column indices and the foreign key columns of singleton tables add no method.
 - Pass `&dsl` from a reducer or `&read_only_dsl` from a view.
@@ -1840,7 +1840,7 @@ You MUST return the error from the reducer or procedure, otherwise deletions whi
 
 ### Declaration
 
-The `unique_index(accessor = ...)` in `#[spacetimedsl::dsl]` gives the accessor of a **SpacetimeDB** `index(accessor = ...)` on the same table, not the quoted canonical `name = "..."` that the `index(...)` may also have. An accessor no index of the table has is rejected with a list of the table's indices, and so is naming the same index twice:
+The `unique_index(accessor = ...)` in `#[spacetimedsl::dsl]` gives the accessor of a **SpacetimeDB** `index(accessor = ...)` over several columns on the same table, a B-tree or a hash index, as an identifier: a string, such as the canonical `name = "..."` that the `index(...)` may also have, is rejected with the accessor to write. An index over one column is made unique by `#[unique]` on its column instead, so naming one is rejected with that fix. An accessor no index of the table has is rejected with a list of the table's indices, and so is naming the same index twice:
 
 ```rust
 #[spacetimedsl::dsl(
@@ -1928,7 +1928,7 @@ pub struct Attribute {
 
 ### Hook Function Naming
 
-Pattern: `{before|after}_{table_name}_{insert|update|delete|soft_delete}`
+Pattern: `{before|after}_{table}_{insert|update|delete|soft_delete}`
 
 Examples: `before_attribute_insert`, `after_player_update`, `before_entity_delete`, `after_archive_soft_delete`
 
@@ -2170,22 +2170,26 @@ entry_id, parent_entry_id, table_name, column_name, strategy, row_value,
 
 ---
 
-## Generated Trait Names Reference
+## Generated Names Reference
 
-All generated traits follow consistent naming patterns. The table name used in trait names is always PascalCase singular.
+The generated names follow these patterns, in which `{table}` is the table's accessor, `{plural}` its plural accessor, `{Table}` the PascalCase form of its accessor, `{column}` a column's name, `{Column}` its PascalCase form, and `{index}` an index's accessor.
 
-### Trait Naming Patterns
+### Method Naming Patterns
 
-| Operation                 | Trait Name Pattern              | Method Name Pattern            | Example                                               |
-| ------------------------- | ------------------------------- | ------------------------------ | ----------------------------------------------------- |
-| Create                    | `Create{Table}Row`              | `create_{table}()`             | `CreateEntityRow` + `create_entity()`                 |
-| Get by PK/unique          | `Get{Table}RowOptionBy{Column}` | `get_{table}_by_{column}()`    | `GetEntityRowOptionById` + `get_entity_by_id()`       |
-| Get by index (many)       | `Get{Table}RowsBy{Index}`       | `get_{plural}_by_{index}()`    | `GetPositionRowsByPlayerId` + `get_positions_by_id()` |
-| Get all                   | `GetAll{Table}Rows`             | `get_all_{plural}()`           | `GetAllEntityRows` + `get_all_entities()`             |
-| Count all                 | `CountOfAll{Table}Rows`         | `count_of_all_{plural}()`      | `CountOfAllEntityRows` + `count_of_all_entities()`    |
-| Update by PK              | `Update{Table}RowBy{Column}`    | `update_{table}_by_{column}()` | `UpdateEntityRowById` + `update_entity_by_id()`       |
-| Delete by PK/unique (one) | `Delete{Table}RowBy{Column}`    | `delete_{table}_by_{column}()` | `DeleteEntityRowById` + `delete_entity_by_id()`       |
-| Delete by index (many)    | `Delete{Table}RowsBy{Index}`    | `delete_{plural}_by_{index}()` | `DeletePositionRowsById` + `delete_positions_by_id()` |
+| Operation                              | Method Name Pattern            | Example                                                  |
+| -------------------------------------- | ------------------------------ | -------------------------------------------------------- |
+| Create                                 | `create_{table}()`             | `create_entity()`                                        |
+| Get by primary key or unique column    | `get_{table}_by_{column}()`    | `get_entity_by_id()`                                     |
+| Get by unique multi-column index       | `get_{table}_by_{index}()`     | `get_entity_relationship_by_parent_child_entity_id()`    |
+| Get by non-unique index (many)         | `get_{plural}_by_{index}()`    | `get_positions_by_player_id()`                           |
+| Get all                                | `get_all_{plural}()`           | `get_all_entities()`                                     |
+| Count all                              | `count_of_all_{plural}()`      | `count_of_all_entities()`                                |
+| Update by primary key                  | `update_{table}_by_{column}()` | `update_entity_by_id()`                                  |
+| Delete by primary key or unique column | `delete_{table}_by_{column}()` | `delete_entity_by_id()`                                  |
+| Delete by unique multi-column index    | `delete_{table}_by_{index}()`  | `delete_entity_relationship_by_parent_child_entity_id()` |
+| Delete by non-unique index (many)      | `delete_{plural}_by_{index}()` | `delete_positions_by_player_id()`                        |
+
+A unique column, also one paired with an `index(...)` of `#[table]` on it alone, takes the column's name, as [By Unique Column](#by-unique-column) says; every other index takes its accessor, as [By Non-Unique Index](#by-non-unique-index) says.
 
 ### Struct Naming Patterns
 
@@ -2196,7 +2200,7 @@ All generated traits follow consistent naming patterns. The table name used in t
 | Wrapper type (custom)  | User-specified    | `EntityId`, `PlayerId`, `CircleId`, `CleanupJobScheduledId`        |
 | Table type             | `{Table}Table`    | `EntityTable`, `PositionTable`, `UserTable`, `GameConfigTable`     |
 
-`{Table}` is the PascalCase form of the table's accessor. The table type is `#[doc(hidden)]` and as visible as its struct: the tables on the other side of a table's foreign keys reach it through its table type. A struct named like the table type of its own table, such as `struct EntityTable` with `accessor = entity`, is rejected, and any other item of that name in the table's module fails to compile.
+The table type is `#[doc(hidden)]` and as visible as its struct: the tables on the other side of a table's foreign keys reach it through its table type. A struct named like the table type of its own table, such as `struct EntityTable` with `accessor = entity`, is rejected, and any other item of that name in the table's module fails to compile.
 
 ### Hook Trait Naming Patterns
 
