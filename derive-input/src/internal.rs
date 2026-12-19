@@ -11,8 +11,10 @@ use {
             table::{SingletonKind, SpacetimeDSLTableKind},
         },
         internal::dsl::{
-            after, before, delete, hook, insert, method, plural_name, singleton,
-            soft_delete::SoftDeleteMethodArgument, unique_index, update, with_default,
+            accessor::{self, AccessorArgument, AccessorKey},
+            after, before, delete, hook, insert, method, plural_accessor, plural_name, singleton,
+            soft_delete::SoftDeleteMethodArgument,
+            unique_index, update, with_default,
         },
     },
     proc_macro2::Span,
@@ -72,28 +74,28 @@ pub fn try_parse(
 /// well: removing only `unique_index` would leave a multi-column index, which
 /// `SpacetimeDBTable::map` rejects next.
 fn reject_unique_index_on_singleton(
-    unique_indices: &[Ident],
+    unique_indices: &[AccessorArgument],
     table_args: &TableArgs,
 ) -> syn::Result<()> {
-    let Some(unique_index_name) = unique_indices.first() else {
+    let Some(unique_index_argument) = unique_indices.first() else {
         return Ok(());
     };
 
     let names_a_declared_index = table_args
         .indices
         .iter()
-        .any(|index| index.accessor == *unique_index_name);
+        .any(|index| index.accessor == unique_index_argument.accessor);
 
     Err(error::unique_index_on_singleton(
-        unique_index_name,
+        unique_index_argument,
         names_a_declared_index,
     ))
 }
 
-/// `unique_index(name = …)` makes an index declared in `#[table]` unique, so it has to
+/// `unique_index(accessor = …)` makes an index declared in `#[table]` unique, so it has to
 /// name one of those, and each only once.
 fn reject_unknown_or_repeated_unique_indices(
-    unique_indices: &[Ident],
+    unique_indices: &[AccessorArgument],
     table_args: &TableArgs,
 ) -> syn::Result<()> {
     let declared_indices: Vec<&Ident> = table_args
@@ -102,16 +104,19 @@ fn reject_unknown_or_repeated_unique_indices(
         .map(|index| &index.accessor)
         .collect();
 
-    for (position, unique_index_name) in unique_indices.iter().enumerate() {
-        if !declared_indices.contains(&unique_index_name) {
+    for (position, unique_index_argument) in unique_indices.iter().enumerate() {
+        if !declared_indices.contains(&&unique_index_argument.accessor) {
             return Err(error::unknown_unique_index(
-                unique_index_name,
+                &unique_index_argument.accessor,
                 &declared_indices,
             ));
         }
 
-        if unique_indices[..position].contains(unique_index_name) {
-            return Err(error::repeated_unique_index(unique_index_name));
+        if unique_indices[..position]
+            .iter()
+            .any(|earlier| earlier.accessor == unique_index_argument.accessor)
+        {
+            return Err(error::repeated_unique_index(unique_index_argument));
         }
     }
 
@@ -126,9 +131,9 @@ fn try_parse_dsl(args: &proc_macro2::TokenStream) -> syn::Result<DSLData> {
 struct ParsedDSLArguments {
     is_singleton: bool,
     singleton_with_default: Option<Span>,
-    plural_name: Option<Ident>,
+    plural_accessor: Option<AccessorArgument>,
     table_selector: Option<Ident>,
-    unique_indices: Vec<Ident>,
+    unique_indices: Vec<AccessorArgument>,
     declared_hook_spans: BTreeMap<HookKind, Span>,
     update_method: Option<bool>,
     delete_method: Option<bool>,
@@ -136,10 +141,11 @@ struct ParsedDSLArguments {
 }
 
 /// Parses every `#[dsl(...)]` argument. It rejects only what cannot be parsed: an unknown
-/// or repeated argument, or a value of the wrong kind. How the arguments combine is left
-/// to [`validate`].
+/// or repeated argument, an argument given in both its forms, or a value of the wrong kind.
+/// How the arguments combine is left to [`validate`].
 fn parse_dsl_arguments(args: &proc_macro2::TokenStream) -> syn::Result<ParsedDSLArguments> {
-    let mut name_plural: Option<Ident> = None;
+    let mut plural_accessor_argument: Option<AccessorArgument> = None;
+    let mut plural_name_argument: Option<AccessorArgument> = None;
     let mut table_selector: Option<Ident> = None;
     let mut is_singleton: Option<()> = None;
     let mut singleton_with_default: Option<Span> = None;
@@ -157,6 +163,17 @@ fn parse_dsl_arguments(args: &proc_macro2::TokenStream) -> syn::Result<ParsedDSL
     let mut soft_delete_method: Option<SoftDeleteMethodArgument> = None;
 
     parser(|meta| {
+        // Apart from `match_meta!`, whose refusal of an unknown argument lists the arguments
+        // it matches, so that the list leaves the deprecated form out.
+        if meta.path == plural_name {
+            check_duplicate(&plural_name_argument, &meta)?;
+            plural_name_argument = Some(AccessorArgument::try_parse(
+                &meta,
+                AccessorKey::DeprecatedName,
+            )?);
+            return Ok(());
+        }
+
         match_meta!(match meta {
             singleton => {
                 check_duplicate(&is_singleton, &meta)?;
@@ -175,10 +192,10 @@ fn parse_dsl_arguments(args: &proc_macro2::TokenStream) -> syn::Result<ParsedDSL
                     })?;
                 }
             }
-            plural_name => {
-                check_duplicate(&name_plural, &meta)?;
-                let value = meta.value()?;
-                name_plural = Some(value.parse()?);
+            plural_accessor => {
+                check_duplicate(&plural_accessor_argument, &meta)?;
+                plural_accessor_argument =
+                    Some(AccessorArgument::try_parse(&meta, AccessorKey::Accessor)?);
             }
             dsl::table => {
                 check_duplicate(&table_selector, &meta)?;
@@ -239,7 +256,10 @@ fn parse_dsl_arguments(args: &proc_macro2::TokenStream) -> syn::Result<ParsedDSL
     Ok(ParsedDSLArguments {
         is_singleton: is_singleton.is_some(),
         singleton_with_default,
-        plural_name: name_plural,
+        plural_accessor: accessor::try_to_take_either(
+            plural_accessor_argument,
+            plural_name_argument,
+        )?,
         table_selector,
         unique_indices,
         declared_hook_spans,
@@ -278,7 +298,7 @@ fn validate(parsed: ParsedDSLArguments, args: &proc_macro2::TokenStream) -> syn:
     let ParsedDSLArguments {
         is_singleton,
         singleton_with_default,
-        plural_name: name_plural,
+        plural_accessor: plural_accessor_argument,
         table_selector,
         unique_indices,
         declared_hook_spans,
@@ -341,8 +361,10 @@ fn validate(parsed: ParsedDSLArguments, args: &proc_macro2::TokenStream) -> syn:
         ));
     }
 
-    if is_singleton && let Some(name_plural) = &name_plural {
-        return Err(error::plural_name_on_singleton(name_plural));
+    if is_singleton && let Some(plural_accessor_argument) = &plural_accessor_argument {
+        return Err(error::plural_accessor_on_singleton(
+            plural_accessor_argument,
+        ));
     }
 
     let kind = if is_singleton {
@@ -352,7 +374,9 @@ fn validate(parsed: ParsedDSLArguments, args: &proc_macro2::TokenStream) -> syn:
         })
     } else {
         SpacetimeDSLTableKind::Normal {
-            plural_name: name_plural.ok_or_else(|| error::missing_plural_name(args))?,
+            plural_name: plural_accessor_argument
+                .ok_or_else(|| error::missing_plural_accessor(args))?
+                .accessor,
         }
     };
 
@@ -371,28 +395,45 @@ pub struct DSLData {
     kind: SpacetimeDSLTableKind,
     /// `table = <accessor>`: the `#[table]` attribute this `#[dsl]` belongs to.
     table_selector: Option<Ident>,
-    unique_indices: Vec<Ident>,
+    unique_indices: Vec<AccessorArgument>,
     declared_hooks: BTreeSet<HookKind>,
     update_method: Option<bool>,
     delete_method: Option<bool>,
     soft_delete_method: Option<SoftDeleteMethodArgument>,
 }
 
-// Parse unique index from meta
-fn try_parse_unique_index(meta: ParseNestedMeta<'_>) -> syn::Result<Ident> {
-    let mut name: Option<Ident> = None;
+/// Parses `unique_index(accessor = ...)`, or its deprecated form `unique_index(name = ...)`.
+fn try_parse_unique_index(meta: ParseNestedMeta<'_>) -> syn::Result<AccessorArgument> {
+    let list;
+    syn::parenthesized!(list in meta.input);
 
-    meta.parse_nested_meta(|meta| {
+    let mut accessor_argument: Option<AccessorArgument> = None;
+    let mut name_argument: Option<AccessorArgument> = None;
+
+    // `parser` rather than `ParseNestedMeta::parse_nested_meta`, which refuses an empty list
+    // without naming the accessor it lacks.
+    parser(|meta| {
+        // Apart from `match_meta!`, for the reason `parse_dsl_arguments` gives.
+        if meta.path == sym::name {
+            check_duplicate(&name_argument, &meta)?;
+            name_argument = Some(AccessorArgument::try_parse(
+                &meta,
+                AccessorKey::DeprecatedName,
+            )?);
+            return Ok(());
+        }
+
         match_meta!(match meta {
-            sym::name => {
-                check_duplicate(&name, &meta)?;
-                name = Some(meta.value()?.parse()?);
+            sym::accessor => {
+                check_duplicate(&accessor_argument, &meta)?;
+                accessor_argument =
+                    Some(AccessorArgument::try_parse(&meta, AccessorKey::Accessor)?);
             }
         });
         Ok(())
-    })?;
+    })
+    .parse2(list.parse()?)?;
 
-    let name = name.ok_or_else(|| error::missing_unique_index_name(&meta))?;
-
-    Ok(name)
+    accessor::try_to_take_either(accessor_argument, name_argument)?
+        .ok_or_else(|| error::missing_unique_index_accessor(&meta))
 }

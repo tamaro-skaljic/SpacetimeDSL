@@ -1,5 +1,5 @@
-//! A non-singleton table must name its plural, because every generated method name is
-//! built from it.
+//! A non-singleton table must give its plural accessor, from which the names of the methods
+//! that return many rows are built.
 
 ::spacetimedsl::spacetimedsl!();
 

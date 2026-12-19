@@ -1,0 +1,5 @@
+error: expected one of: `singleton`, `plural_accessor`, `table`, `unique_index`, `hook`, `method`
+ --> tests/ui/unknown_dsl_argument.rs:7:25
+  |
+7 |     #[spacetimedsl::dsl(plural = accounts, method(update = false))]
+  |                         ^^^^^^

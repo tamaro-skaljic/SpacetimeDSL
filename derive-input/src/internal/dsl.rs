@@ -1,5 +1,7 @@
 use spacetime_bindings_macro_input::{sym::Symbol, symbol};
 
+pub mod accessor;
+
 pub mod table;
 
 pub mod hook;
@@ -35,6 +37,7 @@ pub mod column_role;
 symbol!(table);
 symbol!(singleton);
 symbol!(with_default);
+symbol!(plural_accessor);
 symbol!(plural_name);
 symbol!(unique_index);
 symbol!(method);

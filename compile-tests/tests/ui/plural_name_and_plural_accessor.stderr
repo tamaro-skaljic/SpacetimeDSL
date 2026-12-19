@@ -1,0 +1,5 @@
+error: `plural_accessor` and its deprecated form `plural_name` are both given! Remove `plural_name = accounts`.
+ --> tests/ui/plural_name_and_plural_accessor.rs:8:25
+  |
+8 |     #[spacetimedsl::dsl(plural_name = accounts, plural_accessor = accounts, method(update = false))]
+  |                         ^^^^^^^^^^^^^^^^^^^^^^

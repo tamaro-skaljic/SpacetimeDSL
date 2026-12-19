@@ -19,7 +19,7 @@ use {
         },
         internal::{
             dsl::{
-                column::reject_primary_key_prefixed_with_table_name,
+                accessor::AccessorArgument, column::reject_primary_key_prefixed_with_table_name,
                 method::MethodGenerationContext, singleton,
             },
             error,
@@ -48,6 +48,7 @@ pub fn try_parse(
     spacetimedb_table: &SpacetimeDBTable,
     mut single_column_index_by_column: BTreeMap<Ident, Index>,
     spacetimedsl_table: &SpacetimeDSLTable,
+    unique_indices: &[AccessorArgument],
 ) -> syn::Result<AnalysedColumns> {
     let primary_key_column_name = match get_primary_key_column_name(column_args) {
         Some(primary_key_column_name) => primary_key_column_name,
@@ -107,7 +108,12 @@ pub fn try_parse(
                         IndexType::BTreeMultiColumn { columns } if columns.contains(&rust_field.name)
                     )
             })
-            .map(|index| &index.name);
+            .map(|index| {
+                unique_indices
+                    .iter()
+                    .find(|unique_index| unique_index.accessor == index.name)
+                    .expect("a multi-column index is unique because a `unique_index` names it")
+            });
 
         let spacetimedsl_column = SpacetimeDSLColumn::try_parse(
             spacetimedsl_table,

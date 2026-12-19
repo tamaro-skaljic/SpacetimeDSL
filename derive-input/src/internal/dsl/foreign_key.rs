@@ -7,7 +7,10 @@ use {
         },
         internal::{
             column::ColumnTypeKind,
-            dsl::{on_delete, on_soft_delete, path, referenced_row_method, table},
+            dsl::{
+                accessor::AccessorArgument, on_delete, on_soft_delete, path, referenced_row_method,
+                table,
+            },
             error,
         },
     },
@@ -25,7 +28,7 @@ impl ForeignKey {
         field: &SatsField<'_>,
         spacetimedb_column: &SpacetimeDBColumn,
         column_type_kind: ColumnTypeKind,
-        unique_multi_column_index: Option<&Ident>,
+        unique_multi_column_index: Option<&AccessorArgument>,
     ) -> syn::Result<Option<ForeignKey>> {
         let mut foreign_key_value = None;
 
@@ -123,11 +126,11 @@ impl ForeignKey {
                     return Err(error::set_zero_strategy_on_unique_column(&attr.meta));
                 }
 
-                if let Some(unique_index_name) = unique_multi_column_index {
+                if let Some(unique_index) = unique_multi_column_index {
                     return Err(
                         error::set_zero_strategy_on_unique_multi_column_index_column(
                             &attr.meta,
-                            unique_index_name,
+                            unique_index,
                         ),
                     );
                 }

@@ -7,7 +7,7 @@ pub mod configuration {
     #[spacetimedsl::dsl(
         singleton,
         method(update = true),
-        unique_index(name = world_name_and_seed),
+        unique_index(accessor = world_name_and_seed),
     )]
     #[spacetimedb::table(accessor = configuration, public)]
     pub struct Configuration {
