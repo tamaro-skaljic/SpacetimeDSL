@@ -448,6 +448,71 @@ log::warn!("Warning");
 log::error!("Error occurred");
 ```
 
+### Module Unit Testing
+
+**SpacetimeDB**'s `TestContext` runs a module's code natively, with `cargo test` and without a server, each test context with a database of its own. It comes with **SpacetimeDB**'s feature `test-utils`, at the version that **SpacetimeDSL** requires, as a dev-dependency, so that the module's `wasm32` build doesn't get it:
+
+```toml
+[dev-dependencies]
+spacetimedb = { version = "=2.19.0", features = ["test-utils"] }
+```
+
+Each of its ways in hands out a context that the DSL wraps as anywhere else:
+
+| Code under test     | `TestContext`'s function                            | The DSL wraps                                                                                |
+| ------------------- | --------------------------------------------------- | -------------------------------------------------------------------------------------------- |
+| A reducer's logic   | `with_reducer_tx(auth, body)`                       | with `dsl(ctx)`, the `&ReducerContext` of a transaction that commits where `body` gives `Ok` |
+| A procedure's logic | `procedure_context(auth)`                           | with `dsl(ctx)`, the `&TxContext` that the procedure's `try_with_tx` opens                   |
+| A view              | `view_context(auth)` and `anonymous_view_context()` | with `read_only_dsl(&ctx)`, the view context, which the view function takes as well          |
+
+#### Example
+
+```rust
+#[cfg(test)]
+mod tests {
+    use {
+        super::*,
+        spacetimedb::test_utils::{TestAuth, TestContext},
+    };
+
+    #[test]
+    fn a_created_entity_is_found_through_a_view_context() {
+        let test_context = TestContext::new().unwrap();
+
+        let entity_id = test_context
+            .with_reducer_tx(TestAuth::internal(), |ctx| {
+                dsl(ctx).create_entity().map(|entity| entity.get_obj_id())
+            })
+            .unwrap();
+
+        let view_context = test_context.view_context(TestAuth::internal());
+
+        assert!(read_only_dsl(&view_context).get_entity_by_obj_id(entity_id).is_ok());
+    }
+
+    #[test]
+    fn my_procedure_succeeds() {
+        let test_context = TestContext::new().unwrap();
+
+        my_procedure(&mut test_context.procedure_context(TestAuth::internal())).unwrap();
+    }
+}
+```
+
+#### What differs from a server
+
+- **Sender:** `TestAuth::internal()` calls as the test context's `identity`, `Identity::ZERO` unless the test sets it, without a connection id. `TestAuth::from_jwt_payload(...)` calls as an authenticated client.
+- **Clock:** `ctx.timestamp`, and with it the `created_at` and `modified_at` columns, comes from `test_context.clock`, which starts at the Unix epoch, and which `set` and `advance` move.
+- **Random numbers:** they start from the seed 0, unless `test_context.rng` sets another.
+- **Logging:** `log` records show nothing, since **SpacetimeDB** installs its logger only on a server.
+- **Procedures:** `procedure_context` needs **SpacetimeDB**'s feature `unstable`, which **SpacetimeDSL**'s dependency on **SpacetimeDB** enables already.
+
+#### Limits
+
+- **Canonical names outside a transaction:** there, `test_context.db`, `view_context(..)` and `anonymous_view_context()` find a table by its canonical name only. Counting the rows of a table whose canonical name differs from its accessor, such as `entity_relationship2`, canonically `entity_relationship_2`, panics with `No such table`, also through `count_of_all_*()`. Index lookups work there, and inside `with_reducer_tx` everything does.
+
+The rest of `TestContext`, such as `fork()`, `template()` and `set_env(..)`, stands in its source, [`test_utils.rs`](https://github.com/clockworklabs/SpacetimeDB/blob/v2.19.0/crates/bindings/src/test_utils.rs), since docs.rs builds **SpacetimeDB** without `test-utils`.
+
 ---
 
 ## DSL Core Concepts

@@ -478,7 +478,9 @@ fn after_multi_column_index_with_hook_test_delete(
     Ok(())
 }
 
-// FIXME: Procedures can currently not be called through the SpacetimeDB CLI and not through reducers, only through clients. Will need to rely on successful compilation for now.
+// Procedures can't be called through the SpacetimeDB CLI or through reducers, only through
+// clients, so the server run only compiles this one, while the native tests call it, through
+// `TestContext::procedure_context`.
 #[spacetimedb::procedure]
 pub fn my_procedure(ctx: &mut ProcedureContext) {
     let result = ctx.try_with_tx(|ctx| {

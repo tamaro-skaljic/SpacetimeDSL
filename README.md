@@ -28,6 +28,7 @@ See [`docs/MIGRATION.md`](docs/MIGRATION.md) for what changes when you upgrade t
 - [🚨 Rich Error Types](docs/DOCUMENTATION.md#error-handling) — Detailed error information beyond what **SpacetimeDB** provides.
 - [📊 Deletion Results](docs/DOCUMENTATION.md#deletionresult) — Complete audit trails for delete operations with cascade tracking.
 - [🔄 Automatic Getters and Setters](docs/DOCUMENTATION.md#getters-and-setters) — Generated getters, mut-getters and setters with visibility controls.
+- [🧪 Module Unit Testing](docs/DOCUMENTATION.md#module-unit-testing) — Test `#[dsl]` modules natively with **SpacetimeDB**'s `TestContext`, without a server.
 
 ### Additional Information
 
