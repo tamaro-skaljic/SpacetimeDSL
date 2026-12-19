@@ -4,11 +4,16 @@
 
 use {
     crate::internal::error,
+    proc_macro_warning::FormattedWarning,
     proc_macro2::TokenStream,
     quote::{ToTokens, quote},
+    spacetime_bindings_macro_input::sym::Symbol,
     std::fmt,
     syn::{Ident, meta::ParseNestedMeta},
 };
+
+/// The function a deprecation warning generates, whose name the warning's message shows.
+const DEPRECATION_WARNING_FUNCTION_NAME: &str = "deprecated_dsl_argument";
 
 /// An accessor which a `#[dsl]` argument gives, with the key it is written under.
 #[derive(Clone)]
@@ -24,27 +29,71 @@ pub enum AccessorKey {
     /// `plural_accessor` or `accessor`.
     Accessor(Ident),
     /// `plural_name` or `name`.
-    DeprecatedName(Ident),
+    DeprecatedName {
+        key: Ident,
+        /// The key which replaces it.
+        replacement: &'static Symbol,
+    },
 }
 
 impl AccessorArgument {
-    /// Parses the `<key> = <accessor>` which `meta` holds, whose key has the given `form`.
-    pub fn try_parse(
-        meta: &ParseNestedMeta<'_>,
-        form: fn(Ident) -> AccessorKey,
-    ) -> syn::Result<AccessorArgument> {
-        let key = form(meta.path.require_ident()?.clone());
+    /// Parses the `<key> = <accessor>` which `meta` holds, under a documented key.
+    pub fn try_parse(meta: &ParseNestedMeta<'_>) -> syn::Result<AccessorArgument> {
+        let key = AccessorKey::Accessor(meta.path.require_ident()?.clone());
 
         let accessor = meta.value()?.parse()?;
 
         Ok(AccessorArgument { key, accessor })
+    }
+
+    /// Parses the `<key> = <accessor>` which `meta` holds, under a deprecated key, which
+    /// `replacement` replaces.
+    pub fn try_parse_deprecated(
+        meta: &ParseNestedMeta<'_>,
+        replacement: &'static Symbol,
+    ) -> syn::Result<AccessorArgument> {
+        let key = AccessorKey::DeprecatedName {
+            key: meta.path.require_ident()?.clone(),
+            replacement,
+        };
+
+        let accessor = meta.value()?.parse()?;
+
+        Ok(AccessorArgument { key, accessor })
+    }
+
+    /// A warning at the key, which names its replacement, when the key is deprecated: the
+    /// use of a `#[deprecated]` item, since a proc macro can't emit a warning on stable Rust.
+    /// The anonymous `const` block around it keeps its function from colliding with another
+    /// warning's, whichever table or argument that comes from.
+    fn deprecation_warning(&self) -> Option<TokenStream> {
+        let AccessorKey::DeprecatedName { key, replacement } = &self.key else {
+            return None;
+        };
+
+        let accessor = &self.accessor;
+
+        let warning = FormattedWarning::new_deprecated(
+            DEPRECATION_WARNING_FUNCTION_NAME,
+            format!("`{key}` is deprecated: use `{replacement} = {accessor}`"),
+            key.span(),
+        );
+
+        // The warning's `let _ = _w;` binds the unit value of the deprecated constant, which
+        // clippy would report at the key, where the warning is spanned.
+        Some(quote! {
+            #[allow(clippy::let_unit_value)]
+            const _: () = {
+                #warning
+            };
+        })
     }
 }
 
 impl AccessorKey {
     fn ident(&self) -> &Ident {
         match self {
-            AccessorKey::Accessor(key) | AccessorKey::DeprecatedName(key) => key,
+            AccessorKey::Accessor(key) | AccessorKey::DeprecatedName { key, .. } => key,
         }
     }
 }
@@ -58,7 +107,7 @@ pub fn try_to_take_either(
     match (one, other) {
         (Some(one), Some(other)) => {
             let (accessor, deprecated_name) = match one.key {
-                AccessorKey::DeprecatedName(_) => (other, one),
+                AccessorKey::DeprecatedName { .. } => (other, one),
                 AccessorKey::Accessor(_) => (one, other),
             };
 
@@ -69,6 +118,16 @@ pub fn try_to_take_either(
         }
         (one, other) => Ok(one.or(other)),
     }
+}
+
+/// The deprecation warnings of the arguments which are written under a deprecated key.
+pub fn deprecation_warnings<'a>(
+    arguments: impl IntoIterator<Item = &'a AccessorArgument>,
+) -> TokenStream {
+    arguments
+        .into_iter()
+        .filter_map(AccessorArgument::deprecation_warning)
+        .collect()
 }
 
 /// `<key> = <accessor>`, the way the declaration writes it.

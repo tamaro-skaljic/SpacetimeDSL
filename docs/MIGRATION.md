@@ -5,7 +5,25 @@ What changes for a module, or for a crate building on `spacetimedsl_derive-input
 
 ## 0.29 → 0.30
 
+### For modules
+
+#### `plural_accessor` and `unique_index(accessor = ...)`
+
+`#[dsl(plural_name = ...)]` and `#[dsl(unique_index(name = ...))]` are deprecated: each gets a deprecation warning at its key, and a later release removes them. Write `plural_accessor = ...` and `unique_index(accessor = ...)`, which mean the same and call an accessor what **SpacetimeDB** 2 calls one:
+
+```rust
+// 0.29
+#[spacetimedsl::dsl(plural_name = seats, method(update = true), unique_index(name = row_and_number))]
+
+// 0.30
+#[spacetimedsl::dsl(plural_accessor = seats, method(update = true), unique_index(accessor = row_and_number))]
+```
+
 ### For crates building on `spacetimedsl_derive-input`
+
+#### `SpacetimeDSLTable::deprecation_warnings`
+
+`SpacetimeDSLTable::deprecation_warnings: TokenStream` holds a deprecation warning at each `#[spacetimedsl::dsl]` argument written in a deprecated form, which names its replacement, and is empty when there is none. Emit it once per table at module level, as `spacetimedsl_derive` does, so that the deprecated forms warn.
 
 #### `Index::table_handle_method`
 

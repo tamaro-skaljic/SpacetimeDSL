@@ -789,6 +789,8 @@ The `plural_accessor` parameter is required (except on singleton tables) and con
 - `count_of_all_{plural_accessor}()` — e.g., `count_of_all_entities()`
 - `delete_{plural_accessor}_by_{column}()` — e.g., `delete_entities_by_status()`
 
+`plural_name = ...` is its deprecated form: it means the same, gets a deprecation warning, and a later release removes it.
+
 ### `table`
 
 `#[dsl(table = <accessor>)]` names the `#[spacetimedb::table]` attribute the `#[dsl]` attribute belongs to, by its `accessor`. A `#[dsl]` sees only the `#[table]` attributes below it, because each `#[table]` removes itself from the struct when it expands, so write every `#[dsl]` above its `#[table]`:
@@ -1866,6 +1868,8 @@ pub struct EntityRelationship {
     child_entity_id: u128,
 }
 ```
+
+`unique_index(name = ...)` is its deprecated form: it means the same, gets a deprecation warning, and a later release removes it.
 
 ### Generated Methods
 

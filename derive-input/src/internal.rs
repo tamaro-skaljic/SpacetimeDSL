@@ -11,7 +11,7 @@ use {
             table::{SingletonKind, SpacetimeDSLTableKind},
         },
         internal::dsl::{
-            accessor::{self, AccessorArgument, AccessorKey},
+            accessor::{self, AccessorArgument},
             after, before, delete, hook, insert, method, plural_accessor, plural_name, singleton,
             soft_delete::SoftDeleteMethodArgument,
             unique_index, update, with_default,
@@ -167,9 +167,9 @@ fn parse_dsl_arguments(args: &proc_macro2::TokenStream) -> syn::Result<ParsedDSL
         // it matches, so that the list leaves the deprecated form out.
         if meta.path == plural_name {
             check_duplicate(&plural_name_argument, &meta)?;
-            plural_name_argument = Some(AccessorArgument::try_parse(
+            plural_name_argument = Some(AccessorArgument::try_parse_deprecated(
                 &meta,
-                AccessorKey::DeprecatedName,
+                &plural_accessor,
             )?);
             return Ok(());
         }
@@ -194,8 +194,7 @@ fn parse_dsl_arguments(args: &proc_macro2::TokenStream) -> syn::Result<ParsedDSL
             }
             plural_accessor => {
                 check_duplicate(&plural_accessor_argument, &meta)?;
-                plural_accessor_argument =
-                    Some(AccessorArgument::try_parse(&meta, AccessorKey::Accessor)?);
+                plural_accessor_argument = Some(AccessorArgument::try_parse(&meta)?);
             }
             dsl::table => {
                 check_duplicate(&table_selector, &meta)?;
@@ -367,6 +366,9 @@ fn validate(parsed: ParsedDSLArguments, args: &proc_macro2::TokenStream) -> syn:
         ));
     }
 
+    let deprecation_warnings =
+        accessor::deprecation_warnings(plural_accessor_argument.iter().chain(&unique_indices));
+
     let kind = if is_singleton {
         SpacetimeDSLTableKind::Singleton(match singleton_with_default {
             None => SingletonKind::WithoutDefault,
@@ -388,6 +390,7 @@ fn validate(parsed: ParsedDSLArguments, args: &proc_macro2::TokenStream) -> syn:
         update_method,
         delete_method,
         soft_delete_method,
+        deprecation_warnings,
     })
 }
 
@@ -400,6 +403,7 @@ pub struct DSLData {
     update_method: Option<bool>,
     delete_method: Option<bool>,
     soft_delete_method: Option<SoftDeleteMethodArgument>,
+    deprecation_warnings: proc_macro2::TokenStream,
 }
 
 /// Parses `unique_index(accessor = ...)`, or its deprecated form `unique_index(name = ...)`.
@@ -416,9 +420,9 @@ fn try_parse_unique_index(meta: ParseNestedMeta<'_>) -> syn::Result<AccessorArgu
         // Apart from `match_meta!`, for the reason `parse_dsl_arguments` gives.
         if meta.path == sym::name {
             check_duplicate(&name_argument, &meta)?;
-            name_argument = Some(AccessorArgument::try_parse(
+            name_argument = Some(AccessorArgument::try_parse_deprecated(
                 &meta,
-                AccessorKey::DeprecatedName,
+                &sym::accessor,
             )?);
             return Ok(());
         }
@@ -426,8 +430,7 @@ fn try_parse_unique_index(meta: ParseNestedMeta<'_>) -> syn::Result<AccessorArgu
         match_meta!(match meta {
             sym::accessor => {
                 check_duplicate(&accessor_argument, &meta)?;
-                accessor_argument =
-                    Some(AccessorArgument::try_parse(&meta, AccessorKey::Accessor)?);
+                accessor_argument = Some(AccessorArgument::try_parse(&meta)?);
             }
         });
         Ok(())

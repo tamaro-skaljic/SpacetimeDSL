@@ -172,6 +172,10 @@ fn the_model_holds_what_a_table_declares() {
             "the pairing has a check whose message is `{check}`: {pairing}"
         );
     }
+    assert!(
+        spacetimedsl_table.deprecation_warnings.is_empty(),
+        "the `accessor` forms get no deprecation warning"
+    );
     assert_eq!(
         spacetimedsl_table.struct_doc_comment,
         "# Foreign keys of the `gadget` table\n\n- `owner_id` references the `id` column of the `owner` table (`crate::owner`).\n  - On delete: `Delete`\n  - On soft delete: none, the `owner` table is not soft-deletable\n\n# Tables referencing the `gadget` table\n\n- the `part` table (`crate::part`)"
@@ -599,6 +603,64 @@ fn a_paired_unique_index_keeps_its_accessor_and_is_reached_through_its_column() 
     assert!(email_index.is_unique);
 }
 
+#[test]
+fn a_deprecated_argument_means_what_its_accessor_form_does_and_warns_with_its_replacement() {
+    let seat = parse_table(
+        quote! {
+            plural_name = seats,
+            method(update = true),
+            unique_index(name = row_and_number),
+            unique_index(accessor = venue_and_position),
+        },
+        quote! {
+            #[spacetimedb::table(
+                accessor = seat,
+                index(accessor = row_and_number, btree(columns = [row_id, number])),
+                index(accessor = venue_and_position, btree(columns = [venue_id, position])),
+                public,
+            )]
+            pub struct Seat {
+                #[primary_key]
+                #[auto_inc]
+                #[create_wrapper]
+                id: u64,
+
+                pub row_id: u64,
+
+                pub number: u32,
+
+                pub venue_id: u64,
+
+                pub position: u32,
+            }
+        },
+    );
+    visit_table(&seat);
+
+    let SpacetimeDSLTableKind::Normal { plural_name } = &seat.spacetimedsl_table.kind else {
+        panic!("`seat` is not a singleton");
+    };
+    assert_eq!(plural_name, "seats");
+    for index in &seat.spacetimedb_table.multi_column_indices {
+        assert!(index.is_unique, "`{}` is unique in either form", index.name);
+    }
+
+    let deprecation_warnings = seat.spacetimedsl_table.deprecation_warnings.to_string();
+    for note in [
+        "`plural_name` is deprecated: use `plural_accessor = seats`",
+        "`name` is deprecated: use `accessor = row_and_number`",
+    ] {
+        assert!(
+            deprecation_warnings.contains(note),
+            "a deprecation warning notes {note}: {deprecation_warnings}"
+        );
+    }
+    assert!(
+        !deprecation_warnings.contains("venue_and_position"),
+        "the `accessor` form gets no deprecation warning: {deprecation_warnings}"
+    );
+}
+
 fn parse_table(args: TokenStream, item: TokenStream) -> Table {
     let derive_input: syn::DeriveInput = syn::parse2(item).expect("the fixture should be a struct");
 
@@ -689,6 +751,7 @@ fn visit_spacetimedsl_table(spacetimedsl_table: &SpacetimeDSLTable) {
         on_update_set_current_timestamp_column_name: _,
         referencing_tables,
         pairing: _,
+        deprecation_warnings: _,
         create_dsl_method_arg,
         hooks,
         struct_doc_comment: _,

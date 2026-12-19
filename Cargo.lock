@@ -523,6 +523,17 @@ dependencies = [
 ]
 
 [[package]]
+name = "proc-macro-warning"
+version = "1.84.1"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "75eea531cfcd120e0851a3f8aed42c4841f78c889eefafd96339c72677ae42c3"
+dependencies = [
+ "proc-macro2",
+ "quote",
+ "syn 2.0.119",
+]
+
+[[package]]
 name = "proc-macro2"
 version = "1.0.107"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -922,6 +933,7 @@ version = "0.30.0"
 dependencies = [
  "ident_case",
  "itertools 0.15.0",
+ "proc-macro-warning",
  "proc-macro2",
  "quote",
  "spacetime-bindings-macro-input",

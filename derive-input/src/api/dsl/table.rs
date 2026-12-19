@@ -65,6 +65,10 @@ pub struct SpacetimeDSLTable {
     /// through which its cascades reach the tables referencing it. Emit them once per table,
     /// at module level.
     pub pairing: TokenStream,
+    /// A deprecation warning at each `#[spacetimedsl::dsl]` argument written in a deprecated
+    /// form, which names its replacement. Empty when there is none. Emit them once per table,
+    /// at module level.
+    pub deprecation_warnings: TokenStream,
     /// The `Create<Table>` struct the create method takes. `None` when the table has no create
     /// method.
     pub create_dsl_method_arg: Option<CreateDSLMethodArg>,

@@ -62,6 +62,9 @@ syn = { version = "3", default-features = false }
 # https://crates.io/crates/quote Quasi-quoting macro quote!(...)
 quote = { version = "1" }
 
+# https://crates.io/crates/proc-macro-warning Emit warnings from inside proc macros.
+proc-macro-warning = { version = "1.84.1", default-features = false }
+
 # https://crates.io/crates/rust-format A Rust source code formatting crate with a unified interface for string, file, and TokenStream input
 rust-format = { version = "0.3.4", features = [
     "pretty_please",

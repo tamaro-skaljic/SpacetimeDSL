@@ -229,6 +229,11 @@ fn cache_policy_and_canonical_names() {
 }
 
 #[test]
+fn deprecated_dsl_arguments() {
+    snapshot_fixture("deprecated_dsl_arguments");
+}
+
+#[test]
 fn unique_column_paired_with_an_index() {
     snapshot_fixture("unique_column_paired_with_an_index");
 }

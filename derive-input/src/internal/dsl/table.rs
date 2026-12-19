@@ -175,6 +175,7 @@ impl SpacetimeDSLTable {
             create_dsl_method_arg: None,
             struct_doc_comment: String::new(),
             hooks,
+            deprecation_warnings: dsl_data.deprecation_warnings,
         })
     }
 }

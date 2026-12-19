@@ -183,6 +183,8 @@ pub fn build(input: &Table, pass: DSLAttributePass) -> syn::Result<GeneratedOutp
 
     let pairing = &input.spacetimedsl_table.pairing;
 
+    let deprecation_warnings = &input.spacetimedsl_table.deprecation_warnings;
+
     // As visible as the struct and its `<accessor>__TableHandle`, so that a lookup through it
     // is no more public than the row it returns.
     let table_type_visibility = &input.rust_struct.visibility;
@@ -220,6 +222,8 @@ pub fn build(input: &Table, pass: DSLAttributePass) -> syn::Result<GeneratedOutp
             #table_type_visibility struct #table_type;
 
             #pairing
+
+            #deprecation_warnings
 
             #(#wrapper_types)*
 
