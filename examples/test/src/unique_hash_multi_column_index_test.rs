@@ -42,13 +42,16 @@ const TEACHER: u64 = 1;
 
 const OTHER_TEACHER: u64 = 2;
 
+const SUBSTITUTE_TEACHER: u64 = 3;
+
 const PERIOD: u8 = 1;
 
 /// Schedules a lesson; refuses a second lesson in its classroom and period through the hash
 /// index, and a second lesson of its teacher in that period through the B-tree index; refuses
-/// moving another lesson into its classroom and period; and finds it through the hash index.
+/// moving another lesson into its classroom and period; gives it a substitute teacher, keeping
+/// its classroom and period; and finds it through the hash index.
 pub(crate) fn run_tests<T: WriteContext>(dsl: &DSL<'_, T>) -> Result<(), String> {
-    let first_lesson = dsl
+    let mut first_lesson = dsl
         .create_lesson(CreateLesson {
             room_number: ROOM,
             teacher_id: TEACHER,
@@ -96,6 +99,16 @@ pub(crate) fn run_tests<T: WriteContext>(dsl: &DSL<'_, T>) -> Result<(), String>
         "Moving another lesson into the same classroom and period",
     )?;
 
+    let first_lesson_id = first_lesson.get_id();
+
+    first_lesson.set_teacher_id(SUBSTITUTE_TEACHER);
+
+    dsl.update_lesson_by_id(first_lesson).map_err(|error| {
+        format!(
+            "Should be able to give a lesson a substitute teacher in its own classroom and period! Got:\n{error}"
+        )
+    })?;
+
     let found = dsl
         .get_lesson_by_room_and_period(&ROOM, &PERIOD)
         .map_err(|error| {
@@ -104,10 +117,10 @@ pub(crate) fn run_tests<T: WriteContext>(dsl: &DSL<'_, T>) -> Result<(), String>
             )
         })?;
 
-    if found.get_id().ne(&first_lesson.get_id()) {
+    if found.get_id().ne(&first_lesson_id) {
         return Err(format!(
             "The lesson found through the hash index should be the first lesson {}, got {}",
-            first_lesson.get_id(),
+            first_lesson_id,
             found.get_id()
         ));
     }

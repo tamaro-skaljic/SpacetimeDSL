@@ -98,15 +98,15 @@ fn reject_unique_index_string_literals(
 
     let target = match named_index {
         Some(index) => match single_column_of(&index.kind) {
-            None => StringLiteralTarget::MultiColumnIndex {
+            None => StringLiteralTarget::IndexOverSeveralColumns {
                 accessor: &index.accessor,
             },
             Some(column) => match index.is_unique {
-                true => StringLiteralTarget::UniqueSingleColumnIndex {
+                true => StringLiteralTarget::UniqueIndexOverOneColumn {
                     accessor: &index.accessor,
                     column,
                 },
-                false => StringLiteralTarget::SingleColumnIndex {
+                false => StringLiteralTarget::IndexOverOneColumn {
                     accessor: &index.accessor,
                     column,
                 },
@@ -124,17 +124,17 @@ fn reject_unique_index_string_literals(
 /// canonical name, which decides the fix its refusal gives.
 pub enum StringLiteralTarget<'a> {
     /// An index over several columns, whose accessor to write.
-    MultiColumnIndex { accessor: &'a Ident },
+    IndexOverSeveralColumns { accessor: &'a Ident },
 
     /// An index over one column which isn't unique.
-    SingleColumnIndex {
+    IndexOverOneColumn {
         accessor: &'a Ident,
 
         column: &'a Ident,
     },
 
     /// An index over one column which `#[unique]` or `#[primary_key]` makes unique already.
-    UniqueSingleColumnIndex {
+    UniqueIndexOverOneColumn {
         accessor: &'a Ident,
 
         column: &'a Ident,

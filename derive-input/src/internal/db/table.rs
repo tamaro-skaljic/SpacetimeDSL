@@ -14,8 +14,8 @@ use {
 impl SpacetimeDBTable {
     /// Assembles the table from what `#[table]` declares and the index assignment
     /// `internal::table` computed: `multi_column_indices` are the indices no column claimed,
-    /// in declaration order, and a B-tree multi-column index named in
-    /// `dsl_unique_index_names` is unique.
+    /// in declaration order, and a multi-column index named in `dsl_unique_index_names` is
+    /// unique.
     pub(crate) fn map(
         table: &TableArgs,
         multi_column_indices: Vec<Index>,

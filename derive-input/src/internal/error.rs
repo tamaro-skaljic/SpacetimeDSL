@@ -246,13 +246,13 @@ pub fn unique_index_with_string_literal(
     target: StringLiteralTarget<'_>,
 ) -> Error {
     let fix = match target {
-        StringLiteralTarget::MultiColumnIndex { accessor } => {
+        StringLiteralTarget::IndexOverSeveralColumns { accessor } => {
             format!("Write `unique_index(accessor = {accessor})`.")
         }
-        StringLiteralTarget::SingleColumnIndex { accessor, column } => format!(
+        StringLiteralTarget::IndexOverOneColumn { accessor, column } => format!(
             "The string names `{accessor}`, an index over the one column `{column}`, which `unique_index` doesn't make unique: put `#[unique]` on `{column}`, which makes `{accessor}` unique, and remove this `unique_index`."
         ),
-        StringLiteralTarget::UniqueSingleColumnIndex { accessor, column } => format!(
+        StringLiteralTarget::UniqueIndexOverOneColumn { accessor, column } => format!(
             "The string names `{accessor}`, an index over the one column `{column}`, which is unique already: remove this `unique_index`."
         ),
         StringLiteralTarget::NoIndex {
