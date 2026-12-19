@@ -210,6 +210,7 @@ pub fn run_tests(dsl: &DSL<'_, ReducerContext>) -> Result<(), String> {
     update_rejects_a_new_reference_to_a_deleted_row(dsl)?;
     create_rejects_a_reference_to_a_deleted_row(dsl)?;
     views_read_through_the_read_only_dsl(dsl)?;
+    the_anonymous_view_context_of_a_view_context_reads_the_reducers_database(dsl)?;
 
     Ok(())
 }
@@ -553,6 +554,28 @@ fn views_read_through_the_read_only_dsl(dsl: &DSL<'_, ReducerContext>) -> Result
     if entity_of_view.is_some() || !entities_of_anonymous_view.is_empty() {
         return Err("The views should find no Entity with ID 0!".to_string());
     }
+
+    Ok(())
+}
+
+/// A view context's own conversion to an anonymous one reads the database that the reducer
+/// reads, so it finds an Entity that the reducer has just created.
+fn the_anonymous_view_context_of_a_view_context_reads_the_reducers_database(
+    dsl: &DSL<'_, ReducerContext>,
+) -> Result<(), String> {
+    let entity = dsl
+        .create_entity()
+        .map_err(|error| format!("Should be able to create an Entity! Got:\n{error}"))?;
+
+    let anonymous_view_context = dsl.ctx().as_view_context()?.as_anonymous_view_context()?;
+
+    read_only_dsl(&anonymous_view_context)
+        .get_entity_by_obj_id(entity.get_obj_id())
+        .map_err(|error| {
+            format!(
+                "The anonymous view context of a view context should find the Entity the reducer created! Got:\n{error}"
+            )
+        })?;
 
     Ok(())
 }
