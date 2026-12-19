@@ -889,7 +889,7 @@ pub fn missing_foreign_key_path(foreign_key_meta: &impl ToTokens) -> Error {
 pub fn missing_foreign_key_table(foreign_key_meta: &impl ToTokens) -> Error {
     Error::new_spanned(
         foreign_key_meta,
-        "TableName must be set in `#[foreign_key(table = TableName)]`, e.g. `table = my_table`. Supply the name of the referenced table.",
+        "TableAccessor must be set in `#[foreign_key(table = TableAccessor)]`, e.g. `table = my_table`. Supply the accessor of the referenced table.",
     )
 }
 
@@ -1064,6 +1064,6 @@ pub fn missing_referenced_by_path(referenced_by_meta: &impl ToTokens) -> Error {
 pub fn missing_referenced_by_table(referenced_by_meta: &impl ToTokens) -> Error {
     Error::new_spanned(
         referenced_by_meta,
-        "TableName must be set in `#[referenced_by(table = TableName)]`, e.g. `table = my_table`.",
+        "TableAccessor must be set in `#[referenced_by(table = TableAccessor)]`, e.g. `table = my_table`. Supply the accessor of the referencing table.",
     )
 }

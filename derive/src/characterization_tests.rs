@@ -233,6 +233,16 @@ fn deprecated_dsl_arguments() {
     snapshot_fixture("deprecated_dsl_arguments");
 }
 
+/// `deprecated_dsl_arguments.rs` is `unique_multi_column_index.rs` in the deprecated forms of
+/// its `#[dsl]` arguments, so both generate the same code apart from the deprecation warnings.
+#[test]
+fn the_deprecated_forms_generate_what_the_accessor_forms_do() {
+    assert_eq!(
+        expand_fixture_without_deprecation_warnings("deprecated_dsl_arguments"),
+        expand_fixture_without_deprecation_warnings("unique_multi_column_index"),
+    );
+}
+
 #[test]
 fn unique_column_paired_with_an_index() {
     snapshot_fixture("unique_column_paired_with_an_index");
@@ -681,6 +691,31 @@ fn expand_fixture_to_string(fixture_name: &str) -> String {
         .into_iter()
         .map(|expansion| expansion.generated_output.into_token_stream().to_string())
         .collect()
+}
+
+/// Everything the fixture generates, item by item, without the deprecation warnings of its
+/// `#[dsl]` arguments.
+fn expand_fixture_without_deprecation_warnings(fixture_name: &str) -> Vec<String> {
+    expand_fixture(fixture_name)
+        .into_iter()
+        .flat_map(|expansion| {
+            let generated: syn::File = syn::parse2(expansion.generated_output.into_token_stream())
+                .unwrap_or_else(|error| {
+                    panic!("`{fixture_name}.rs` should generate parsable items: {error}")
+                });
+
+            generated.items
+        })
+        .filter(|item| !is_a_deprecation_warning(item))
+        .map(|item| item.to_token_stream().to_string())
+        .collect()
+}
+
+/// A deprecation warning is an anonymous `const` around the use of a `#[deprecated]` item,
+/// unlike the pairing's anonymous `const`s, which hold checks.
+fn is_a_deprecation_warning(item: &Item) -> bool {
+    matches!(item, Item::Const(constant)
+        if constant.ident == "_" && constant.to_token_stream().to_string().contains("deprecated"))
 }
 
 /// The name of the snapshot that holds every internal DSL method of a struct at once.

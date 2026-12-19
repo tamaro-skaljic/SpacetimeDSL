@@ -1,5 +1,5 @@
-//! `unique_index(accessor = …)` makes a multi-column index declared in `#[table]` unique, so a
-//! name no `#[table]` index has, such as a misspelling, would have no effect.
+//! `unique_index(accessor = …)` makes a multi-column index declared in `#[table]` unique, so an
+//! accessor no `#[table]` index has, such as a misspelling, would have no effect.
 
 ::spacetimedsl::spacetimedsl!();
 

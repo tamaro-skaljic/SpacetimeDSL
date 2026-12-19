@@ -98,22 +98,17 @@ pub fn try_parse(
             &primary_key_column_name,
         );
 
-        let unique_multi_column_index = spacetimedb_table
-            .multi_column_indices
-            .iter()
-            .find(|index| {
-                index.is_unique
+        // The `unique_index` whose unique multi-column index covers the column.
+        let unique_multi_column_index = unique_indices.iter().find(|unique_index| {
+            spacetimedb_table.multi_column_indices.iter().any(|index| {
+                index.accessor == unique_index.accessor
+                    && index.is_unique
                     && matches!(
                         &index.index_type,
                         IndexType::BTreeMultiColumn { columns } if columns.contains(&rust_field.name)
                     )
             })
-            .map(|index| {
-                unique_indices
-                    .iter()
-                    .find(|unique_index| unique_index.accessor == index.accessor)
-                    .expect("a multi-column index is unique because a `unique_index` names it")
-            });
+        });
 
         let spacetimedsl_column = SpacetimeDSLColumn::try_parse(
             spacetimedsl_table,

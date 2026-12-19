@@ -506,11 +506,11 @@ fn the_model_holds_what_a_table_declares() {
         "`referenced_row_method = false` switches the method off"
     );
 
-    let cleanup_timer = parse_table(
-        quote! { plural_accessor = cleanup_timers, method(update = false) },
+    let reminder_timer = parse_table(
+        quote! { plural_accessor = reminder_timers, method(update = false) },
         quote! {
-            #[spacetimedb::table(accessor = cleanup_timer, scheduled(crate::timers::send_reminder))]
-            pub struct CleanupTimer {
+            #[spacetimedb::table(accessor = reminder_timer, scheduled(crate::timers::send_reminder))]
+            pub struct ReminderTimer {
                 #[primary_key]
                 #[auto_inc]
                 #[create_wrapper]
@@ -520,14 +520,14 @@ fn the_model_holds_what_a_table_declares() {
             }
         },
     );
-    visit_table(&cleanup_timer);
+    visit_table(&reminder_timer);
 
     assert!(matches!(
-        cleanup_timer.spacetimedb_table.visibility,
+        reminder_timer.spacetimedb_table.visibility,
         SpacetimeDBTableVisibility::Private
     ));
     assert_eq!(
-        cleanup_timer
+        reminder_timer
             .spacetimedb_table
             .scheduled_function
             .as_ref()
@@ -537,7 +537,7 @@ fn the_model_holds_what_a_table_declares() {
             .to_string(),
         "crate :: timers :: send_reminder"
     );
-    assert!(!cleanup_timer.spacetimedsl_table.has_update_method);
+    assert!(!reminder_timer.spacetimedsl_table.has_update_method);
 
     // The struct carries the `#[primary_key] id: u8` that `#[dsl]` injects into a singleton
     // before it calls `Table::try_parse`.
@@ -643,15 +643,30 @@ fn a_deprecated_argument_means_what_its_accessor_form_does_and_warns_with_its_re
         panic!("`seat` is not a singleton");
     };
     assert_eq!(plural_accessor, "seats");
-    for index in &seat.spacetimedb_table.multi_column_indices {
-        assert!(
-            index.is_unique,
-            "`{}` is unique in either form",
-            index.accessor
-        );
-    }
+    let [row_and_number, venue_and_position] =
+        seat.spacetimedb_table.multi_column_indices.as_slice()
+    else {
+        panic!("the table declares two multi-column indices");
+    };
+    assert_eq!(row_and_number.accessor, "row_and_number");
+    assert!(
+        row_and_number.is_unique,
+        "`unique_index(name = row_and_number)` makes its index unique"
+    );
+    assert_eq!(venue_and_position.accessor, "venue_and_position");
+    assert!(
+        venue_and_position.is_unique,
+        "`unique_index(accessor = venue_and_position)` makes its index unique"
+    );
 
     let deprecation_warnings = seat.spacetimedsl_table.deprecation_warnings.to_string();
+    let warning_items: syn::File = syn::parse2(seat.spacetimedsl_table.deprecation_warnings)
+        .expect("the deprecation warnings should be items");
+    assert_eq!(
+        warning_items.items.len(),
+        2,
+        "the two deprecated forms get one deprecation warning each, the `accessor` form none: {deprecation_warnings}"
+    );
     for note in [
         "`plural_name` is deprecated: use `plural_accessor = seats`",
         "`name` is deprecated: use `accessor = row_and_number`",
@@ -661,10 +676,6 @@ fn a_deprecated_argument_means_what_its_accessor_form_does_and_warns_with_its_re
             "a deprecation warning notes {note}: {deprecation_warnings}"
         );
     }
-    assert!(
-        !deprecation_warnings.contains("venue_and_position"),
-        "the `accessor` form gets no deprecation warning: {deprecation_warnings}"
-    );
 }
 
 fn parse_table(args: TokenStream, item: TokenStream) -> Table {
