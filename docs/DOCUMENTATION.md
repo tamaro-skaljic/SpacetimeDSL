@@ -837,7 +837,7 @@ pub struct Player {
 
 Here, `Player` is the struct definition for both the `offline_player` and `online_player` tables.
 
-They share the same fields but have different singular and plural names and only online players can be found by their name.
+They share the same fields but have different accessors and plural accessors, and only online players can be found by their name.
 
 Wrapper types (see below) are shared across all table instances of the same struct.
 
@@ -1564,7 +1564,7 @@ entity_id: u128,
 `path`, `table` and `column` are required:
 
 - `path` — module path: `path = self` for same module, `path = crate::module::path` for cross-module
-- `table` — the **SpacetimeDB** table accessor name
+- `table` — the accessor of the referenced **SpacetimeDB** table
 - `column` — always the **primary key column** of the referenced table
 
 The two strategy parameters follow what the referenced table does. Set `on_delete` exactly when it has a delete method, and `on_soft_delete` exactly when it is soft-deletable:
@@ -1695,7 +1695,7 @@ pub struct Circle {
 ### Self-Referencing Tables
 
 ```rust
-#[spacetimedsl::dsl(plural_accessor = entity, method(update = true, delete = true))]
+#[spacetimedsl::dsl(plural_accessor = entities, method(update = true, delete = true))]
 #[spacetimedb::table(accessor = entity, public)]
 pub struct Entity {
     #[primary_key]

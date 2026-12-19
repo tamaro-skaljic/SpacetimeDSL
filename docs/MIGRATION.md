@@ -7,9 +7,9 @@ What changes for a module, or for a crate building on `spacetimedsl_derive-input
 
 ### For modules
 
-#### `plural_accessor` and `unique_index(accessor = ...)`
+#### `plural_accessor` and `unique_index(accessor = ...)` replace `plural_name` and `unique_index(name = ...)`
 
-`#[dsl(plural_name = ...)]` and `#[dsl(unique_index(name = ...))]` are deprecated: each gets a deprecation warning at its key, and a later release removes them. Write `plural_accessor = ...` and `unique_index(accessor = ...)`, which mean the same and call an accessor what **SpacetimeDB** 2 calls one:
+`#[dsl(plural_name = ...)]` and `#[dsl(unique_index(name = ...))]` are deprecated: each gets a deprecation warning at its key, which fails a build that denies warnings, and a later release removes them. Write [`plural_accessor = ...`](DOCUMENTATION.md#plural_accessor) and [`unique_index(accessor = ...)`](DOCUMENTATION.md#unique-multi-column-indices), which mean the same and call an accessor what **SpacetimeDB** 2 calls one:
 
 ```rust
 // 0.29

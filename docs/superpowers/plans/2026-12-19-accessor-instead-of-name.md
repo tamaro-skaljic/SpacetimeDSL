@@ -32,7 +32,7 @@ Spec: [`docs/superpowers/specs/2026-12-19-accessor-instead-of-name-design.md`](.
 ### Task 3: The deprecation warnings
 
 - `proc-macro-warning` joins the workspace's dependencies. Each `name` form gets a deprecation warning, spanned at its key, whose note names the replacement.
-- `SpacetimeDSLTable::deprecation_warnings: TokenStream` holds them, inside an anonymous `const` block, so that the warnings of several tables can't collide, and `spacetimedsl_derive` emits it at module level.
+- `SpacetimeDSLTable::deprecation_warnings: TokenStream` holds them, each inside an anonymous `const` block of its own, so that no two warnings collide, and `spacetimedsl_derive` emits it at module level.
 - Red first: a diagnostics test per deprecated form under `#![deny(deprecated)]`, which compiles before the change.
 - A snapshot fixture with both deprecated forms. `docs/DOCUMENTATION.md` names the deprecation beside each `accessor` form, and `docs/MIGRATION.md` names the deprecated forms for modules and `deprecation_warnings` for crates building on `spacetimedsl_derive-input`.
 
@@ -51,7 +51,7 @@ Spec: [`docs/superpowers/specs/2026-12-19-accessor-instead-of-name-design.md`](.
 - The user's: a deprecation warning through `proc-macro-warning` at each `name` form, and the repository's own code in the `accessor` forms; the API's fields that hold accessors and `ScheduledReducer` renamed in 0.30.0; the internal names renamed in a commit of their own.
 - Mine: Task 1 switches one existing fixture as its red test, since its unchanged snapshots also show that both forms generate the same code.
 - Mine: a diagnostic about a key that the declaration wrote names it as written, so that the fix points at what the developer sees.
-- Mine: the warnings stand in an anonymous `const` block per table, which keeps their functions from colliding without names built from tables and indices.
+- Mine: each warning stands in an anonymous `const` block of its own, which keeps the warnings' functions from colliding without names built from tables and indices.
 
 ## Review focus
 

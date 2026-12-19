@@ -1,8 +1,8 @@
-//! Covers a scheduled table: `scheduled(<reducer>)` on the `#[table]` attribute plus the
-//! `scheduled_id` / `scheduled_at` column pair SpacetimeDB requires, which the generator
-//! has to carry through the create argument struct unchanged.
+//! Covers a scheduled table: `scheduled(<reducer or procedure>)` on the `#[table]`
+//! attribute plus the `scheduled_id` / `scheduled_at` column pair SpacetimeDB requires, which
+//! the generator has to carry through the create argument struct unchanged.
 //!
-//! `ReminderTimer` names its reducer by a qualified path, which the bindings accept.
+//! `ReminderTimer` names its function by a qualified path, which the bindings accept.
 
 #[spacetimedsl::dsl(plural_accessor = cleanup_timers, method(update = false))]
 #[spacetimedb::table(accessor = cleanup_timer, scheduled(run_cleanup))]
