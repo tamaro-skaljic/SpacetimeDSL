@@ -1,4 +1,4 @@
-error: No index of this table has the accessor `databse_and_name`! Its indices: `database_and_name`, `by_name`, `id`.
+error: No index of this table has the accessor `databse_and_name`! Its indices over several columns: `database_and_name`.
   --> tests/ui/unique_index_with_unknown_accessor.rs:10:33
    |
 10 |         unique_index(accessor = databse_and_name)

@@ -10,7 +10,10 @@
 use {
     crate::{
         api::dsl::{soft_delete::SoftDeleteMarkerKind, table::SingletonKind},
-        internal::dsl::{accessor::AccessorArgument, column_role},
+        internal::{
+            StringLiteralTarget,
+            dsl::{accessor::AccessorArgument, column_role},
+        },
     },
     proc_macro2::Span,
     quote::ToTokens,
@@ -217,35 +220,47 @@ pub fn unique_index_on_singleton(
     )
 }
 
-pub fn unknown_unique_index(unique_index_accessor: &Ident, declared_indices: &[&Ident]) -> Error {
-    let declared = match declared_indices.is_empty() {
+/// The accessors `unique_index` takes, listed: those of the indices over several columns.
+fn quoted_list_or_none(multi_column_indices: &[&Ident]) -> String {
+    match multi_column_indices.is_empty() {
         true => "none".to_string(),
-        false => quoted_list(declared_indices),
-    };
+        false => quoted_list(multi_column_indices),
+    }
+}
 
+pub fn unknown_unique_index(
+    unique_index_accessor: &Ident,
+    multi_column_indices: &[&Ident],
+) -> Error {
     Error::new_spanned(
         unique_index_accessor,
         format!(
-            "No index of this table has the accessor `{unique_index_accessor}`! Its indices: {declared}."
+            "No index of this table has the accessor `{unique_index_accessor}`! Its indices over several columns: {}.",
+            quoted_list_or_none(multi_column_indices)
         ),
     )
 }
 
 pub fn unique_index_with_string_literal(
     literal: &LitStr,
-    accessor_to_write: Option<&Ident>,
-    declared_indices: &[&Ident],
+    target: StringLiteralTarget<'_>,
 ) -> Error {
-    let fix = match accessor_to_write {
-        Some(accessor) => format!("Write `unique_index(accessor = {accessor})`."),
-        None => {
-            let declared = match declared_indices.is_empty() {
-                true => "none".to_string(),
-                false => quoted_list(declared_indices),
-            };
-
-            format!("The accessors of this table's indices: {declared}.")
+    let fix = match target {
+        StringLiteralTarget::MultiColumnIndex { accessor } => {
+            format!("Write `unique_index(accessor = {accessor})`.")
         }
+        StringLiteralTarget::SingleColumnIndex { accessor, column } => format!(
+            "The string names `{accessor}`, an index over the one column `{column}`, which `unique_index` doesn't make unique: put `#[unique]` on `{column}`, which makes `{accessor}` unique, and remove this `unique_index`."
+        ),
+        StringLiteralTarget::UniqueSingleColumnIndex { accessor, column } => format!(
+            "The string names `{accessor}`, an index over the one column `{column}`, which is unique already: remove this `unique_index`."
+        ),
+        StringLiteralTarget::NoIndex {
+            multi_column_indices,
+        } => format!(
+            "The accessors of this table's indices over several columns: {}.",
+            quoted_list_or_none(multi_column_indices)
+        ),
     };
 
     Error::new_spanned(

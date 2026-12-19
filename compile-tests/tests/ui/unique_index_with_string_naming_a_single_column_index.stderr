@@ -1,0 +1,5 @@
+error: `unique_index` takes the accessor of an index as an identifier, not a string such as its canonical name! The string names `by_isbn`, an index over the one column `isbn`, which `unique_index` doesn't make unique: put `#[unique]` on `isbn`, which makes `by_isbn` unique, and remove this `unique_index`.
+  --> tests/ui/unique_index_with_string_naming_a_single_column_index.rs:11:33
+   |
+11 |         unique_index(accessor = "entry_isbn_idx"),
+   |                                 ^^^^^^^^^^^^^^^^

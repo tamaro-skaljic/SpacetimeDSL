@@ -86,29 +86,76 @@ fn reject_unique_index_string_literals(
 
     let value = literal.value();
 
-    let accessor_to_write = table_args
-        .indices
-        .iter()
-        .find(|index| {
-            index.accessor == value
-                || index
-                    .canonical_name
-                    .as_ref()
-                    .is_some_and(|canonical_name| canonical_name.value() == value)
-        })
-        .map(|index| &index.accessor);
+    let named_index = table_args.indices.iter().find(|index| {
+        index.accessor == value
+            || index
+                .canonical_name
+                .as_ref()
+                .is_some_and(|canonical_name| canonical_name.value() == value)
+    });
 
-    let declared_indices: Vec<&Ident> = table_args
+    let multi_column_indices = multi_column_index_accessors(table_args);
+
+    let target = match named_index {
+        Some(index) => match single_column_of(&index.kind) {
+            None => StringLiteralTarget::MultiColumnIndex {
+                accessor: &index.accessor,
+            },
+            Some(column) => match index.is_unique {
+                true => StringLiteralTarget::UniqueSingleColumnIndex {
+                    accessor: &index.accessor,
+                    column,
+                },
+                false => StringLiteralTarget::SingleColumnIndex {
+                    accessor: &index.accessor,
+                    column,
+                },
+            },
+        },
+        None => StringLiteralTarget::NoIndex {
+            multi_column_indices: &multi_column_indices,
+        },
+    };
+
+    Err(error::unique_index_with_string_literal(literal, target))
+}
+
+/// What the string of `unique_index(accessor = "...")` names, by an index's accessor or its
+/// canonical name, which decides the fix its refusal gives.
+pub enum StringLiteralTarget<'a> {
+    /// An index over several columns, whose accessor to write.
+    MultiColumnIndex { accessor: &'a Ident },
+
+    /// An index over one column which isn't unique.
+    SingleColumnIndex {
+        accessor: &'a Ident,
+
+        column: &'a Ident,
+    },
+
+    /// An index over one column which `#[unique]` or `#[primary_key]` makes unique already.
+    UniqueSingleColumnIndex {
+        accessor: &'a Ident,
+
+        column: &'a Ident,
+    },
+
+    /// No index, with the accessors of the indices over several columns, which `unique_index`
+    /// takes.
+    NoIndex {
+        multi_column_indices: &'a [&'a Ident],
+    },
+}
+
+/// The accessors of the table's indices over several columns, the only ones `unique_index`
+/// takes.
+fn multi_column_index_accessors(table_args: &TableArgs) -> Vec<&Ident> {
+    table_args
         .indices
         .iter()
+        .filter(|index| single_column_of(&index.kind).is_none())
         .map(|index| &index.accessor)
-        .collect();
-
-    Err(error::unique_index_with_string_literal(
-        literal,
-        accessor_to_write,
-        &declared_indices,
-    ))
+        .collect()
 }
 
 /// A singleton holds exactly one row, so a declared unique index would be a second way to
@@ -143,12 +190,6 @@ fn reject_unknown_single_column_or_repeated_unique_indices(
     unique_indices: &[AccessorArgument],
     table_args: &TableArgs,
 ) -> syn::Result<()> {
-    let declared_indices: Vec<&Ident> = table_args
-        .indices
-        .iter()
-        .map(|index| &index.accessor)
-        .collect();
-
     for (position, unique_index_argument) in unique_indices.iter().enumerate() {
         let Some(index) = table_args
             .indices
@@ -157,7 +198,7 @@ fn reject_unknown_single_column_or_repeated_unique_indices(
         else {
             return Err(error::unknown_unique_index(
                 &unique_index_argument.accessor,
-                &declared_indices,
+                &multi_column_index_accessors(table_args),
             ));
         };
 
