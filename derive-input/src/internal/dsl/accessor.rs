@@ -19,6 +19,7 @@ const DEPRECATION_WARNING_FUNCTION_NAME: &str = "deprecated_dsl_argument";
 #[derive(Clone)]
 pub struct AccessorArgument {
     pub key: AccessorKey,
+
     pub accessor: Ident,
 }
 
@@ -27,10 +28,11 @@ pub struct AccessorArgument {
 #[derive(Clone)]
 pub enum AccessorKey {
     /// `plural_accessor` or `accessor`.
-    Accessor(Ident),
+    Documented(Ident),
     /// `plural_name` or `name`.
-    DeprecatedName {
+    Deprecated {
         key: Ident,
+
         /// The key which replaces it.
         replacement: &'static Symbol,
     },
@@ -39,7 +41,7 @@ pub enum AccessorKey {
 impl AccessorArgument {
     /// Parses the `<key> = <accessor>` which `meta` holds, under a documented key.
     pub fn try_parse(meta: &ParseNestedMeta<'_>) -> syn::Result<AccessorArgument> {
-        let key = AccessorKey::Accessor(meta.path.require_ident()?.clone());
+        let key = AccessorKey::Documented(meta.path.require_ident()?.clone());
 
         let accessor = meta.value()?.parse()?;
 
@@ -52,7 +54,7 @@ impl AccessorArgument {
         meta: &ParseNestedMeta<'_>,
         replacement: &'static Symbol,
     ) -> syn::Result<AccessorArgument> {
-        let key = AccessorKey::DeprecatedName {
+        let key = AccessorKey::Deprecated {
             key: meta.path.require_ident()?.clone(),
             replacement,
         };
@@ -67,7 +69,7 @@ impl AccessorArgument {
     /// The anonymous `const` block around it keeps its function from colliding with another
     /// warning's, whichever table or argument that comes from.
     fn deprecation_warning(&self) -> Option<TokenStream> {
-        let AccessorKey::DeprecatedName { key, replacement } = &self.key else {
+        let AccessorKey::Deprecated { key, replacement } = &self.key else {
             return None;
         };
 
@@ -93,7 +95,7 @@ impl AccessorArgument {
 impl AccessorKey {
     fn ident(&self) -> &Ident {
         match self {
-            AccessorKey::Accessor(key) | AccessorKey::DeprecatedName { key, .. } => key,
+            AccessorKey::Documented(key) | AccessorKey::Deprecated { key, .. } => key,
         }
     }
 }
@@ -107,8 +109,8 @@ pub fn try_to_take_either(
     match (one, other) {
         (Some(one), Some(other)) => {
             let (accessor, deprecated_name) = match one.key {
-                AccessorKey::DeprecatedName { .. } => (other, one),
-                AccessorKey::Accessor(_) => (one, other),
+                AccessorKey::Deprecated { .. } => (other, one),
+                AccessorKey::Documented(_) => (one, other),
             };
 
             Err(error::accessor_given_in_both_forms(

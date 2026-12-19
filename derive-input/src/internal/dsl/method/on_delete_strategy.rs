@@ -69,7 +69,7 @@ pub fn on_delete_strategy_implementation(
         internal_columns,
         primary_key_column,
         table_accessor,
-        singular_table_name_as_string,
+        table_accessor_as_string,
         primary_key_column_name,
         ..
     } = context;
@@ -171,7 +171,7 @@ pub fn on_delete_strategy_implementation(
         };
 
         let create_entry = runtime::deletion_result_entry(
-            singular_table_name_as_string,
+            table_accessor_as_string,
             &column_name_as_string,
             on_delete_strategy,
             &row_value_format,
@@ -310,7 +310,7 @@ pub fn on_delete_strategy_implementation(
                             referenced_table_function_call_for_strategy_implementation(
                                 Removal::Hard,
                                 table_accessor,
-                                &singular_table_name_as_string,
+                                &table_accessor_as_string,
                                 OnDeleteStrategy::SetNone,
                                 &on_error_handler
                             );

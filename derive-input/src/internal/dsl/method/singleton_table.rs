@@ -23,17 +23,15 @@ pub fn for_singleton_get(context: &MethodGenerationContext) -> SpacetimeDSLMetho
         spacetimedsl_table,
         struct_name,
         table_accessor,
-        singular_table_name_as_string,
+        table_accessor_as_string,
         ..
     } = context;
 
     let primary_key = singleton::primary_key_ident();
     let primary_key_value = singleton::primary_key_value();
 
-    let not_found_error = runtime::not_found_error(
-        singular_table_name_as_string,
-        &message::singleton_primary_key(),
-    );
+    let not_found_error =
+        runtime::not_found_error(table_accessor_as_string, &message::singleton_primary_key());
 
     let doc_comment = match spacetimedsl_table.singleton_has_default() {
         false => {
@@ -86,7 +84,7 @@ pub fn for_singleton_delete(context: &MethodGenerationContext) -> SpacetimeDSLMe
         spacetimedsl_table,
         struct_name,
         table_accessor,
-        singular_table_name_as_string,
+        table_accessor_as_string,
         ..
     } = context;
 
@@ -105,13 +103,11 @@ pub fn for_singleton_delete(context: &MethodGenerationContext) -> SpacetimeDSLMe
         &OneOrMultiple::One,
     );
 
-    let not_found_error = runtime::not_found_error(
-        singular_table_name_as_string,
-        &message::singleton_primary_key(),
-    );
+    let not_found_error =
+        runtime::not_found_error(table_accessor_as_string, &message::singleton_primary_key());
 
     let deletion_result_entry = runtime::deletion_result_entry(
-        singular_table_name_as_string,
+        table_accessor_as_string,
         &singleton::PRIMARY_KEY_NAME,
         &runtime::on_delete_strategy(&quote! { Delete }),
         &singleton::rendered_primary_key_value(),
@@ -121,7 +117,7 @@ pub fn for_singleton_delete(context: &MethodGenerationContext) -> SpacetimeDSLMe
     let count_mismatch_error = removal::delete_one_count_mismatch_error();
 
     let single_entry_deletion_result = runtime::deletion_result(
-        singular_table_name_as_string,
+        table_accessor_as_string,
         &OneOrMultiple::One,
         &quote! { vec![deletion_result_entry] },
         &quote! { None },

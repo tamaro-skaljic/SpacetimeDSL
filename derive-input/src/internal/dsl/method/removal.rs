@@ -274,7 +274,7 @@ pub fn for_removal_many(
         spacetimedsl_table,
         struct_name,
         table_accessor,
-        singular_table_name_as_string,
+        table_accessor_as_string,
         ..
     } = context;
 
@@ -298,7 +298,7 @@ pub fn for_removal_many(
     };
 
     let empty_deletion_result = runtime::deletion_result(
-        singular_table_name_as_string,
+        table_accessor_as_string,
         &OneOrMultiple::Multiple,
         &quote! { vec![] },
         &quote! { None },
@@ -355,7 +355,7 @@ pub fn for_removal_one(
         internal_columns,
         struct_name,
         table_accessor,
-        singular_table_name_as_string,
+        table_accessor_as_string,
         field_name_for_found_value,
         ..
     } = context;
@@ -393,7 +393,7 @@ pub fn for_removal_one(
             };
 
             let not_found_error = runtime::not_found_error(
-                singular_table_name_as_string,
+                table_accessor_as_string,
                 &message::column_names_and_row_values(&shape.index_columns, &row_value_getters),
             );
 
@@ -427,7 +427,7 @@ pub fn for_removal_one(
             }
 
             let not_found_error = runtime::not_found_error(
-                singular_table_name_as_string,
+                table_accessor_as_string,
                 &message::column_names_and_row_values(
                     &shape.index_columns,
                     &[quote! { &#table_handle_method }],
@@ -454,7 +454,7 @@ pub fn for_removal_one(
                 soft_delete::is_marked(marker_of(spacetimedsl_table), &quote! { row_to_delete });
 
             let empty_deletion_result = runtime::deletion_result(
-                singular_table_name_as_string,
+                table_accessor_as_string,
                 &OneOrMultiple::One,
                 &quote! { vec![] },
                 &quote! { None },
@@ -508,7 +508,7 @@ fn removal_method(
         primary_key_column,
         struct_name,
         table_accessor,
-        singular_table_name_as_string,
+        table_accessor_as_string,
         plural_accessor,
         primary_key_column_name,
         primary_key_column_name_as_string,
@@ -527,7 +527,7 @@ fn removal_method(
     };
 
     let deletion_result_entry_for_row = runtime::deletion_result_entry(
-        singular_table_name_as_string,
+        table_accessor_as_string,
         primary_key_column_name_as_string,
         &reported_strategy,
         &quote! {
@@ -560,14 +560,14 @@ fn removal_method(
     };
 
     let deletion_result = runtime::deletion_result(
-        singular_table_name_as_string,
+        table_accessor_as_string,
         one_or_multiple,
         &entries,
         &quote! { None },
     );
 
     let deletion_result_with_error_from_hook = runtime::deletion_result(
-        singular_table_name_as_string,
+        table_accessor_as_string,
         one_or_multiple,
         &entries,
         &quote! { error_from_hook },

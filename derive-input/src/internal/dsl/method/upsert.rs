@@ -87,7 +87,7 @@ impl ForeignKeyColumnScope {
 /// Create path there is always one, and the wrapper handling the Create path needs is
 /// irrelevant here, because a write path reads the row rather than building it.
 fn row_value_getter(internal_column: &InternalColumn) -> TokenStream {
-    let table_accessor = &internal_column.spacetimedb_table_singular_name;
+    let table_accessor = &internal_column.spacetimedb_table_accessor;
     let column_name = &internal_column.rust_field_name;
     let getter_name = naming::getter_name(column_name);
 
@@ -335,7 +335,7 @@ pub fn for_singleton_upsert(context: &MethodGenerationContext) -> SpacetimeDSLMe
         primary_key_column,
         struct_name,
         table_accessor,
-        singular_table_name_as_string: _,
+        table_accessor_as_string: _,
         field_name_for_found_value,
         ..
     } = context;

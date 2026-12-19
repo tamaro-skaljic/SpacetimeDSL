@@ -136,7 +136,7 @@ fn create_method_column_parts(
     spacetimedsl_table: &SpacetimeDSLTable,
     internal_column: &InternalColumn,
 ) -> CreateMethodColumnParts {
-    let table_accessor = &internal_column.spacetimedb_table_singular_name;
+    let table_accessor = &internal_column.spacetimedb_table_accessor;
     let column_name = &internal_column.rust_field_name;
     let column_type = &internal_column.rust_field_type_name_or_path;
 
@@ -264,7 +264,7 @@ pub fn for_create(context: &MethodGenerationContext) -> (SpacetimeDSLMethod, Tab
         internal_columns,
         struct_name,
         table_accessor,
-        singular_table_name_as_string: _,
+        table_accessor_as_string: _,
         primary_key_column_name,
         field_name_for_found_value,
         ..
@@ -463,7 +463,7 @@ fn defaults_section(internal_columns: &[InternalColumn]) -> String {
     )
 }
 
-/// The `try_insert` of the row bound to the table's singular name, with SpacetimeDB's insert
+/// The `try_insert` of the row bound to the table's accessor, with SpacetimeDB's insert
 /// errors mapped to `SpacetimeDSLError` and `after_insert_hook` run on success, shared by
 /// `create_<table>` and the insert path of `upsert_<singleton>`.
 pub(super) fn insert_and_map_errors(
@@ -473,7 +473,7 @@ pub(super) fn insert_and_map_errors(
     let MethodGenerationContext {
         internal_columns,
         table_accessor,
-        singular_table_name_as_string,
+        table_accessor_as_string,
         ..
     } = context;
 
@@ -496,7 +496,7 @@ pub(super) fn insert_and_map_errors(
         .collect_vec();
 
     let unique_constraint_violation_error = runtime::unique_constraint_violation(
-        singular_table_name_as_string,
+        table_accessor_as_string,
         &quote! { Create },
         &quote! { SpacetimeDB },
         &OneOrMultiple::One,
@@ -505,7 +505,7 @@ pub(super) fn insert_and_map_errors(
             &unique_column_value_in_message,
         ),
     );
-    let auto_inc_overflow_error = runtime::auto_inc_overflow(singular_table_name_as_string);
+    let auto_inc_overflow_error = runtime::auto_inc_overflow(table_accessor_as_string);
     let unique_constraint_violation =
         spacetimedb::try_insert_error(&quote! { UniqueConstraintViolation });
     let auto_inc_overflow = spacetimedb::try_insert_error(&quote! { AutoIncOverflow });

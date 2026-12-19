@@ -125,7 +125,7 @@ pub fn for_get_one(shape: &IndexShape, context: &MethodGenerationContext) -> Spa
     let MethodGenerationContext {
         struct_name,
         table_accessor,
-        singular_table_name_as_string,
+        table_accessor_as_string,
         field_name_for_found_value,
         ..
     } = context;
@@ -155,7 +155,7 @@ pub fn for_get_one(shape: &IndexShape, context: &MethodGenerationContext) -> Spa
             );
 
             let not_found_error = runtime::not_found_error(
-                singular_table_name_as_string,
+                table_accessor_as_string,
                 &message::column_names_and_row_values(&shape.index_columns, &row_value_getters),
             );
 
@@ -180,7 +180,7 @@ pub fn for_get_one(shape: &IndexShape, context: &MethodGenerationContext) -> Spa
         }
         false => {
             let not_found_error = runtime::not_found_error(
-                singular_table_name_as_string,
+                table_accessor_as_string,
                 &message::column_names_and_row_values(&shape.index_columns, &row_value_getters),
             );
 

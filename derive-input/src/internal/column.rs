@@ -120,7 +120,7 @@ pub fn try_parse(
         )?;
 
         let internal_column = InternalColumn {
-            spacetimedb_table_singular_name: spacetimedb_table.accessor.clone(),
+            spacetimedb_table_accessor: spacetimedb_table.accessor.clone(),
             rust_field_visibility: rust_field.visibility.clone(),
             rust_field_name: rust_field.name.clone(),
             rust_field_type_name_or_path: rust_field.type_name_or_path.clone(),
@@ -331,7 +331,7 @@ fn canonical_arguments(arguments: &PathArguments) -> String {
 
 #[derive(Clone)]
 pub struct InternalColumn {
-    pub spacetimedb_table_singular_name: Ident,
+    pub spacetimedb_table_accessor: Ident,
     pub rust_field_visibility: RustVisibility,
     pub rust_field_name: Ident,
     pub rust_field_type_name_or_path: Path,

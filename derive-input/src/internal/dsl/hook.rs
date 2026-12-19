@@ -59,7 +59,7 @@ fn build_one(
     table_accessor: &syn::Ident,
     inserted_value: InsertedValue,
 ) -> SpacetimeDSLMethodHook {
-    let singular_table_name_pascal_case = format_ident!(
+    let table_accessor_pascal_case = format_ident!(
         "{}",
         RenameRule::PascalCase.apply_to_field(table_accessor.to_string())
     );
@@ -72,7 +72,7 @@ fn build_one(
         function_args: get_function_args(
             &timing,
             table_accessor,
-            &singular_table_name_pascal_case,
+            &table_accessor_pascal_case,
             &operation,
             inserted_value,
         ),
@@ -80,7 +80,7 @@ fn build_one(
             &timing,
             &operation,
             table_accessor,
-            &singular_table_name_pascal_case,
+            &table_accessor_pascal_case,
             inserted_value,
         ),
     }
@@ -109,7 +109,7 @@ fn get_function_name(
 fn get_function_args(
     timing: &Timing,
     table_accessor: &syn::Ident,
-    singular_table_name_pascal_case: &syn::Ident,
+    table_accessor_pascal_case: &syn::Ident,
     operation: &Operation,
     inserted_value: InsertedValue,
 ) -> Vec<SpacetimeDSLArg> {
@@ -130,7 +130,7 @@ fn get_function_args(
                 build_dsl_function_arg(),
                 build_function_arg(
                     format_ident!("new_{table_accessor}"),
-                    quote! { #singular_table_name_pascal_case },
+                    quote! { #table_accessor_pascal_case },
                 ),
             ],
         },
@@ -138,7 +138,7 @@ fn get_function_args(
             build_dsl_function_arg(),
             build_function_arg(
                 format_ident!("new_{table_accessor}"),
-                quote! { &#singular_table_name_pascal_case },
+                quote! { &#table_accessor_pascal_case },
             ),
         ],
         // A soft deletion writes the row rather than removing it, so both its hooks take
@@ -147,29 +147,29 @@ fn get_function_args(
             build_dsl_function_arg(),
             build_function_arg(
                 format_ident!("old_{table_accessor}"),
-                quote! { &#singular_table_name_pascal_case },
+                quote! { &#table_accessor_pascal_case },
             ),
             build_function_arg(
                 format_ident!("new_{table_accessor}"),
-                quote! { #singular_table_name_pascal_case },
+                quote! { #table_accessor_pascal_case },
             ),
         ],
         (Timing::After, Operation::Update | Operation::SoftDelete) => vec![
             build_dsl_function_arg(),
             build_function_arg(
                 format_ident!("old_{table_accessor}"),
-                quote! { &#singular_table_name_pascal_case },
+                quote! { &#table_accessor_pascal_case },
             ),
             build_function_arg(
                 format_ident!("new_{table_accessor}"),
-                quote! { &#singular_table_name_pascal_case },
+                quote! { &#table_accessor_pascal_case },
             ),
         ],
         (_, Operation::Delete) => vec![
             build_dsl_function_arg(),
             build_function_arg(
                 format_ident!("old_{table_accessor}"),
-                quote! { &#singular_table_name_pascal_case },
+                quote! { &#table_accessor_pascal_case },
             ),
         ],
     }
@@ -179,7 +179,7 @@ fn get_return_type(
     timing: &Timing,
     operation: &Operation,
     table_accessor: &syn::Ident,
-    singular_table_name_pascal_case: &syn::Ident,
+    table_accessor_pascal_case: &syn::Ident,
     inserted_value: InsertedValue,
 ) -> TokenStream {
     let error_type = runtime::spacetimedsl_error_type();
@@ -188,14 +188,14 @@ fn get_return_type(
         (Timing::Before, Operation::Insert) => {
             let returned_type = match inserted_value {
                 InsertedValue::CreateRequest => naming::create_request_struct_name(table_accessor),
-                InsertedValue::WholeRow => singular_table_name_pascal_case.clone(),
+                InsertedValue::WholeRow => table_accessor_pascal_case.clone(),
             };
             quote! {
                 Result<#returned_type, #error_type>
             }
         }
         (Timing::Before, Operation::Update | Operation::SoftDelete) => quote! {
-            Result<#singular_table_name_pascal_case, #error_type>
+            Result<#table_accessor_pascal_case, #error_type>
         },
         _ => quote! {
             Result<(), #error_type>
