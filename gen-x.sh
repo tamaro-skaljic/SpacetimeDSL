@@ -291,6 +291,11 @@ generate_unit_test() {
     cmd_echo "$shell" "Checking the diagnostics for rejected tables..."
     cmd_echo "$shell"
     cmd_native "$shell" "cargo test -p spacetimedsl-compile-tests"
+    cmd_echo "$shell"
+    echo
+    cmd_echo "$shell" "Running the runtime groups natively, each in a database of its own..."
+    cmd_echo "$shell"
+    cmd_native "$shell" "cargo test -p spacetimedsl_test"
     switch_case_end "$shell"
     echo
 }
@@ -494,7 +499,7 @@ generate_usage() {
     cmd_echo "$shell"
     cmd_echo "$shell" "Commands:"
     cmd_echo "$shell" "  test      - Publish and test the 'test' module (fails unless its logs show success), then publish 'blackholio'"
-    cmd_echo "$shell" "  unit-test - Run the snapshot and compile tests of the generator"
+    cmd_echo "$shell" "  unit-test - Run the snapshot and compile tests of the generator, and the runtime groups natively"
     cmd_echo "$shell" "  format    - Format the code and apply clippy fixes"
     cmd_echo "$shell" "  lint      - Check formatting and fail on any clippy warning, as CI does"
     cmd_echo "$shell" "  debug     - Expand macros and generate AST output"

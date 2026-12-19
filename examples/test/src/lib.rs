@@ -20,6 +20,8 @@ pub mod hand_written_wrapper_test;
 pub mod hash_index_test;
 pub mod hook_trait_name_test;
 pub mod mutual_reference_cascade_test;
+#[cfg(test)]
+mod native_tests;
 pub mod paired_unique_index_test;
 pub mod primary_key_foreign_key_cascade_test;
 pub mod reference_integrity_message_test;
@@ -40,104 +42,68 @@ pub mod update_and_soft_delete_hook_test;
 
 type TestGroup = fn(&DSL<'_, ReducerContext>) -> Result<(), String>;
 
-/// Every group of runtime tests, in the order `tester` runs them. The groups share one
-/// database, so a count a group asserts has to be relative to a count taken before its act.
-const TEST_GROUPS: &[(&str, TestGroup)] = &[
-    ("crate_root_wrapper_test", crate_root_wrapper_test),
-    ("entity", entity::run_tests),
-    ("timestamp_helper_test", timestamp_helper_test::run_tests),
-    ("component::identifier", component::identifier::run_tests),
-    ("component::position", component::position::run_tests),
-    ("component::test", component::test::run_tests),
-    ("component::uuid_test", component::uuid_test::run_tests),
-    (
-        "component::uuid_reference_test",
-        component::uuid_reference_test::run_tests,
-    ),
-    ("component::hook_test", component::hook_test::run_tests),
-    ("singleton_test", singleton_test::run_tests),
-    (
-        "singleton_with_default_test",
-        singleton_with_default_test::run_tests,
-    ),
-    (
-        "singleton_with_foreign_key_test",
-        singleton_with_foreign_key_test::run_tests,
-    ),
-    (
-        "hand_written_wrapper_test",
-        hand_written_wrapper_test::run_tests,
-    ),
-    ("hash_index_test", hash_index_test::run_tests),
-    (
-        "table_level_index_foreign_key_test",
-        table_level_index_foreign_key_test::run_tests,
-    ),
-    ("hook_trait_name_test", hook_trait_name_test::run_tests),
-    (
-        "primary_key_foreign_key_cascade_test",
-        primary_key_foreign_key_cascade_test::run_tests,
-    ),
-    (
-        "cascade_hook_error_test",
-        cascade_hook_error_test::run_tests,
-    ),
-    ("soft_deletion", soft_deletion::run_tests),
-    (
-        "update_and_soft_delete_hook_test",
-        update_and_soft_delete_hook_test::run_tests,
-    ),
-    (
-        "self_referencing_cascade_test",
-        self_referencing_cascade_test::run_tests,
-    ),
-    (
-        "mutual_reference_cascade_test",
-        mutual_reference_cascade_test::run_tests,
-    ),
-    (
-        "reference_integrity_message_test",
-        reference_integrity_message_test::run_tests,
-    ),
-    (
-        "unique_constraint_message_test",
-        unique_constraint_message_test::run_tests,
-    ),
-    (
-        "referenced_table_without_delete_methods_test",
-        referenced_table_without_delete_methods_test::run_tests,
-    ),
-    ("err_macro_test", err_macro_test::run_tests),
-    ("creation_default_test", creation_default_test::run_tests),
-    ("disallow_zero_test", disallow_zero_test::run_tests),
-    ("disallow_change_test", disallow_change_test::run_tests),
-    (
-        "disallow_soft_delete_and_cascade_test",
-        disallow_soft_delete_and_cascade_test::run_tests,
-    ),
-    (
-        "referenced_row_method_test",
-        referenced_row_method_test::run_tests,
-    ),
-    (
-        "referenced_row_method_opt_out_test",
-        referenced_row_method_opt_out_test::run_tests,
-    ),
-    ("string_reference_test", string_reference_test::run_tests),
-    ("after_update_hook_test", after_update_hook_test::run_tests),
-    (
-        "cache_policy_and_canonical_names_test",
-        cache_policy_and_canonical_names_test::run_tests,
-    ),
-    (
-        "paired_unique_index_test",
-        paired_unique_index_test::run_tests,
-    ),
-    (
-        "unique_hash_multi_column_index_test",
-        unique_hash_multi_column_index_test::run_tests,
-    ),
-];
+/// Declares every group of runtime tests once, by a name and the function that runs it: in
+/// `TEST_GROUPS`, which `tester` runs on a server, and as a native test of its own, which runs
+/// the group in a database of its own.
+macro_rules! test_groups {
+    ($($group_name:ident => $run_tests:path),* $(,)?) => {
+        /// Every group of runtime tests, in the order `tester` runs them. On a server, the groups
+        /// share one database, so a count a group asserts has to be relative to a count taken
+        /// before its act.
+        const TEST_GROUPS: &[(&str, TestGroup)] = &[$((stringify!($group_name), $run_tests)),*];
+
+        /// Each group of `TEST_GROUPS`, run natively in a database of its own.
+        #[cfg(test)]
+        mod every_runtime_group_passes_natively {
+            $(
+                #[test]
+                fn $group_name() {
+                    crate::native_tests::run_test_group(stringify!($group_name));
+                }
+            )*
+        }
+    };
+}
+
+test_groups! {
+    crate_root_wrapper_test => crate_root_wrapper_test,
+    entity => entity::run_tests,
+    timestamp_helper_test => timestamp_helper_test::run_tests,
+    component_identifier => component::identifier::run_tests,
+    component_position => component::position::run_tests,
+    component_test => component::test::run_tests,
+    component_uuid_test => component::uuid_test::run_tests,
+    component_uuid_reference_test => component::uuid_reference_test::run_tests,
+    component_hook_test => component::hook_test::run_tests,
+    singleton_test => singleton_test::run_tests,
+    singleton_with_default_test => singleton_with_default_test::run_tests,
+    singleton_with_foreign_key_test => singleton_with_foreign_key_test::run_tests,
+    hand_written_wrapper_test => hand_written_wrapper_test::run_tests,
+    hash_index_test => hash_index_test::run_tests,
+    table_level_index_foreign_key_test => table_level_index_foreign_key_test::run_tests,
+    hook_trait_name_test => hook_trait_name_test::run_tests,
+    primary_key_foreign_key_cascade_test => primary_key_foreign_key_cascade_test::run_tests,
+    cascade_hook_error_test => cascade_hook_error_test::run_tests,
+    soft_deletion => soft_deletion::run_tests,
+    update_and_soft_delete_hook_test => update_and_soft_delete_hook_test::run_tests,
+    self_referencing_cascade_test => self_referencing_cascade_test::run_tests,
+    mutual_reference_cascade_test => mutual_reference_cascade_test::run_tests,
+    reference_integrity_message_test => reference_integrity_message_test::run_tests,
+    unique_constraint_message_test => unique_constraint_message_test::run_tests,
+    referenced_table_without_delete_methods_test => referenced_table_without_delete_methods_test::run_tests,
+    err_macro_test => err_macro_test::run_tests,
+    creation_default_test => creation_default_test::run_tests,
+    disallow_zero_test => disallow_zero_test::run_tests,
+    disallow_change_test => disallow_change_test::run_tests,
+    disallow_soft_delete_and_cascade_test => disallow_soft_delete_and_cascade_test::run_tests,
+    referenced_row_method_test => referenced_row_method_test::run_tests,
+    referenced_row_method_opt_out_test => referenced_row_method_opt_out_test::run_tests,
+    string_reference_test => string_reference_test::run_tests,
+    after_update_hook_test => after_update_hook_test::run_tests,
+    cache_policy_and_canonical_names_test => cache_policy_and_canonical_names_test::run_tests,
+    paired_unique_index_test => paired_unique_index_test::run_tests,
+    unique_hash_multi_column_index_test => unique_hash_multi_column_index_test::run_tests,
+}
 
 /// Runs every test group, also after one of them failed, and fails with the messages of all
 /// groups that failed. A group that panics still aborts the reducer, and with it every group

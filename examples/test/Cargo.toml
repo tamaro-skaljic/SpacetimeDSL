@@ -11,3 +11,6 @@ crate-type = ["cdylib"]
 spacetimedb.workspace = true
 spacetimedsl.workspace = true
 log.workspace = true
+
+[dev-dependencies]
+spacetimedb = { workspace = true, features = ["test-utils"] }

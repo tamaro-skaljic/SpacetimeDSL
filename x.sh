@@ -77,6 +77,11 @@ case "${1:-}" in
         echo "Checking the diagnostics for rejected tables..."
         echo
         cargo test -p spacetimedsl-compile-tests
+        echo
+
+        echo "Running the runtime groups natively, each in a database of its own..."
+        echo
+        cargo test -p spacetimedsl_test
         ;;
 
     format)
@@ -156,7 +161,7 @@ case "${1:-}" in
         echo
         echo "Commands:"
         echo "  test      - Publish and test the 'test' module (fails unless its logs show success), then publish 'blackholio'"
-        echo "  unit-test - Run the snapshot and compile tests of the generator"
+        echo "  unit-test - Run the snapshot and compile tests of the generator, and the runtime groups natively"
         echo "  format    - Format the code and apply clippy fixes"
         echo "  lint      - Check formatting and fail on any clippy warning, as CI does"
         echo "  debug     - Expand macros and generate AST output"

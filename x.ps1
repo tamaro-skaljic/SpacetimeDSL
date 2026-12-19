@@ -109,6 +109,12 @@ switch ($Command) {
         Write-Output ""
         cargo test -p spacetimedsl-compile-tests
         if ($LASTEXITCODE -ne 0) { throw "'cargo test -p spacetimedsl-compile-tests' failed with exit code $LASTEXITCODE." }
+        Write-Output ""
+
+        Write-Output "Running the runtime groups natively, each in a database of its own..."
+        Write-Output ""
+        cargo test -p spacetimedsl_test
+        if ($LASTEXITCODE -ne 0) { throw "'cargo test -p spacetimedsl_test' failed with exit code $LASTEXITCODE." }
     }
 
     "format" {
@@ -214,7 +220,7 @@ switch ($Command) {
         Write-Output ""
         Write-Output "Commands:"
         Write-Output "  test      - Publish and test the 'test' module (fails unless its logs show success), then publish 'blackholio'"
-        Write-Output "  unit-test - Run the snapshot and compile tests of the generator"
+        Write-Output "  unit-test - Run the snapshot and compile tests of the generator, and the runtime groups natively"
         Write-Output "  format    - Format the code and apply clippy fixes"
         Write-Output "  lint      - Check formatting and fail on any clippy warning, as CI does"
         Write-Output "  debug     - Expand macros and generate AST output"

@@ -20,11 +20,11 @@ Red and green are **observations, not intentions**. A step is red once its failu
 
 #### Never invoke `cargo` directly
 
-Building a workspace member on its own fails to link against **SpacetimeDB**. `x.ps1` is the only supported entry point. A linker error is a sign that a raw `cargo` command was used, not a problem to investigate.
+`x.ps1` is the only supported entry point: it runs each check with the packages, toolchains and flags that CI runs, such as the formatter's import settings on nightly. A workspace member builds and links on its own natively too, since **SpacetimeDB**'s system bindings ship native stubs, but a raw `cargo` command skips what `x.ps1` sets.
 
 #### The two gates
 
-`.\x.ps1 unit-test` runs the snapshot harness (`derive`) and the diagnostics harness (`compile-tests`). It reports its own result honestly, so filter it rather than reading it whole:
+`.\x.ps1 unit-test` runs the snapshot harness (`derive`), the diagnostics harness (`compile-tests`) and the runtime groups natively (`examples/test`), each in a database of its own. It reports its own result honestly, so filter it rather than reading it whole:
 
 ```powershell
 .\x.ps1 unit-test 2>&1 | Select-String -Pattern "test result:|FAILED|^error|^warning: " | Select-Object -First 20
@@ -88,9 +88,10 @@ fn soft_delete_flag() {
 
 **Runtime — `examples/test/src`**
 
-The only gate that compiles, links and runs generated code against a real **SpacetimeDB**. Put tables which belong together in a file of their own, with their hooks and a `pub(crate) fn run_tests` holding their assertions, and add it to `TEST_GROUPS` in `lib.rs`. Return `Err(String)` naming what should have happened. The `tester` reducer runs every group, also after one failed, and reports all failures together.
+The gate that compiles, links and runs generated code: natively in `unit-test`, each group in a database of its own through **SpacetimeDB**'s `TestContext`, and in `test` against a real **SpacetimeDB** server. Put tables which belong together in a file of their own, with their hooks and a `pub(crate) fn run_tests` holding their assertions, and add it to the `test_groups!` list in `lib.rs`, which gives it its native test as well. Return `Err(String)` naming what should have happened. On the server, the `tester` reducer runs every group, also after one failed, and reports all failures together.
 
-- The groups share one database, so a count a group asserts is relative to a count it took before its act, never absolute.
+- On the server, the groups share one database, so a count a group asserts is relative to a count it took before its act, never absolute.
+- Natively, the sender is `Identity::ZERO` without a connection id, the clock stands at the Unix epoch and the random generator has a fixed seed, unless a test sets them, so only the server run tells how a group that depends on them behaves there.
 
 - Use it for what no token stream can show: a value actually written, a cascade actually reaching a row, an operation actually being idempotent.
 - Blind spot: it is one **SpacetimeDB** module, so table and accessor names are global across all of its files and collide.
