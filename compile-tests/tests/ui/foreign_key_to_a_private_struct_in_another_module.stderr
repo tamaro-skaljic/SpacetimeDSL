@@ -20,6 +20,6 @@ error[E0603]: struct `WarehouseTable` is private
 note: the struct `WarehouseTable` is defined here
   --> tests/ui/foreign_key_to_a_private_struct_in_another_module.rs:10:5
    |
-10 |     #[spacetimedsl::dsl(plural_name = warehouses, method(update = false, delete = true))]
-   |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+10 |     #[spacetimedsl::dsl(plural_accessor = warehouses, method(update = false, delete = true))]
+   |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
    = note: this error originates in the attribute macro `spacetimedsl::dsl` (in Nightly builds, run with -Z macro-backtrace for more info)

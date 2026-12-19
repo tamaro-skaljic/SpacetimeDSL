@@ -12,7 +12,7 @@ use crate::spacetimedsl::prelude::*;
 const LOCKED_GUILD_MEMBER_MESSAGE: &str = "this guild member is locked";
 
 #[spacetimedsl::dsl(
-    plural_name = guilds,
+    plural_accessor = guilds,
     method(update = false, delete = true, soft_delete = true)
 )]
 #[spacetimedb::table(accessor = guild)]
@@ -29,7 +29,7 @@ pub struct Guild {
 /// A member outlives a deleted guild and keeps a `guild_id` of 0 afterwards, but is
 /// retired together with a retired one.
 #[spacetimedsl::dsl(
-    plural_name = guild_members,
+    plural_accessor = guild_members,
     method(update = true, delete = false, soft_delete = true),
     hook(before(update, soft_delete), after(update, soft_delete))
 )]
@@ -62,7 +62,7 @@ pub struct GuildMember {
 /// One row per hook call on `guild_member`, in the order the hooks ran, naming the hook
 /// and, for an update hook, the change of `guild_id` it saw.
 #[spacetimedsl::dsl(
-    plural_name = guild_member_hook_calls,
+    plural_accessor = guild_member_hook_calls,
     method(update = false, delete = false)
 )]
 #[spacetimedb::table(accessor = guild_member_hook_call)]

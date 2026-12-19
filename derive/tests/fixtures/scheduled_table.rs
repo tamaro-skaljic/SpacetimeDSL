@@ -4,7 +4,7 @@
 //!
 //! `ReminderTimer` names its reducer by a qualified path, which the bindings accept.
 
-#[spacetimedsl::dsl(plural_name = cleanup_timers, method(update = false))]
+#[spacetimedsl::dsl(plural_accessor = cleanup_timers, method(update = false))]
 #[spacetimedb::table(accessor = cleanup_timer, scheduled(run_cleanup))]
 pub struct CleanupTimer {
     #[primary_key]
@@ -15,7 +15,7 @@ pub struct CleanupTimer {
     scheduled_at: spacetimedb::ScheduleAt,
 }
 
-#[spacetimedsl::dsl(plural_name = reminder_timers, method(update = false))]
+#[spacetimedsl::dsl(plural_accessor = reminder_timers, method(update = false))]
 #[spacetimedb::table(accessor = reminder_timer, scheduled(crate::timers::send_reminder))]
 pub struct ReminderTimer {
     #[primary_key]

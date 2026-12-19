@@ -28,7 +28,7 @@ pub enum SingletonKind {
 pub enum SpacetimeDSLTableKind {
     /// A table without `singleton`, which holds any number of rows.
     Normal {
-        /// `plural_name = ...`, used in the names of the methods which return many rows,
+        /// `plural_accessor = ...`, used in the names of the methods which return many rows,
         /// such as `get_all_entities`.
         plural_name: Ident,
     },

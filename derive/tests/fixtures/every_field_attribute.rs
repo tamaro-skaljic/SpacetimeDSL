@@ -8,7 +8,7 @@
 
 use spacetimedb::{Timestamp, Uuid};
 
-#[spacetimedsl::dsl(plural_name = owners, method(update = true, delete = true))]
+#[spacetimedsl::dsl(plural_accessor = owners, method(update = true, delete = true))]
 #[spacetimedb::table(accessor = owner, public)]
 pub struct Owner {
     #[primary_key]
@@ -21,7 +21,7 @@ pub struct Owner {
 }
 
 #[spacetimedsl::dsl(
-    plural_name = gadgets,
+    plural_accessor = gadgets,
     method(update = true, delete = true, soft_delete = true)
 )]
 #[spacetimedb::table(accessor = gadget, public)]

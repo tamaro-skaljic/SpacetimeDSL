@@ -1,7 +1,7 @@
 use crate::spacetimedsl::prelude::*;
 
 #[spacetimedsl::dsl(
-    plural_name = attributes,
+    plural_accessor = attributes,
     method(update = true),
     hook(
         before(
@@ -31,7 +31,7 @@ pub struct Attribute {
 }
 
 #[spacetimedsl::dsl(
-    plural_name = potions,
+    plural_accessor = potions,
     method(update = true),
     hook(
         before(
@@ -72,7 +72,7 @@ pub struct Potion {
 }
 
 #[spacetimedsl::dsl(
-    plural_name = recipes,
+    plural_accessor = recipes,
     method(update = true),
     hook(
         before(
@@ -107,7 +107,7 @@ pub struct Recipe {
 }
 
 #[spacetimedsl::dsl(
-    plural_name = multi_column_index_with_hook_tests,
+    plural_accessor = multi_column_index_with_hook_tests,
     method(update = true),
     hook(
         before(
@@ -142,7 +142,7 @@ pub struct MultiColumnIndexWithHookTest {
 }
 
 #[spacetimedsl::dsl(
-    plural_name = hook_calls,
+    plural_accessor = hook_calls,
     method(
         update = false,
         delete = false,

@@ -5,7 +5,7 @@ use {
 
 /// A Position in the World.
 #[spacetimedsl::dsl(
-    plural_name = tests,
+    plural_accessor = tests,
     method(update = true),
 )]
 #[spacetimedb::table(
@@ -81,9 +81,9 @@ pub struct Test {
 }
 
 #[spacetimedsl::dsl(
-    plural_name = ship_objects,
+    plural_accessor = ship_objects,
     method(update = true),
-    unique_index(name = id_and_sobj),
+    unique_index(accessor = id_and_sobj),
 )]
 #[spacetimedb::table(
     accessor = ship_object,
@@ -108,7 +108,7 @@ pub struct ShipObject {
 }
 
 #[spacetimedsl::dsl(
-    plural_name = space_ship_objects,
+    plural_accessor = space_ship_objects,
     method(update = true),
 )]
 #[spacetimedb::table(
@@ -134,10 +134,10 @@ pub struct SpaceShipObject {
 }
 
 #[spacetimedsl::dsl(
-    plural_name = modules1,
+    plural_accessor = modules1,
     table = module1,
     method(update = true),
-    unique_index(name = database_and_parent_id_and_name),
+    unique_index(accessor = database_and_parent_id_and_name),
 )]
 #[spacetimedb::table(
     accessor = module1,
@@ -145,10 +145,10 @@ pub struct SpaceShipObject {
     public,
 )]
 #[spacetimedsl::dsl(
-    plural_name = modules2,
+    plural_accessor = modules2,
     table = module2,
     method(update = true),
-    unique_index(name = database_and_name_and_parent_id),
+    unique_index(accessor = database_and_name_and_parent_id),
 )]
 #[spacetimedb::table(
     accessor = module2,

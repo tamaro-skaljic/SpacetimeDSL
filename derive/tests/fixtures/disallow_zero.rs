@@ -5,7 +5,7 @@
 //! before hooks, `upsert_pallet_limits` on both of its paths, and the setters and the write
 //! methods document the rules.
 
-#[spacetimedsl::dsl(plural_name = warehouses, method(update = false, delete = false))]
+#[spacetimedsl::dsl(plural_accessor = warehouses, method(update = false, delete = false))]
 #[spacetimedb::table(accessor = warehouse, public)]
 pub struct Warehouse {
     #[primary_key]
@@ -16,7 +16,7 @@ pub struct Warehouse {
 }
 
 #[spacetimedsl::dsl(
-    plural_name = pallets,
+    plural_accessor = pallets,
     method(update = true),
     hook(before(insert, update))
 )]

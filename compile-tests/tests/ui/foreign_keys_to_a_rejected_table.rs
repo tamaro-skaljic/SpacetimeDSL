@@ -20,7 +20,7 @@ pub mod server {
 }
 
 pub mod channel {
-    #[spacetimedsl::dsl(plural_name = channels, method(update = false, delete = true))]
+    #[spacetimedsl::dsl(plural_accessor = channels, method(update = false, delete = true))]
     #[spacetimedb::table(accessor = channel, public)]
     pub struct Channel {
         #[primary_key]
@@ -42,7 +42,7 @@ pub mod channel {
 }
 
 pub mod member {
-    #[spacetimedsl::dsl(plural_name = members, method(update = false, delete = true))]
+    #[spacetimedsl::dsl(plural_accessor = members, method(update = false, delete = true))]
     #[spacetimedb::table(accessor = member, public)]
     pub struct Member {
         #[primary_key]
@@ -58,7 +58,7 @@ pub mod member {
 }
 
 pub mod message {
-    #[spacetimedsl::dsl(plural_name = messages, method(update = false, delete = true))]
+    #[spacetimedsl::dsl(plural_accessor = messages, method(update = false, delete = true))]
     #[spacetimedb::table(accessor = message, public)]
     pub struct Message {
         #[primary_key]

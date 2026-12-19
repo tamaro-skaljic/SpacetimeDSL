@@ -10,9 +10,9 @@ use crate::spacetimedsl::prelude::*;
 /// A report that nobody changes once it's archived, and that is read too rarely to keep it in
 /// memory.
 #[spacetimedsl::dsl(
-    plural_name = archived_reports,
+    plural_accessor = archived_reports,
     method(update = false),
-    unique_index(name = author_and_title),
+    unique_index(accessor = author_and_title),
 )]
 #[spacetimedb::table(
     accessor = archived_report,
@@ -42,7 +42,7 @@ const TITLE: &str = "Notes on the Analytical Engine";
 
 /// Archives a report, finds it through its primary key and through the index with a canonical
 /// name, and archives no second report of the same author and title, which
-/// `unique_index(name = author_and_title)` forbids through the index's accessor.
+/// `unique_index(accessor = author_and_title)` forbids through the index's accessor.
 pub(crate) fn run_tests<T: WriteContext>(dsl: &DSL<'_, T>) -> Result<(), String> {
     let archived_report = dsl
         .create_archived_report(CreateArchivedReport {

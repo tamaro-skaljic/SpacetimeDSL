@@ -2,7 +2,7 @@
 //! `wrapper_created_unnamed`. The generated wrapper type and every method signature
 //! mentioning it must use the given name instead of the derived one.
 
-#[spacetimedsl::dsl(plural_name = invoices, method(update = true))]
+#[spacetimedsl::dsl(plural_accessor = invoices, method(update = true))]
 #[spacetimedb::table(accessor = invoice, public)]
 pub struct Invoice {
     #[primary_key]

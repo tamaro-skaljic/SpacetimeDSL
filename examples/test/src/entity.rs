@@ -5,7 +5,7 @@ use {
 
 /// A Entity is a unique machine-readable identifier - it contains no data other than that and has no behavior.
 #[spacetimedsl::dsl(
-    plural_name = entities,
+    plural_accessor = entities,
     method(
         update = true,
     )
@@ -34,10 +34,10 @@ pub struct Entity {
 }
 
 #[spacetimedsl::dsl(
-    plural_name = tables,
+    plural_accessor = tables,
     method(update = true),
-    unique_index(name = id_and_name1),
-    unique_index(name = id_and_name3),
+    unique_index(accessor = id_and_name1),
+    unique_index(accessor = id_and_name3),
 )]
 #[spacetimedb::table(
     accessor = table,
@@ -69,9 +69,9 @@ pub struct Table {
 }
 
 #[spacetimedsl::dsl(
-    plural_name = entity_relationships,
+    plural_accessor = entity_relationships,
     method(update = true),
-    unique_index(name = parent_child_entity_id)
+    unique_index(accessor = parent_child_entity_id)
 )]
 #[spacetimedb::table(
     accessor = entity_relationship,
@@ -100,7 +100,7 @@ pub struct EntityRelationship {
 }
 
 #[spacetimedsl::dsl(
-    plural_name = entity_relationships2,
+    plural_accessor = entity_relationships2,
     method(update = true),
 )]
 #[spacetimedb::table(
@@ -131,7 +131,7 @@ pub struct EntityRelationship2 {
 }
 
 #[spacetimedsl::dsl(
-    plural_name = entity_relationships3,
+    plural_accessor = entity_relationships3,
     method(update = true),
 )]
 #[spacetimedb::table(
@@ -153,7 +153,7 @@ pub struct EntityRelationship3 {
 }
 
 #[spacetimedsl::dsl(
-    plural_name = entity_relationships4,
+    plural_accessor = entity_relationships4,
     method(update = true),
 )]
 #[spacetimedb::table(

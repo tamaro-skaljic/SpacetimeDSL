@@ -105,7 +105,7 @@ Let's see what happens when adding **SpacetimeDSL**:
 
 ```rust
 #[spacetimedsl::dsl( // Added
-    plural_name = entities,
+    plural_accessor = entities,
     method(update = false, delete = true),
 )]
 #[spacetimedb::table(
@@ -123,9 +123,9 @@ pub struct Entity {
 }
 
 #[spacetimedsl::dsl( // Added
-    plural_name = positions,
+    plural_accessor = positions,
     method(update = true, delete = true),
-    unique_index(name = x_y),
+    unique_index(accessor = x_y),
     hook(before(insert, update)),
 )]
 #[spacetimedb::table(
@@ -219,7 +219,7 @@ fn before_position_hook_helper(
 - 🔗 Foreign-key validation ensures referenced `Entity` exists on create (and update, if the `entity_id` column would be mutable).
 - 🚫 `#[disallow(zero)]`, `#[disallow(decreasing)]` and `#[disallow(increasing)]` refuse a forbidden value or change, whichever DSL method writes the row.
 - 🧹 Referential cleanup on delete keeps dependent `Position` rows in sync automatically when deleting their corresponding `Entity`.
-- 🎲 `unique_index(name = x_y)` enforces unique multi-column `(x, y)` positions.
+- 🎲 `unique_index(accessor = x_y)` enforces unique multi-column `(x, y)` positions.
 
 **Hooks for Domain Rules:**
 

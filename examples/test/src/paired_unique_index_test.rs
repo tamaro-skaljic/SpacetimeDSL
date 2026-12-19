@@ -11,7 +11,7 @@ use crate::spacetimedsl::prelude::*;
 
 /// A reader of the newsletter. Its primary key is paired with a hash index, and its email with
 /// a B-tree index.
-#[spacetimedsl::dsl(plural_name = newsletter_subscribers, method(update = true, delete = true))]
+#[spacetimedsl::dsl(plural_accessor = newsletter_subscribers, method(update = true, delete = true))]
 #[spacetimedb::table(
     accessor = newsletter_subscriber,
     index(accessor = by_id, hash(columns = [id])),
@@ -35,7 +35,7 @@ pub struct NewsletterSubscriber {
 /// retired when it's cancelled. Its primary key is paired with a B-tree index, and so is its
 /// foreign key column, through which the cascade of a deleted subscriber finds the delivery.
 #[spacetimedsl::dsl(
-    plural_name = newsletter_deliveries,
+    plural_accessor = newsletter_deliveries,
     method(update = false, delete = true, soft_delete = true),
 )]
 #[spacetimedb::table(
@@ -62,7 +62,7 @@ pub struct NewsletterDelivery {
 
 /// An issue of the newsletter. Its number is paired with a direct index, which suits small
 /// consecutive numbers.
-#[spacetimedsl::dsl(plural_name = newsletter_issues, method(update = false, delete = true))]
+#[spacetimedsl::dsl(plural_accessor = newsletter_issues, method(update = false, delete = true))]
 #[spacetimedb::table(
     accessor = newsletter_issue,
     index(accessor = by_number, direct(column = [number])),

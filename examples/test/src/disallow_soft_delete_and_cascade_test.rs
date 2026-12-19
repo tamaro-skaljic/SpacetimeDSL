@@ -10,7 +10,7 @@
 use crate::{disallow_zero_test::expect_disallowed, spacetimedsl::prelude::*};
 
 #[spacetimedsl::dsl(
-    plural_name = disallow_guilds,
+    plural_accessor = disallow_guilds,
     method(update = false, delete = true, soft_delete = true)
 )]
 #[spacetimedb::table(accessor = disallow_guild)]
@@ -26,7 +26,7 @@ pub struct DisallowGuild {
 }
 
 #[spacetimedsl::dsl(
-    plural_name = disallow_members,
+    plural_accessor = disallow_members,
     method(update = true, delete = false, soft_delete = true),
     hook(before(update, soft_delete))
 )]
@@ -58,7 +58,7 @@ pub struct DisallowMember {
     deleted: bool,
 }
 
-#[spacetimedsl::dsl(plural_name = disallow_badges, method(update = false, delete = true))]
+#[spacetimedsl::dsl(plural_accessor = disallow_badges, method(update = false, delete = true))]
 #[spacetimedb::table(accessor = disallow_badge)]
 pub struct DisallowBadge {
     #[primary_key]
@@ -78,7 +78,7 @@ pub struct DisallowBadge {
 }
 
 #[spacetimedsl::dsl(
-    plural_name = disallow_guests,
+    plural_accessor = disallow_guests,
     method(update = true, delete = false, soft_delete = true),
     hook(before(update, soft_delete))
 )]

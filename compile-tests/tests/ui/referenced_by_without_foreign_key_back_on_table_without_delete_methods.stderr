@@ -7,6 +7,6 @@ error[E0277]: the `shipment` table has no `#[foreign_key]` referencing the `ware
 help: the trait `ShipmentTableReferencesTheWarehouseTable` is not implemented for `ShipmentTable`
   --> tests/ui/referenced_by_without_foreign_key_back_on_table_without_delete_methods.rs:20:5
    |
-20 |     #[spacetimedsl::dsl(plural_name = shipments, method(update = false, delete = true))]
-   |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+20 |     #[spacetimedsl::dsl(plural_accessor = shipments, method(update = false, delete = true))]
+   |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
    = note: this error originates in the attribute macro `spacetimedsl::dsl` (in Nightly builds, run with -Z macro-backtrace for more info)

@@ -4,7 +4,7 @@
 //! The second `#[table]` must win although it is not the one directly below the `#[dsl]`
 //! attribute.
 
-#[spacetimedsl::dsl(plural_name = gadgets2, table = gadget2, method(update = true))]
+#[spacetimedsl::dsl(plural_accessor = gadgets2, table = gadget2, method(update = true))]
 #[spacetimedb::table(
     accessor = gadget1,
     index(accessor = owner, btree(columns = [owner_id])),

@@ -12,7 +12,7 @@ pub struct Index {
     /// with a `#[unique]` or `#[primary_key]` column `email`, and `name` otherwise.
     pub table_handle_method: Ident,
     /// Whether no two rows share a value of the index: a `#[primary_key]` or `#[unique]`
-    /// field, or a multi-column index named in `#[dsl(unique_index(name = ...))]`.
+    /// field, or a multi-column index named in `#[dsl(unique_index(accessor = ...))]`.
     pub is_unique: bool,
     /// The kind of the index and the columns it covers.
     pub index_type: IndexType,

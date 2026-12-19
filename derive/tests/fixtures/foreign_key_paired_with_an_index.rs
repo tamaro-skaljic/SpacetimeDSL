@@ -3,7 +3,7 @@
 //! The cascade that the referenced table runs finds the referencing row through the column's
 //! name, `owner_id`, not the accessor, `by_owner_id`.
 
-#[spacetimedsl::dsl(plural_name = owners, method(update = true))]
+#[spacetimedsl::dsl(plural_accessor = owners, method(update = true))]
 #[spacetimedb::table(accessor = owner, public)]
 pub struct Owner {
     #[primary_key]
@@ -15,7 +15,7 @@ pub struct Owner {
     pub name: String,
 }
 
-#[spacetimedsl::dsl(plural_name = mailboxes, method(update = true))]
+#[spacetimedsl::dsl(plural_accessor = mailboxes, method(update = true))]
 #[spacetimedb::table(
     accessor = mailbox,
     index(accessor = by_owner_id, btree(columns = [owner_id])),

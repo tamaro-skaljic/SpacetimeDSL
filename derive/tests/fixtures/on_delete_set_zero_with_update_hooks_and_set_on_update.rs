@@ -8,7 +8,7 @@
 //! Identical to `on_delete_set_zero` apart from the hooks and the timestamp column, so
 //! diffing their snapshots shows exactly what those two add.
 
-#[spacetimedsl::dsl(plural_name = authors, method(update = true))]
+#[spacetimedsl::dsl(plural_accessor = authors, method(update = true))]
 #[spacetimedb::table(accessor = author, public)]
 pub struct Author {
     #[primary_key]
@@ -21,7 +21,7 @@ pub struct Author {
 }
 
 #[spacetimedsl::dsl(
-    plural_name = books,
+    plural_accessor = books,
     method(update = true),
     hook(before(update), after(update)),
 )]

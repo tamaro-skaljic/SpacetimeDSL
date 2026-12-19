@@ -3,7 +3,7 @@
 //! unique and the non-unique index shape are included, because they shape their arguments
 //! separately.
 
-#[spacetimedsl::dsl(plural_name = articles, method(update = true))]
+#[spacetimedsl::dsl(plural_accessor = articles, method(update = true))]
 #[spacetimedb::table(accessor = article, public)]
 pub struct Article {
     #[primary_key]

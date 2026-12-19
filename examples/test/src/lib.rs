@@ -166,7 +166,7 @@ fn tester(ctx: &ReducerContext) -> Result<(), String> {
 /// A table declared at the crate root, next to `spacetimedsl!()`, where `spacetimedsl` names
 /// both the runtime crate and the module that macro generates. Generated code has to reach the
 /// runtime without naming it ambiguously.
-#[::spacetimedsl::dsl(plural_name = crate_root_things, method(update = false))]
+#[::spacetimedsl::dsl(plural_accessor = crate_root_things, method(update = false))]
 #[spacetimedb::table(accessor = crate_root_thing)]
 pub struct CrateRootThing {
     #[primary_key]

@@ -7,10 +7,10 @@
 //! exactly what `first_dsl_attribute` controls.
 
 #[spacetimedsl::dsl(
-    plural_name = modules1,
+    plural_accessor = modules1,
     table = module1,
     method(update = true),
-    unique_index(name = database_and_name),
+    unique_index(accessor = database_and_name),
 )]
 #[spacetimedb::table(
     accessor = module1,
@@ -18,10 +18,10 @@
     public,
 )]
 #[spacetimedsl::dsl(
-    plural_name = modules2,
+    plural_accessor = modules2,
     table = module2,
     method(update = true),
-    unique_index(name = name_and_database),
+    unique_index(accessor = name_and_database),
 )]
 #[spacetimedb::table(
     accessor = module2,

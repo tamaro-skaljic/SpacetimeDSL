@@ -4,7 +4,7 @@
 
 use crate::spacetimedsl::prelude::*;
 
-#[spacetimedsl::dsl(plural_name = shelves, method(update = false, delete = true))]
+#[spacetimedsl::dsl(plural_accessor = shelves, method(update = false, delete = true))]
 #[spacetimedb::table(accessor = shelf)]
 pub struct Shelf {
     #[primary_key]
@@ -14,7 +14,7 @@ pub struct Shelf {
     id: u64,
 }
 
-#[spacetimedsl::dsl(plural_name = shelved_books, method(update = false, delete = true))]
+#[spacetimedsl::dsl(plural_accessor = shelved_books, method(update = false, delete = true))]
 #[spacetimedb::table(
     accessor = shelved_book,
     index(accessor = by_shelf, btree(columns = [shelf_id]))

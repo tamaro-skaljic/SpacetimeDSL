@@ -3,7 +3,7 @@ use crate::spacetimedsl::prelude::*;
 /// What the child's before-delete hook says when it refuses.
 const LOCKED_MESSAGE: &str = "this lock holder is locked";
 
-#[spacetimedsl::dsl(plural_name = lock_groups, method(update = false, delete = true))]
+#[spacetimedsl::dsl(plural_accessor = lock_groups, method(update = false, delete = true))]
 #[spacetimedb::table(accessor = lock_group)]
 pub struct LockGroup {
     #[primary_key]
@@ -18,7 +18,7 @@ pub struct LockGroup {
 }
 
 #[spacetimedsl::dsl(
-    plural_name = lock_holders,
+    plural_accessor = lock_holders,
     method(update = false, delete = true),
     hook(before(delete))
 )]

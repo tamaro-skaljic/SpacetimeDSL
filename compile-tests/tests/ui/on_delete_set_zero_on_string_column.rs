@@ -7,7 +7,7 @@
 ::spacetimedsl::spacetimedsl!();
 
 pub mod owner {
-    #[spacetimedsl::dsl(plural_name = owners, method(update = true))]
+    #[spacetimedsl::dsl(plural_accessor = owners, method(update = true))]
     #[spacetimedb::table(accessor = owner, public)]
     pub struct Owner {
         #[primary_key]
@@ -20,7 +20,7 @@ pub mod owner {
 }
 
 pub mod gadget {
-    #[spacetimedsl::dsl(plural_name = gadgets, method(update = true))]
+    #[spacetimedsl::dsl(plural_accessor = gadgets, method(update = true))]
     #[spacetimedb::table(accessor = gadget, public)]
     pub struct Gadget {
         #[primary_key]

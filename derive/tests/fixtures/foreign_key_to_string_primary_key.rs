@@ -5,7 +5,7 @@
 //! Both index shapes of the referencing column are included, because their wrapper methods
 //! look rows up through different DSL methods.
 
-#[spacetimedsl::dsl(plural_name = countries, method(update = true))]
+#[spacetimedsl::dsl(plural_accessor = countries, method(update = true))]
 #[spacetimedb::table(accessor = country, public)]
 pub struct Country {
     #[primary_key]
@@ -18,7 +18,7 @@ pub struct Country {
     pub continent: String,
 }
 
-#[spacetimedsl::dsl(plural_name = cities, method(update = true))]
+#[spacetimedsl::dsl(plural_accessor = cities, method(update = true))]
 #[spacetimedb::table(accessor = city, public)]
 pub struct City {
     #[primary_key]
@@ -32,7 +32,7 @@ pub struct City {
     pub country_code: String,
 }
 
-#[spacetimedsl::dsl(plural_name = embassies, method(update = true))]
+#[spacetimedsl::dsl(plural_accessor = embassies, method(update = true))]
 #[spacetimedb::table(accessor = embassy, public)]
 pub struct Embassy {
     #[primary_key]

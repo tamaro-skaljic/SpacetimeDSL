@@ -4,7 +4,7 @@
 ::spacetimedsl::spacetimedsl!();
 
 pub mod thing {
-    #[spacetimedsl::dsl(plural_name = things, method(update = false))]
+    #[spacetimedsl::dsl(plural_accessor = things, method(update = false))]
     pub struct Thing {
         #[primary_key]
         #[auto_inc]

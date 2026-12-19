@@ -8,7 +8,7 @@ help: the trait `WarehouseTableHasADeleteMethod` is not implemented for `Warehou
   --> tests/ui/foreign_key_with_on_delete_to_table_without_delete_method.rs:8:5
    |
  8 | /     #[spacetimedsl::dsl(
- 9 | |         plural_name = warehouses,
+ 9 | |         plural_accessor = warehouses,
 10 | |         method(update = false, delete = false),
 11 | |     )]
    | |______^

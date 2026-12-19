@@ -1,6 +1,6 @@
 use crate::spacetimedsl::prelude::*;
 
-#[spacetimedsl::dsl(plural_name = parent_records, method(update = false, delete = true))]
+#[spacetimedsl::dsl(plural_accessor = parent_records, method(update = false, delete = true))]
 #[spacetimedb::table(accessor = parent_record)]
 pub struct ParentRecord {
     #[primary_key]
@@ -14,7 +14,7 @@ pub struct ParentRecord {
 }
 
 #[spacetimedsl::dsl(
-    plural_name = child_markers,
+    plural_accessor = child_markers,
     method(update = true, delete = true),
     hook(before(insert, update, delete), after(insert, update, delete))
 )]
@@ -33,7 +33,7 @@ pub struct ChildMarker {
 
 /// One row per hook call on `child_marker`, naming the hook, in the order the hooks ran.
 #[spacetimedsl::dsl(
-    plural_name = primary_key_foreign_key_cascade_hook_calls,
+    plural_accessor = primary_key_foreign_key_cascade_hook_calls,
     method(update = false, delete = false)
 )]
 #[spacetimedb::table(accessor = primary_key_foreign_key_cascade_hook_call)]

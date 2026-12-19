@@ -5,7 +5,7 @@
 //! `by_id`, and so do the names of the DSL methods: the wrapper's lookup of the referenced row
 //! calls `get_delivery_by_id`.
 
-#[spacetimedsl::dsl(plural_name = recipients, method(update = true))]
+#[spacetimedsl::dsl(plural_accessor = recipients, method(update = true))]
 #[spacetimedb::table(
     accessor = recipient,
     index(accessor = by_id, btree(columns = [id])),
@@ -21,7 +21,7 @@ pub struct Recipient {
     pub address: String,
 }
 
-#[spacetimedsl::dsl(plural_name = deliveries, method(update = true, delete = true, soft_delete = true))]
+#[spacetimedsl::dsl(plural_accessor = deliveries, method(update = true, delete = true, soft_delete = true))]
 #[spacetimedb::table(
     accessor = delivery,
     index(accessor = by_id, hash(columns = [id])),

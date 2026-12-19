@@ -4,7 +4,7 @@
 //! Drives `create`, `get_all`, `get_count` and the primary key's
 //! `get_one_option` / `delete_one`.
 
-#[spacetimedsl::dsl(plural_name = things, method(update = false))]
+#[spacetimedsl::dsl(plural_accessor = things, method(update = false))]
 #[spacetimedb::table(accessor = thing, public)]
 pub struct Thing {
     #[primary_key]

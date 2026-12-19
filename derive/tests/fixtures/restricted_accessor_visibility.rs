@@ -1,7 +1,7 @@
 //! Columns with each kind of restricted visibility, whose setter and mut getter take over that
 //! visibility as written: `pub(crate)`, `pub(super)` and `pub(in path)`.
 
-#[spacetimedsl::dsl(plural_name = gauges, method(update = true))]
+#[spacetimedsl::dsl(plural_accessor = gauges, method(update = true))]
 #[spacetimedb::table(accessor = gauge, public)]
 pub struct Gauge {
     #[primary_key]

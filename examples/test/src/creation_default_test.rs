@@ -14,7 +14,7 @@ pub enum CreationDefaultMembership {
 }
 
 #[spacetimedsl::dsl(
-    plural_name = creation_default_teams,
+    plural_accessor = creation_default_teams,
     method(update = false, delete = false)
 )]
 #[spacetimedb::table(accessor = creation_default_team)]
@@ -27,7 +27,7 @@ pub struct CreationDefaultTeam {
 }
 
 #[spacetimedsl::dsl(
-    plural_name = creation_default_players,
+    plural_accessor = creation_default_players,
     method(update = true, delete = true)
 )]
 #[spacetimedb::table(accessor = creation_default_player)]

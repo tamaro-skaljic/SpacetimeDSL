@@ -6,7 +6,7 @@
 //! view handle after the column, `email` and `number`, not after the accessor, `by_email` and
 //! `by_number`. The generated calls and the names of the DSL methods take the column's name too.
 
-#[spacetimedsl::dsl(plural_name = subscribers, method(update = true))]
+#[spacetimedsl::dsl(plural_accessor = subscribers, method(update = true))]
 #[spacetimedb::table(
     accessor = subscriber,
     index(accessor = by_email, hash(columns = [email])),
@@ -22,7 +22,7 @@ pub struct Subscriber {
     pub email: String,
 }
 
-#[spacetimedsl::dsl(plural_name = issues, method(update = false))]
+#[spacetimedsl::dsl(plural_accessor = issues, method(update = false))]
 #[spacetimedb::table(
     accessor = issue,
     index(accessor = by_number, direct(column = [number])),

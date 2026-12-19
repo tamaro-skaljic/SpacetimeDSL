@@ -1,11 +1,11 @@
 //! Covers the arguments of `#[spacetimedb::table]` that `#[dsl]` passes on without reading them:
 //! `cache_policy`, the table's canonical `name` and an index's canonical `name`.
-//! `#[dsl(unique_index(name = ...))]` names that index by its accessor, not by its canonical name.
+//! `#[dsl(unique_index(accessor = ...))]` names that index by its accessor, not by its canonical name.
 
 #[spacetimedsl::dsl(
-    plural_name = archived_reports,
+    plural_accessor = archived_reports,
     method(update = true),
-    unique_index(name = author_and_title),
+    unique_index(accessor = author_and_title),
 )]
 #[spacetimedb::table(
     accessor = archived_report,

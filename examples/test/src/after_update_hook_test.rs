@@ -5,7 +5,7 @@
 use crate::spacetimedsl::prelude::*;
 
 #[spacetimedsl::dsl(
-    plural_name = thermostats,
+    plural_accessor = thermostats,
     method(update = true),
     hook(after(update))
 )]
@@ -21,7 +21,7 @@ pub struct Thermostat {
 
 /// One row per call of `after_thermostat_update`, with the temperatures of the two rows it
 /// received.
-#[spacetimedsl::dsl(plural_name = thermostat_changes, method(update = false))]
+#[spacetimedsl::dsl(plural_accessor = thermostat_changes, method(update = false))]
 #[spacetimedb::table(accessor = thermostat_change)]
 pub struct ThermostatChange {
     #[primary_key]

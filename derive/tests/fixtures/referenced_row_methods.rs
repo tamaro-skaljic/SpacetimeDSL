@@ -18,7 +18,7 @@
 //! A struct with several `#[dsl]` attributes adds none either; the `Membership` snapshots of
 //! the fixture `wrapper_methods` pin that.
 
-#[spacetimedsl::dsl(plural_name = seasons, method(update = false, delete = false))]
+#[spacetimedsl::dsl(plural_accessor = seasons, method(update = false, delete = false))]
 #[spacetimedb::table(accessor = season, public)]
 pub struct Season {
     #[primary_key]
@@ -29,7 +29,7 @@ pub struct Season {
     id: u64,
 }
 
-#[spacetimedsl::dsl(plural_name = servers, method(update = false, delete = false))]
+#[spacetimedsl::dsl(plural_accessor = servers, method(update = false, delete = false))]
 #[spacetimedb::table(accessor = server, public)]
 pub struct Server {
     #[primary_key]
@@ -45,7 +45,7 @@ pub struct Server {
     season_id: u64,
 }
 
-#[spacetimedsl::dsl(plural_name = alliances, method(update = false, delete = false))]
+#[spacetimedsl::dsl(plural_accessor = alliances, method(update = false, delete = false))]
 #[spacetimedb::table(accessor = alliance, public)]
 pub struct Alliance {
     #[primary_key]
@@ -59,7 +59,7 @@ pub struct Alliance {
     server_id: u64,
 }
 
-#[spacetimedsl::dsl(plural_name = banners, method(update = false, delete = false))]
+#[spacetimedsl::dsl(plural_accessor = banners, method(update = false, delete = false))]
 #[spacetimedb::table(accessor = banner, public)]
 pub struct Banner {
     #[primary_key]
@@ -73,7 +73,7 @@ pub struct Banner {
     server_id: u64,
 }
 
-#[spacetimedsl::dsl(plural_name = tournaments, method(update = false, delete = false))]
+#[spacetimedsl::dsl(plural_accessor = tournaments, method(update = false, delete = false))]
 #[spacetimedb::table(accessor = tournament, public)]
 pub struct Tournament {
     #[primary_key]
@@ -92,7 +92,7 @@ pub struct Tournament {
     closing_season_id: u64,
 }
 
-#[spacetimedsl::dsl(plural_name = stages, method(update = false, delete = false))]
+#[spacetimedsl::dsl(plural_accessor = stages, method(update = false, delete = false))]
 #[spacetimedb::table(accessor = stage, public)]
 pub struct Stage {
     #[primary_key]
@@ -107,7 +107,7 @@ pub struct Stage {
     next_stage_id: u64,
 }
 
-#[spacetimedsl::dsl(plural_name = entities, method(update = false, delete = false))]
+#[spacetimedsl::dsl(plural_accessor = entities, method(update = false, delete = false))]
 #[spacetimedb::table(accessor = entity, public)]
 pub struct Entity {
     #[primary_key]
@@ -117,7 +117,7 @@ pub struct Entity {
     id: u64,
 }
 
-#[spacetimedsl::dsl(plural_name = players, method(update = false, delete = false))]
+#[spacetimedsl::dsl(plural_accessor = players, method(update = false, delete = false))]
 #[spacetimedb::table(accessor = player, public)]
 pub struct Player {
     #[primary_key]
@@ -128,7 +128,7 @@ pub struct Player {
     id: u64,
 }
 
-#[spacetimedsl::dsl(plural_name = circles, method(update = true, delete = false))]
+#[spacetimedsl::dsl(plural_accessor = circles, method(update = true, delete = false))]
 #[spacetimedb::table(accessor = circle, public)]
 pub struct Circle {
     #[primary_key]

@@ -48,10 +48,10 @@ use {
 fn the_model_holds_what_a_table_declares() {
     let gadget = parse_table(
         quote! {
-            plural_name = gadgets,
+            plural_accessor = gadgets,
             method(update = true, delete = true, soft_delete = true),
             hook(before(insert)),
-            unique_index(name = owner_id_and_name),
+            unique_index(accessor = owner_id_and_name),
         },
         quote! {
             #[spacetimedb::table(
@@ -400,7 +400,7 @@ fn the_model_holds_what_a_table_declares() {
     );
 
     let currency = parse_table(
-        quote! { plural_name = currencies, method(update = false, delete = false) },
+        quote! { plural_accessor = currencies, method(update = false, delete = false) },
         quote! {
             #[spacetimedb::table(accessor = currency, public)]
             pub struct Currency {
@@ -423,7 +423,7 @@ fn the_model_holds_what_a_table_declares() {
     );
 
     let price = parse_table(
-        quote! { plural_name = prices, method(update = true, delete = true) },
+        quote! { plural_accessor = prices, method(update = true, delete = true) },
         quote! {
             #[spacetimedb::table(accessor = price, public)]
             pub struct Price {
@@ -468,7 +468,7 @@ fn the_model_holds_what_a_table_declares() {
     assert!(strategies_for_currency.on_soft_deletion.is_none());
 
     let invoice = parse_table(
-        quote! { plural_name = invoices, method(update = false, delete = false) },
+        quote! { plural_accessor = invoices, method(update = false, delete = false) },
         quote! {
             #[spacetimedb::table(accessor = invoice, public)]
             pub struct Invoice {
@@ -503,7 +503,7 @@ fn the_model_holds_what_a_table_declares() {
     );
 
     let cleanup_timer = parse_table(
-        quote! { plural_name = cleanup_timers, method(update = false) },
+        quote! { plural_accessor = cleanup_timers, method(update = false) },
         quote! {
             #[spacetimedb::table(accessor = cleanup_timer, scheduled(run_cleanup))]
             pub struct CleanupTimer {
@@ -566,7 +566,7 @@ fn the_model_holds_what_a_table_declares() {
 fn a_paired_unique_index_keeps_its_accessor_and_is_reached_through_its_column() {
     let subscriber = parse_table(
         quote! {
-            plural_name = subscribers,
+            plural_accessor = subscribers,
             method(update = true),
         },
         quote! {

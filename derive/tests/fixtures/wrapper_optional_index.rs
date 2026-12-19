@@ -9,7 +9,7 @@
 
 use spacetimedb::Timestamp;
 
-#[spacetimedsl::dsl(plural_name = reminders, method(update = true))]
+#[spacetimedsl::dsl(plural_accessor = reminders, method(update = true))]
 #[spacetimedb::table(accessor = reminder, public)]
 pub struct Reminder {
     #[primary_key]

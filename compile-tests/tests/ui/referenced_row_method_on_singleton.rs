@@ -7,7 +7,7 @@
 ::spacetimedsl::spacetimedsl!();
 
 pub mod region {
-    #[spacetimedsl::dsl(plural_name = regions, method(update = false, delete = false))]
+    #[spacetimedsl::dsl(plural_accessor = regions, method(update = false, delete = false))]
     #[spacetimedb::table(accessor = region, public)]
     pub struct Region {
         #[primary_key]

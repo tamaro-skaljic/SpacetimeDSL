@@ -11,7 +11,7 @@
 ::spacetimedsl::spacetimedsl!();
 
 pub mod entity {
-    #[spacetimedsl::dsl(plural_name = entities, method(update = false, delete = false))]
+    #[spacetimedsl::dsl(plural_accessor = entities, method(update = false, delete = false))]
     #[spacetimedb::table(accessor = entity, public)]
     pub struct Entity {
         #[primary_key]
@@ -24,7 +24,7 @@ pub mod entity {
 }
 
 pub mod player {
-    #[spacetimedsl::dsl(plural_name = players, method(update = false, delete = false))]
+    #[spacetimedsl::dsl(plural_accessor = players, method(update = false, delete = false))]
     #[spacetimedb::table(accessor = player, public)]
     pub struct Player {
         #[primary_key]
@@ -37,7 +37,7 @@ pub mod player {
 }
 
 pub mod circle {
-    #[spacetimedsl::dsl(plural_name = circles, method(update = false, delete = false))]
+    #[spacetimedsl::dsl(plural_accessor = circles, method(update = false, delete = false))]
     #[spacetimedb::table(accessor = circle, public)]
     pub struct Circle {
         #[primary_key]
@@ -53,7 +53,7 @@ pub mod circle {
 }
 
 pub mod food {
-    #[spacetimedsl::dsl(plural_name = foods, method(update = false, delete = false))]
+    #[spacetimedsl::dsl(plural_accessor = foods, method(update = false, delete = false))]
     #[spacetimedb::table(accessor = food, public)]
     pub struct Food {
         #[primary_key]

@@ -2,7 +2,7 @@ use {crate::spacetimedsl::prelude::*, spacetimedb::Timestamp};
 
 /// A retired `Archive` keeps its row, so a reducer can still read what was retired.
 #[spacetimedsl::dsl(
-    plural_name = archives,
+    plural_accessor = archives,
     method(update = true, delete = true, soft_delete = true),
 )]
 #[spacetimedb::table(
@@ -26,7 +26,7 @@ pub struct Archive {
 
 /// Retiring an `Archive` retires its entries; deleting one removes them.
 #[spacetimedsl::dsl(
-    plural_name = archive_entries,
+    plural_accessor = archive_entries,
     method(update = true, delete = true, soft_delete = true),
 )]
 #[spacetimedb::table(
@@ -58,7 +58,7 @@ pub struct ArchiveEntry {
 /// Being referenced itself makes `ArchiveEntry` retire its rows in bulk and consult
 /// this table in turn, so an `Archive` cascade reaches a second level.
 #[spacetimedsl::dsl(
-    plural_name = archive_entry_notes,
+    plural_accessor = archive_entry_notes,
     method(update = true, delete = true, soft_delete = true),
 )]
 #[spacetimedb::table(

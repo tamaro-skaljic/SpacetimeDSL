@@ -5,7 +5,7 @@
 //! injected key does not have. `ServerBinding` pins that for `update_<table>`, and
 //! `ActiveTournament` pins the two check sets `upsert_<table>` runs, one per write path.
 
-#[spacetimedsl::dsl(plural_name = regions, method(update = true))]
+#[spacetimedsl::dsl(plural_accessor = regions, method(update = true))]
 #[spacetimedb::table(accessor = region, public)]
 pub struct Region {
     #[primary_key]

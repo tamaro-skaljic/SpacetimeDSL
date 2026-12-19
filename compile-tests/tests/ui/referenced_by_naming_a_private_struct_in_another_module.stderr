@@ -7,8 +7,8 @@ error[E0603]: struct `ShipmentTable` is private
 note: the struct `ShipmentTable` is defined here
   --> tests/ui/referenced_by_naming_a_private_struct_in_another_module.rs:22:5
    |
-22 |     #[spacetimedsl::dsl(plural_name = shipments, method(update = false, delete = true))]
-   |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+22 |     #[spacetimedsl::dsl(plural_accessor = shipments, method(update = false, delete = true))]
+   |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
    = note: this error originates in the attribute macro `spacetimedsl::dsl` (in Nightly builds, run with -Z macro-backtrace for more info)
 
 error[E0603]: struct `shipment__TableHandle` is private

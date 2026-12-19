@@ -4,7 +4,7 @@
 ::spacetimedsl::spacetimedsl!();
 
 pub mod thing {
-    #[spacetimedsl::dsl(plural_name = things, method(update = true))]
+    #[spacetimedsl::dsl(plural_accessor = things, method(update = true))]
     #[spacetimedb::table(
         accessor = thing,
         index(accessor = by_name, hash(columns = [name])),

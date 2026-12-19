@@ -6,7 +6,7 @@
 
 use crate::spacetimedsl::prelude::*;
 
-#[spacetimedsl::dsl(plural_name = regions, method(update = true))]
+#[spacetimedsl::dsl(plural_accessor = regions, method(update = true))]
 #[spacetimedb::table(
     accessor = region,
     public,

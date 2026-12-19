@@ -4,7 +4,7 @@
 use {crate::spacetimedsl::prelude::*, spacetimedb::Uuid};
 
 #[spacetimedsl::dsl(
-    plural_name = uuid_primary_key_records,
+    plural_accessor = uuid_primary_key_records,
     method(update = true),
 )]
 #[spacetimedb::table(
@@ -23,7 +23,7 @@ pub struct UUIDPrimaryKeyRecord {
 }
 
 #[spacetimedsl::dsl(
-    plural_name = uuid_unique_records,
+    plural_accessor = uuid_unique_records,
     method(update = false),
 )]
 #[spacetimedb::table(
@@ -43,7 +43,7 @@ pub struct UUIDUniqueRecord {
 }
 
 #[spacetimedsl::dsl(
-    plural_name = uuid_index_records,
+    plural_accessor = uuid_index_records,
     method(update = false),
 )]
 #[spacetimedb::table(
@@ -63,7 +63,7 @@ pub struct UUIDIndexRecord {
 }
 
 #[spacetimedsl::dsl(
-    plural_name = uuid_multi_column_index_records,
+    plural_accessor = uuid_multi_column_index_records,
     method(update = false),
 )]
 #[spacetimedb::table(
@@ -85,9 +85,9 @@ pub struct UUIDMultiColumnIndexRecord {
 }
 
 #[spacetimedsl::dsl(
-    plural_name = uuid_unique_multi_column_index_records,
+    plural_accessor = uuid_unique_multi_column_index_records,
     method(update = false),
-    unique_index(name = token_and_group),
+    unique_index(accessor = token_and_group),
 )]
 #[spacetimedb::table(
     accessor = uuid_unique_multi_column_index_record,

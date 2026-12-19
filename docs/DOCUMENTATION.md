@@ -25,7 +25,7 @@ When transforming a **SpacetimeDB** module to use **SpacetimeDSL**, follow these
 2. Add `::spacetimedsl::spacetimedsl!();` at the top of `lib.rs` (before table definitions - the starting `::` is required to avoid macro expansion context issues!)
 3. Add `use crate::spacetimedsl::prelude::*;` at the top of every file that uses DSL features
 4. Add `#[spacetimedsl::dsl]` attribute above each `#[spacetimedb::table]`
-5. Define `plural_name`, `method(update = ..., delete = ...)`, and `table = <accessor>` on a struct with several `#[spacetimedb::table]` attributes
+5. Define `plural_accessor`, `method(update = ..., delete = ...)`, and `table = <accessor>` on a struct with several `#[spacetimedb::table]` attributes
 6. Add `#[create_wrapper]` / `#[use_wrapper]` on `#[primary_key]`, `#[unique]`, and `#[index]` columns
 7. Add `#[foreign_key]` + `#[referenced_by]` for relationships
 8. Replace all `ctx.db.table_name()` calls with DSL methods
@@ -168,7 +168,7 @@ pub struct Task {
 use spacetimedb::{table, reducer, Table, ReducerContext, Identity, Timestamp};
 use crate::spacetimedsl::prelude::*;
 
-#[spacetimedsl::dsl(plural_name = users, method(update = true, delete = true))]
+#[spacetimedsl::dsl(plural_accessor = users, method(update = true, delete = true))]
 #[spacetimedb::table(accessor = user, public)]
 pub struct User {
     #[primary_key]
@@ -182,7 +182,7 @@ pub struct User {
     pub online: bool,
 }
 
-#[spacetimedsl::dsl(plural_name = messages, method(update = false))]
+#[spacetimedsl::dsl(plural_accessor = messages, method(update = false))]
 #[spacetimedb::table(accessor = message, public)]
 pub struct Message {
     #[primary_key]
@@ -195,7 +195,7 @@ pub struct Message {
     sent: Timestamp,
 }
 
-#[spacetimedsl::dsl(plural_name = tasks, method(update = true, delete = true))]
+#[spacetimedsl::dsl(plural_accessor = tasks, method(update = true, delete = true))]
 #[spacetimedb::table(accessor = task, public)]
 pub struct Task {
     #[primary_key]
@@ -340,7 +340,7 @@ pub fn client_disconnected(ctx: &ReducerContext) -> Result<(), SpacetimeDSLError
 ```rust
 use spacetimedb::{table, reducer, ReducerContext, ScheduleAt, Timestamp};
 
-#[spacetimedsl::dsl(plural_name = cleanup_jobs, method(update = false))]
+#[spacetimedsl::dsl(plural_accessor = cleanup_jobs, method(update = false))]
 #[spacetimedb::table(accessor = cleanup_job, scheduled(cleanup_expired))]
 pub struct CleanupJob {
     #[primary_key]
@@ -526,7 +526,7 @@ fn helper<T: ReadContext>(dsl: &DSL<'_, T>) -> Result<(), SpacetimeDSLError> {
 Every `#[spacetimedsl::dsl]` attribute requires a `method(...)` configuration:
 
 ```rust
-#[spacetimedsl::dsl(plural_name = entities, method(update = true, delete = true))]
+#[spacetimedsl::dsl(plural_accessor = entities, method(update = true, delete = true))]
 ```
 
 Rules:
@@ -554,9 +554,9 @@ Compile-time validation:
 
 ```rust
 #[spacetimedsl::dsl(
-    plural_name = entities,
+    plural_accessor = entities,
     method(update = true, delete = true),
-    unique_index(name = some_index),
+    unique_index(accessor = some_index),
     hook(before(insert, update, delete), after(insert, update, delete)),
 )]
 #[spacetimedb::table(accessor = entity, public)]
@@ -570,7 +570,7 @@ pub struct Entity {
 Every `#[spacetimedsl::dsl]` attribute belongs to one `#[spacetimedb::table]` attribute on the same struct. Write it above that table; on a struct with several tables, name the table with [`table = <accessor>`](#table):
 
 ```rust
-#[spacetimedsl::dsl(plural_name = entities, method(update = true, delete = true))]
+#[spacetimedsl::dsl(plural_accessor = entities, method(update = true, delete = true))]
 #[spacetimedb::table(accessor = entity, public)]
 pub struct Entity { ... }
 ```
@@ -642,7 +642,7 @@ pub struct GameConfig {
 
 **Singleton constraints:**
 
-- No `plural_name` attribute in `#[spacetimedsl::dsl]` (no `get_all_*` / `count_of_all_*` methods generated)
+- No `plural_accessor` attribute in `#[spacetimedsl::dsl]` (no `get_all_*` / `count_of_all_*` methods generated)
 - No `#[index]` or `#[unique]` attributes (`#[foreign_key]` allowed without them here!)
 - No `index(...)` in `#[spacetimedb::table]`
 - No `#[referenced_by]` (are only allowed on `#[primary_key]` and it's generated automatically for you here)
@@ -781,13 +781,13 @@ settings.set_maximum_player_count(64);
 dsl.upsert_world_settings(settings)?;
 ```
 
-### `plural_name`
+### `plural_accessor`
 
-The `plural_name` parameter is required (except on singleton tables) and controls method names for multi-row operations:
+The `plural_accessor` parameter is required (except on singleton tables) and controls method names for multi-row operations:
 
-- `get_all_{plural_name}()` — e.g., `get_all_entities()`
-- `count_of_all_{plural_name}()` — e.g., `count_of_all_entities()`
-- `delete_{plural_name}_by_{column}()` — e.g., `delete_entities_by_status()`
+- `get_all_{plural_accessor}()` — e.g., `get_all_entities()`
+- `count_of_all_{plural_accessor}()` — e.g., `count_of_all_entities()`
+- `delete_{plural_accessor}_by_{column}()` — e.g., `delete_entities_by_status()`
 
 ### `table`
 
@@ -805,7 +805,7 @@ A single struct can have multiple `#[spacetimedsl::dsl]` + `#[spacetimedb::table
 
 ```rust
 #[spacetimedsl::dsl(
-    plural_name = offline_players,
+    plural_accessor = offline_players,
     table = offline_player,
     method(update = true, delete = true),
 )]
@@ -814,7 +814,7 @@ A single struct can have multiple `#[spacetimedsl::dsl]` + `#[spacetimedb::table
     public,
 )]
 #[spacetimedsl::dsl(
-    plural_name = online_players,
+    plural_accessor = online_players,
     table = online_player,
     method(update = true, delete = true),
 )]
@@ -1029,7 +1029,7 @@ fails outside reducers, like `ctx.timestamp` does.
 `#[creation_default(<expression>)]` leaves a column out of `Create{Table}` and fills it with the expression instead, each time `create_<table>` builds a row:
 
 ```rust
-#[spacetimedsl::dsl(plural_name = players, method(update = true))]
+#[spacetimedsl::dsl(plural_accessor = players, method(update = true))]
 #[spacetimedb::table(accessor = player, public)]
 pub struct Player {
     #[primary_key]
@@ -1061,7 +1061,7 @@ let player = dsl.create_player(CreatePlayer { name: "Ada".to_string() })?;
 Simple example:
 
 ```rust
-#[spacetimedsl::dsl(plural_name = entities, method(update = true, delete = true))]
+#[spacetimedsl::dsl(plural_accessor = entities, method(update = true, delete = true))]
 #[spacetimedb::table(accessor = entity, public)]
 pub struct Entity {
     #[primary_key]
@@ -1174,7 +1174,7 @@ let module = dsl.get_module1_by_database_and_parent_id_and_name(&0, &0, "")?;
 
 Requires `method(update = true)` in `#[spacetimedsl::dsl]`.
 
-The update method is generated for the primary key only. A `#[unique]` column and a `unique_index(name = ...)` get a getter and a deleter, but no updater: **SpacetimeDB**'s `update` lives on the primary key index, and no other index implements `PrimaryKey`.
+The update method is generated for the primary key only. A `#[unique]` column and a `unique_index(accessor = ...)` get a getter and a deleter, but no updater: **SpacetimeDB**'s `update` lives on the primary key index, and no other index implements `PrimaryKey`.
 
 #### By Primary Key
 
@@ -1287,7 +1287,7 @@ marker column records that it is gone. Enable it with `method(soft_delete = true
 
 ```rust
 #[spacetimedsl::dsl(
-    plural_name = archives,
+    plural_accessor = archives,
     method(update = true, delete = true, soft_delete = true),
 )]
 #[spacetimedb::table(accessor = archive, public)]
@@ -1452,7 +1452,7 @@ pub struct Entity {
 **With SpacetimeDSL:**
 
 ```rust
-#[spacetimedsl::dsl(plural_name = entities, method(update = true, delete = true))]
+#[spacetimedsl::dsl(plural_accessor = entities, method(update = true, delete = true))]
 #[spacetimedb::table(accessor = entity, public)]
 pub struct Entity {
     #[primary_key]
@@ -1500,7 +1500,7 @@ player.set_position_id(&position);
 `#[disallow(...)]` on a column names what its value must not be. Every DSL method which writes the row refuses a value a rule forbids and fails with a `SpacetimeDSLError::Error` whose message starts with *Disallowed Value Error*:
 
 ```rust
-#[spacetimedsl::dsl(plural_name = players, method(update = true))]
+#[spacetimedsl::dsl(plural_accessor = players, method(update = true))]
 #[spacetimedb::table(accessor = player, public)]
 pub struct Player {
     #[primary_key]
@@ -1657,7 +1657,7 @@ error[E0277]: the `entity` table has a delete method, so this foreign key needs 
 ### Example: Full Foreign Key Setup
 
 ```rust
-#[spacetimedsl::dsl(plural_name = entities, method(update = true, delete = true))]
+#[spacetimedsl::dsl(plural_accessor = entities, method(update = true, delete = true))]
 #[spacetimedb::table(accessor = entity, public)]
 pub struct Entity {
     #[primary_key]
@@ -1672,7 +1672,7 @@ pub struct Entity {
     pub mass: i32,
 }
 
-#[spacetimedsl::dsl(plural_name = circles, method(update = true, delete = true))]
+#[spacetimedsl::dsl(plural_accessor = circles, method(update = true, delete = true))]
 #[spacetimedb::table(accessor = circle, public)]
 pub struct Circle {
     #[primary_key]
@@ -1693,7 +1693,7 @@ pub struct Circle {
 ### Self-Referencing Tables
 
 ```rust
-#[spacetimedsl::dsl(plural_name = entity, method(update = true, delete = true))]
+#[spacetimedsl::dsl(plural_accessor = entity, method(update = true, delete = true))]
 #[spacetimedb::table(accessor = entity, public)]
 pub struct Entity {
     #[primary_key]
@@ -1715,9 +1715,9 @@ pub struct Entity {
 
 ```rust
 #[spacetimedsl::dsl(
-    plural_name = entity_relationships,
+    plural_accessor = entity_relationships,
     method(update = true, delete = true),
-    unique_index(name = parent_child_entity_id),
+    unique_index(accessor = parent_child_entity_id),
 )]
 #[spacetimedb::table(
     accessor = entity_relationship,
@@ -1838,13 +1838,13 @@ You MUST return the error from the reducer or procedure, otherwise deletions whi
 
 ### Declaration
 
-The `unique_index(name = ...)` in `#[spacetimedsl::dsl]` must match a **SpacetimeDB** `index(accessor = ...)` on the same table. Use `name` (not `accessor`) in the DSL attribute, with the index's accessor as its value, not the quoted canonical `name = "..."` that the `index(...)` may also have. A name no index of the table has is rejected with a list of the table's indices, and so is naming the same index twice:
+The `unique_index(accessor = ...)` in `#[spacetimedsl::dsl]` gives the accessor of a **SpacetimeDB** `index(accessor = ...)` on the same table, not the quoted canonical `name = "..."` that the `index(...)` may also have. An accessor no index of the table has is rejected with a list of the table's indices, and so is naming the same index twice:
 
 ```rust
 #[spacetimedsl::dsl(
-    plural_name = entity_relationships,
+    plural_accessor = entity_relationships,
     method(update = true, delete = true),
-    unique_index(name = parent_child_entity_id)
+    unique_index(accessor = parent_child_entity_id)
 )]
 #[spacetimedb::table(
     accessor = entity_relationship,
@@ -1896,7 +1896,7 @@ Like foreign keys, uniqueness is only enforced via DSL methods. Bypassing the DS
 
 ```rust
 #[spacetimedsl::dsl(
-    plural_name = attributes,
+    plural_accessor = attributes,
     method(update = true, delete = true),
     hook(
         before(
@@ -2224,7 +2224,7 @@ use crate::component::position::{CreatePosition, PositionId};
 Given this user code:
 
 ```rust
-#[spacetimedsl::dsl(plural_name = configs, method(update = false))]
+#[spacetimedsl::dsl(plural_accessor = configs, method(update = false))]
 #[spacetimedb::table(accessor = config, public)]
 pub struct Config {
     #[primary_key]
@@ -2314,21 +2314,20 @@ impl Config {
 
 ### DSL-Specific Mistakes
 
-| Mistake                                                | Fix                                                                                                     |
-| ------------------------------------------------------ | ------------------------------------------------------------------------------------------------------- |
-| Bypassing DSL: `ctx.db.table().insert(...)`            | Use `dsl.create_table(...)` — raw access breaks FK/unique checks                                        |
-| `dsl.ctx().db.table().insert(...)`                     | Still bypasses DSL — use DSL methods exclusively                                                        |
-| Wrong hook name: `before_entity_create`                | Correct: `before_entity_insert`                                                                         |
-| Missing `#[referenced_by]` for a `#[foreign_key]`      | Every foreign key needs a matching `referenced_by` on the referenced PK                                 |
-| Missing `#[foreign_key]` for a `#[referenced_by]`      | Every referenced table needs a matching `foreign_key` on the referencing table                          |
-| A foreign key without `on_delete` to a deletable table | Set `on_delete`; each foreign key reacts to every removal its referenced table performs                 |
-| A private struct paired with a table in another module | Make the struct `pub(crate)`; tables paired across modules have to be visible to each other             |
-| `update = true` without pub fields or timestamp        | Add a `pub` field or `modified_at`/`updated_at` column                                                  |
-| Omitting `update` parameter entirely                   | Compilation error — `update` is required (unlike `delete` which defaults to `true`)                     |
-| `unique_index(accessor = ...)`                         | Correct: `unique_index(name = ...)` — `accessor` is for **SpacetimeDB** `index`, not DSL `unique_index` |
-| Passing raw numeric where wrapper expected             | Use `EntityId::new(42)` or `entity.get_id()`                                                            |
-| Using `read_only_dsl` in a reducer                     | `read_only_dsl` is for views only — use `dsl` for reducers                                              |
-| Missing `column` param in `#[foreign_key]`             | `column` is always required — name the PK column of the referenced table                                |
+| Mistake                                                | Fix                                                                                         |
+| ------------------------------------------------------ | ------------------------------------------------------------------------------------------- |
+| Bypassing DSL: `ctx.db.table().insert(...)`            | Use `dsl.create_table(...)` — raw access breaks FK/unique checks                            |
+| `dsl.ctx().db.table().insert(...)`                     | Still bypasses DSL — use DSL methods exclusively                                            |
+| Wrong hook name: `before_entity_create`                | Correct: `before_entity_insert`                                                             |
+| Missing `#[referenced_by]` for a `#[foreign_key]`      | Every foreign key needs a matching `referenced_by` on the referenced PK                     |
+| Missing `#[foreign_key]` for a `#[referenced_by]`      | Every referenced table needs a matching `foreign_key` on the referencing table              |
+| A foreign key without `on_delete` to a deletable table | Set `on_delete`; each foreign key reacts to every removal its referenced table performs     |
+| A private struct paired with a table in another module | Make the struct `pub(crate)`; tables paired across modules have to be visible to each other |
+| `update = true` without pub fields or timestamp        | Add a `pub` field or `modified_at`/`updated_at` column                                      |
+| Omitting `update` parameter entirely                   | Compilation error — `update` is required (unlike `delete` which defaults to `true`)         |
+| Passing raw numeric where wrapper expected             | Use `EntityId::new(42)` or `entity.get_id()`                                                |
+| Using `read_only_dsl` in a reducer                     | `read_only_dsl` is for views only — use `dsl` for reducers                                  |
+| Missing `column` param in `#[foreign_key]`             | `column` is always required — name the PK column of the referenced table                    |
 
 ---
 

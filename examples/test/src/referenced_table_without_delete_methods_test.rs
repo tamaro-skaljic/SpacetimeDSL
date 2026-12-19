@@ -5,7 +5,7 @@
 
 use crate::spacetimedsl::prelude::*;
 
-#[spacetimedsl::dsl(plural_name = catalog_categories, method(update = false, delete = false))]
+#[spacetimedsl::dsl(plural_accessor = catalog_categories, method(update = false, delete = false))]
 #[spacetimedb::table(accessor = catalog_category)]
 pub struct CatalogCategory {
     #[primary_key]
@@ -17,7 +17,7 @@ pub struct CatalogCategory {
 }
 
 /// Two foreign keys to one table, whose pairing imports have to stay deduplicated.
-#[spacetimedsl::dsl(plural_name = catalog_products, method(update = true, delete = true))]
+#[spacetimedsl::dsl(plural_accessor = catalog_products, method(update = true, delete = true))]
 #[spacetimedb::table(accessor = catalog_product)]
 pub struct CatalogProduct {
     #[primary_key]
@@ -46,7 +46,7 @@ pub struct CatalogProduct {
 
 /// A second table of the same module referencing the same table, whose pairing imports must
 /// not clash with those of `CatalogProduct`.
-#[spacetimedsl::dsl(plural_name = catalog_bundles, method(update = false, delete = true))]
+#[spacetimedsl::dsl(plural_accessor = catalog_bundles, method(update = false, delete = true))]
 #[spacetimedb::table(accessor = catalog_bundle)]
 pub struct CatalogBundle {
     #[primary_key]

@@ -1,13 +1,13 @@
-//! `unique_index(name = …)` makes a multi-column index declared in `#[table]` unique, so a
+//! `unique_index(accessor = …)` makes a multi-column index declared in `#[table]` unique, so a
 //! name no `#[table]` index has, such as a misspelling, would have no effect.
 
 ::spacetimedsl::spacetimedsl!();
 
 pub mod module {
     #[spacetimedsl::dsl(
-        plural_name = modules,
+        plural_accessor = modules,
         method(update = true),
-        unique_index(name = databse_and_name)
+        unique_index(accessor = databse_and_name)
     )]
     #[spacetimedb::table(
         accessor = module,

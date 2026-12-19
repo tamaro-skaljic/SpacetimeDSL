@@ -17,7 +17,7 @@ pub mod family {
         id: u64,
     }
 
-    #[spacetimedsl::dsl(plural_name = children, method(update = false, delete = true))]
+    #[spacetimedsl::dsl(plural_accessor = children, method(update = false, delete = true))]
     #[spacetimedb::table(accessor = child, public)]
     pub struct Child {
         #[primary_key]

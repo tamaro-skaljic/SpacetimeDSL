@@ -14,7 +14,7 @@
 //! the reference-integrity guard of its foreign key, and qualified timestamps and flags
 //! still fill the timestamp and soft-delete marker roles.
 
-#[spacetimedsl::dsl(plural_name = documents, method(update = true))]
+#[spacetimedsl::dsl(plural_accessor = documents, method(update = true))]
 #[spacetimedb::table(accessor = document, public)]
 pub struct Document {
     #[primary_key]
@@ -37,7 +37,7 @@ pub struct Document {
     pub qualified_note: core::option::Option<u64>,
 }
 
-#[spacetimedsl::dsl(plural_name = drafts, method(update = false))]
+#[spacetimedsl::dsl(plural_accessor = drafts, method(update = false))]
 #[spacetimedb::table(accessor = draft, public)]
 pub struct Draft {
     #[primary_key]
@@ -47,7 +47,7 @@ pub struct Draft {
     id: u64,
 }
 
-#[spacetimedsl::dsl(plural_name = revisions, method(update = true))]
+#[spacetimedsl::dsl(plural_accessor = revisions, method(update = true))]
 #[spacetimedb::table(accessor = revision, public)]
 pub struct Revision {
     #[primary_key]
@@ -68,7 +68,7 @@ pub struct Revision {
 }
 
 #[spacetimedsl::dsl(
-    plural_name = archived_notes,
+    plural_accessor = archived_notes,
     method(update = true, delete = true, soft_delete = true)
 )]
 #[spacetimedb::table(accessor = archived_note, public)]
@@ -84,7 +84,7 @@ pub struct ArchivedNote {
 }
 
 #[spacetimedsl::dsl(
-    plural_name = hidden_notes,
+    plural_accessor = hidden_notes,
     method(update = true, delete = true, soft_delete = true)
 )]
 #[spacetimedb::table(accessor = hidden_note, public)]

@@ -7,7 +7,7 @@
 
 use crate::spacetimedsl::prelude::*;
 
-#[spacetimedsl::dsl(plural_name = sessions, method(update = true, delete = true))]
+#[spacetimedsl::dsl(plural_accessor = sessions, method(update = true, delete = true))]
 #[spacetimedb::table(
     accessor = session,
     index(accessor = region_and_shard, hash(columns = [region_id, shard_id])),

@@ -2,7 +2,7 @@ use {crate::spacetimedsl::prelude::*, spacetimedb::Timestamp};
 
 /// A Position in the World.
 #[spacetimedsl::dsl(
-    plural_name = positions,
+    plural_accessor = positions,
     method(update = true),
 )]
 #[spacetimedb::table(
@@ -39,9 +39,9 @@ pub struct Position {
 
 /// A unique Position in the World.
 #[spacetimedsl::dsl(
-    plural_name = unique_positions,
+    plural_accessor = unique_positions,
     method(update = true),
-    unique_index(name = x_y_z),
+    unique_index(accessor = x_y_z),
 )]
 #[spacetimedb::table(
     accessor = unique_position,

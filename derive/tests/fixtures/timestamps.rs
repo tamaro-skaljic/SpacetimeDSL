@@ -7,7 +7,7 @@
 
 use spacetimedb::Timestamp;
 
-#[spacetimedsl::dsl(plural_name = signed_documents, method(update = true))]
+#[spacetimedsl::dsl(plural_accessor = signed_documents, method(update = true))]
 #[spacetimedb::table(accessor = signed_document, public)]
 pub struct SignedDocument {
     #[primary_key]
@@ -26,7 +26,7 @@ pub struct SignedDocument {
     modified_at: Option<Timestamp>,
 }
 
-#[spacetimedsl::dsl(plural_name = signatures, method(update = true))]
+#[spacetimedsl::dsl(plural_accessor = signatures, method(update = true))]
 #[spacetimedb::table(accessor = signature, public)]
 pub struct Signature {
     #[primary_key]
@@ -43,7 +43,7 @@ pub struct Signature {
     modified_at: Timestamp,
 }
 
-#[spacetimedsl::dsl(plural_name = timer_records, method(update = true))]
+#[spacetimedsl::dsl(plural_accessor = timer_records, method(update = true))]
 #[spacetimedb::table(accessor = timer_record, public)]
 pub struct TimerRecord {
     #[primary_key]
