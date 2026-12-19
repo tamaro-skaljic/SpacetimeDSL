@@ -68,7 +68,7 @@ pub fn on_delete_strategy_implementation(
         spacetimedsl_table,
         internal_columns,
         primary_key_column,
-        singular_table_name,
+        table_accessor,
         singular_table_name_as_string,
         primary_key_column_name,
         ..
@@ -90,7 +90,7 @@ pub fn on_delete_strategy_implementation(
     let spacetimedb_call_prefix = quote! {
         #dsl
             .db()
-            .#singular_table_name()
+            .#table_accessor()
     };
     let entry_list_or_panic = unwrap_or_panic_naming_the_key(
         ENTRY_LIST_PREPARED,
@@ -292,7 +292,7 @@ pub fn on_delete_strategy_implementation(
                         let error_strategy =
                             referenced_table_function_call_for_strategy_implementation(
                                 Removal::Hard,
-                                singular_table_name,
+                                table_accessor,
                                 OnDeleteStrategy::Error,
                                 &on_error_handler,
                             );
@@ -300,7 +300,7 @@ pub fn on_delete_strategy_implementation(
                         let delete_strategy =
                             referenced_table_function_call_for_strategy_implementation(
                                 Removal::Hard,
-                                singular_table_name,
+                                table_accessor,
                                 OnDeleteStrategy::Delete,
                                 &on_error_handler,
                             );
@@ -309,7 +309,7 @@ pub fn on_delete_strategy_implementation(
                         let set_none_strategy =
                             referenced_table_function_call_for_strategy_implementation(
                                 Removal::Hard,
-                                singular_table_name,
+                                table_accessor,
                                 &singular_table_name_as_string,
                                 OnDeleteStrategy::SetNone,
                                 &on_error_handler
@@ -319,7 +319,7 @@ pub fn on_delete_strategy_implementation(
                         let set_zero_strategy =
                             referenced_table_function_call_for_strategy_implementation(
                                 Removal::Hard,
-                                singular_table_name,
+                                table_accessor,
                                 OnDeleteStrategy::SetZero,
                                 &on_error_handler,
                             );
@@ -327,7 +327,7 @@ pub fn on_delete_strategy_implementation(
                         let ignore_strategy =
                             referenced_table_function_call_for_strategy_implementation(
                                 Removal::Hard,
-                                singular_table_name,
+                                table_accessor,
                                 OnDeleteStrategy::Ignore,
                                 &on_error_handler,
                             );
@@ -557,7 +557,7 @@ pub fn on_delete_strategy_implementation(
                         let error_strategy =
                             referenced_table_function_call_for_strategy_implementation(
                                 Removal::Soft,
-                                singular_table_name,
+                                table_accessor,
                                 OnDeleteStrategy::Error,
                                 &on_error_handler,
                             );
@@ -565,7 +565,7 @@ pub fn on_delete_strategy_implementation(
                         let soft_delete_strategy =
                             referenced_table_function_call_for_strategy_implementation(
                                 Removal::Soft,
-                                singular_table_name,
+                                table_accessor,
                                 OnDeleteStrategy::SoftDelete,
                                 &on_error_handler,
                             );
@@ -573,7 +573,7 @@ pub fn on_delete_strategy_implementation(
                         let ignore_strategy =
                             referenced_table_function_call_for_strategy_implementation(
                                 Removal::Soft,
-                                singular_table_name,
+                                table_accessor,
                                 OnDeleteStrategy::Ignore,
                                 &on_error_handler,
                             );
@@ -909,7 +909,7 @@ fn store_the_row(
 
 fn referenced_table_function_call_for_strategy_implementation(
     removal: Removal,
-    singular_table_name: &Ident,
+    table_accessor: &Ident,
     on_delete_strategy: OnDeleteStrategy,
     on_error_handler: &TokenStream,
 ) -> TokenStream {
@@ -923,7 +923,7 @@ fn referenced_table_function_call_for_strategy_implementation(
         cascade_binding::primary_key_value_of_a_row_to_delete();
     let child_entries_or_panic = child_entries_of_a_row_to_delete_or_panic();
     let referenced_table_function_name =
-        referenced_table_function_name(removal, &OneOrMultiple::Multiple, singular_table_name);
+        referenced_table_function_name(removal, &OneOrMultiple::Multiple, table_accessor);
     let referenced_table_call = runtime::dsl_internals_call(
         &referenced_table_function_name,
         &quote! { #dsl, #on_delete_strategy, &#primary_key_values_of_rows_to_delete[..] },

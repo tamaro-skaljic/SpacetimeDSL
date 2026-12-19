@@ -38,13 +38,13 @@ pub fn for_wrapper_methods(
 ) -> Vec<WrapperMethod> {
     let MethodGenerationContext {
         struct_name,
-        singular_table_name,
-        plural_table_name,
+        table_accessor,
+        plural_accessor,
         ..
     } = context;
 
     let takes_name_of_dsl_method =
-        referenced_table_name == singular_table_name || columns_with_foreign_key.len() > 1;
+        referenced_table_name == table_accessor || columns_with_foreign_key.len() > 1;
 
     columns_with_foreign_key
         .iter()
@@ -59,14 +59,14 @@ pub fn for_wrapper_methods(
                 match column_methods {
                 SpacetimeDSLColumnMethods::ForUniqueIndex(methods) => (
                     &methods.get_one_option,
-                    format_ident!("get_{singular_table_name}"),
+                    format_ident!("get_{table_accessor}"),
                     format!("the `{struct_name}`"),
                     methods.get_one_option.return_type.clone(),
                     TokenStream::default(),
                 ),
                 SpacetimeDSLColumnMethods::ForIndex(methods) => (
                     &methods.get_many,
-                    format_ident!("get_{plural_table_name}"),
+                    format_ident!("get_{plural_accessor}"),
                     format!("all `{struct_name}` rows"),
                     quote! { Vec<#struct_name> },
                     quote! { .collect() },
@@ -115,7 +115,7 @@ pub fn for_referenced_row_methods(
         spacetimedsl_table,
         primary_key_column,
         struct_name,
-        singular_table_name,
+        table_accessor,
         primary_key_column_name,
         ..
     } = context;
@@ -134,8 +134,7 @@ pub fn for_referenced_row_methods(
     let primary_key_wrapper_struct_name = primary_key_wrapper.struct_name();
     let primary_key_wrapper_variable_name =
         RenameRule::SnakeCase.apply_to_variant(primary_key_wrapper_struct_name.to_string());
-    let get_this_row =
-        naming::get_by_index_method_name(singular_table_name, primary_key_column_name);
+    let get_this_row = naming::get_by_index_method_name(table_accessor, primary_key_column_name);
     let this_row_key =
         index::lookup_argument_from_wrapper(&primary_key_column.rust_field_type_name_or_path);
 
@@ -145,7 +144,7 @@ pub fn for_referenced_row_methods(
     for (referenced_table_name, columns_with_foreign_key) in foreign_key_columns_by_referenced_table
     {
         let takes_the_column_stem =
-            *referenced_table_name == singular_table_name || columns_with_foreign_key.len() > 1;
+            *referenced_table_name == table_accessor || columns_with_foreign_key.len() > 1;
 
         // A foreign key on the primary key references the row its own value names, and
         // `referenced_row_method = false` switches the method off.
@@ -179,7 +178,7 @@ pub fn for_referenced_row_methods(
 
             let column_type_kind = ColumnTypeKind::of(&column.rust_field.type_name_or_path);
             let referenced_primary_key =
-                index::lookup_argument_from_row(singular_table_name, column_name, column_type_kind);
+                index::lookup_argument_from_row(table_accessor, column_name, column_type_kind);
             let referenced_row_lookup = reference_integrity::referenced_row_lookup(
                 foreign_key,
                 &quote! { &dsl },
@@ -202,7 +201,7 @@ pub fn for_referenced_row_methods(
                         );
 
                         quote! {
-                            if #singular_table_name.#column_name == #value_referencing_no_row {
+                            if #table_accessor.#column_name == #value_referencing_no_row {
                                 return Err(#not_found_error);
                             }
                         }
@@ -218,7 +217,7 @@ pub fn for_referenced_row_methods(
                 return_type: runtime::error_result_type(&referenced_row_type),
                 method_impl: quote! {
                     let dsl = dsl.into();
-                    let #singular_table_name = dsl.#get_this_row(#this_row_key)?;
+                    let #table_accessor = dsl.#get_this_row(#this_row_key)?;
                     #no_row_for_the_value_referencing_no_row
                     #referenced_row_lookup
                 },

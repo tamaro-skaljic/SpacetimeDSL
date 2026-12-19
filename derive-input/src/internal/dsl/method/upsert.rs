@@ -87,7 +87,7 @@ impl ForeignKeyColumnScope {
 /// Create path there is always one, and the wrapper handling the Create path needs is
 /// irrelevant here, because a write path reads the row rather than building it.
 fn row_value_getter(internal_column: &InternalColumn) -> TokenStream {
-    let singular_table_name = &internal_column.spacetimedb_table_singular_name;
+    let table_accessor = &internal_column.spacetimedb_table_singular_name;
     let column_name = &internal_column.rust_field_name;
     let getter_name = naming::getter_name(column_name);
 
@@ -95,13 +95,13 @@ fn row_value_getter(internal_column: &InternalColumn) -> TokenStream {
 
     match &internal_column.spacetimedsl_column_wrapper_type {
         Some(WrapperType::Used(_)) if !internal_column.spacetimedsl_column_is_option => quote! {
-            let #column_name = #singular_table_name.#getter_name().value();
+            let #column_name = #table_accessor.#getter_name().value();
         },
         Some(WrapperType::Created(_)) | None if is_string => quote! {
-            let #column_name = #singular_table_name.#getter_name();
+            let #column_name = #table_accessor.#getter_name();
         },
         _ => quote! {
-            let #column_name = #singular_table_name.#column_name;
+            let #column_name = #table_accessor.#column_name;
         },
     }
 }
@@ -334,7 +334,7 @@ pub fn for_singleton_upsert(context: &MethodGenerationContext) -> SpacetimeDSLMe
         internal_columns,
         primary_key_column,
         struct_name,
-        singular_table_name,
+        table_accessor,
         singular_table_name_as_string: _,
         field_name_for_found_value,
         ..
@@ -345,7 +345,7 @@ pub fn for_singleton_upsert(context: &MethodGenerationContext) -> SpacetimeDSLMe
 
     let method_args = vec![SpacetimeDSLArg {
         is_option: false,
-        arg_name: singular_table_name.clone(),
+        arg_name: table_accessor.clone(),
         arg_type: SpacetimeDSLArgType::Normal(quote! { #struct_name }),
     }];
 
@@ -376,38 +376,38 @@ pub fn for_singleton_upsert(context: &MethodGenerationContext) -> SpacetimeDSLMe
         ForeignKeyColumnScope::CheckedOnCreate,
     );
 
-    let set_singleton_primary_key = set_singleton_primary_key(singular_table_name);
+    let set_singleton_primary_key = set_singleton_primary_key(table_accessor);
 
     let keep_created_at = keep_created_at_on_update(
         spacetimedsl_table,
-        singular_table_name,
+        table_accessor,
         field_name_for_found_value,
     );
     let set_created_at =
-        set_created_at_on_insert(spacetimedsl_table, internal_columns, singular_table_name);
+        set_created_at_on_insert(spacetimedsl_table, internal_columns, table_accessor);
 
     let set_updated_at_on_update = set_updated_at_on_update(
         spacetimedsl_table,
         internal_columns,
         &quote! { self },
-        singular_table_name,
+        table_accessor,
     );
     let set_updated_at_on_insert =
-        set_updated_at_on_insert(spacetimedsl_table, internal_columns, singular_table_name);
+        set_updated_at_on_insert(spacetimedsl_table, internal_columns, table_accessor);
 
     let (use_before_update_hook_trait, before_update_hook_call) = before_update_hook_use_and_call(
         spacetimedsl_table,
-        singular_table_name,
+        table_accessor,
         field_name_for_found_value,
     );
     let rebind_row_as_mutable_on_update = rebind_row_as_mutable_after_hook(
-        singular_table_name,
+        table_accessor,
         &before_update_hook_call,
         &[&keep_created_at, &set_updated_at_on_update],
     );
     let after_update_hook = after_update_hook(
         spacetimedsl_table,
-        singular_table_name,
+        table_accessor,
         field_name_for_found_value,
     );
 
@@ -416,16 +416,16 @@ pub fn for_singleton_upsert(context: &MethodGenerationContext) -> SpacetimeDSLMe
         |hook_function_name| {
             let hook_call = runtime::dsl_method_hooks_call(
                 hook_function_name,
-                &quote! { self, #singular_table_name },
+                &quote! { self, #table_accessor },
             );
 
             quote! {
-                let #singular_table_name = #hook_call?;
+                let #table_accessor = #hook_call?;
             }
         },
     );
     let rebind_row_as_mutable_on_insert = rebind_row_as_mutable_after_hook(
-        singular_table_name,
+        table_accessor,
         &before_insert_hook,
         &[&set_created_at, &set_updated_at_on_insert],
     );
@@ -453,7 +453,7 @@ pub fn for_singleton_upsert(context: &MethodGenerationContext) -> SpacetimeDSLMe
         },
     };
 
-    let row = quote! { #singular_table_name };
+    let row = quote! { #table_accessor };
     let disallow_checks_on_update = disallow::checks(
         context,
         &GuardedWrite::Update {
@@ -473,7 +473,7 @@ pub fn for_singleton_upsert(context: &MethodGenerationContext) -> SpacetimeDSLMe
     SpacetimeDSLMethod {
         doc_comment: doc::paragraphs([
             format!(
-                "Write the `{struct_name}` row of the singleton `{singular_table_name}` table, whether or not it exists yet."
+                "Write the `{struct_name}` row of the singleton `{table_accessor}` table, whether or not it exists yet."
             ),
             disallow::section(internal_columns, CheckedRules::Upsert),
             relationship_doc::reference_checks(
@@ -481,15 +481,15 @@ pub fn for_singleton_upsert(context: &MethodGenerationContext) -> SpacetimeDSLMe
                 &internal_columns.iter().collect_vec(),
             ),
         ]),
-        method_name: format_ident!("upsert_{singular_table_name}"),
+        method_name: format_ident!("upsert_{table_accessor}"),
         method_args,
         return_type: runtime::error_result_type(struct_name),
         method_impl: quote! {
-            let mut #singular_table_name = #singular_table_name;
+            let mut #table_accessor = #table_accessor;
             #set_singleton_primary_key
 
             let #found_row_mutability #field_name_for_found_value: Option<#struct_name> =
-                self.db().#singular_table_name().#primary_key().find(&#primary_key_value);
+                self.db().#table_accessor().#primary_key().find(&#primary_key_value);
 
             // An `if` rather than a `match`, because the checks and the hooks of the update
             // path read the binding the row was found in.
@@ -508,15 +508,15 @@ pub fn for_singleton_upsert(context: &MethodGenerationContext) -> SpacetimeDSLMe
                 #set_updated_at_on_update
 
                 // FIXME: https://github.com/tamaro-skaljic/SpacetimeDSL/issues/60 try_update instead of update and on error return Err(crate::spacetimedsl::error::SpacetimeDSLError);
-                let #singular_table_name = self
+                let #table_accessor = self
                     .db()
-                    .#singular_table_name()
+                    .#table_accessor()
                     .#primary_key()
-                    .update(#singular_table_name);
+                    .update(#table_accessor);
 
                 #after_update_hook
 
-                Ok(#singular_table_name)
+                Ok(#table_accessor)
             } else {
                 #(#row_values_on_create)*
                 #(#checks_on_create)*

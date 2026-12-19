@@ -184,7 +184,7 @@ fn marker_of(spacetimedsl_table: &SpacetimeDSLTable) -> &SoftDeleteMarker {
 fn retire_row(row: &syn::Ident, context: &MethodGenerationContext) -> TokenStream {
     let MethodGenerationContext {
         spacetimedsl_table,
-        singular_table_name,
+        table_accessor,
         primary_key_column_name,
         ..
     } = context;
@@ -239,10 +239,10 @@ fn retire_row(row: &syn::Ident, context: &MethodGenerationContext) -> TokenStrea
     // Only the after hook reads the stored row, so only then is it worth naming.
     let store_row = match after_hook.is_empty() {
         true => quote! {
-            self.db().#singular_table_name().#primary_key_column_name().update(new_row);
+            self.db().#table_accessor().#primary_key_column_name().update(new_row);
         },
         false => quote! {
-            let new_row = self.db().#singular_table_name().#primary_key_column_name().update(new_row);
+            let new_row = self.db().#table_accessor().#primary_key_column_name().update(new_row);
         },
     };
 
@@ -273,7 +273,7 @@ pub fn for_removal_many(
     let MethodGenerationContext {
         spacetimedsl_table,
         struct_name,
-        singular_table_name,
+        table_accessor,
         singular_table_name_as_string,
         ..
     } = context;
@@ -286,7 +286,7 @@ pub fn for_removal_many(
         wrapper_option_mappers,
     } = index_column_arguments(shape, &OneOrMultiple::Multiple, context);
 
-    let index_handle = index_handle(singular_table_name, table_handle_method);
+    let index_handle = index_handle(table_accessor, table_handle_method);
 
     let lookup_value_binding = match shape.is_multi_column {
         true => quote! {
@@ -354,7 +354,7 @@ pub fn for_removal_one(
         spacetimedsl_table,
         internal_columns,
         struct_name,
-        singular_table_name,
+        table_accessor,
         singular_table_name_as_string,
         field_name_for_found_value,
         ..
@@ -368,7 +368,7 @@ pub fn for_removal_one(
         wrapper_option_mappers,
     } = index_column_arguments(shape, &OneOrMultiple::One, context);
 
-    let index_handle = index_handle(singular_table_name, table_handle_method);
+    let index_handle = index_handle(table_accessor, table_handle_method);
 
     let get_row_to_delete;
     let return_error_on_is_none;
@@ -377,7 +377,7 @@ pub fn for_removal_one(
         true => {
             let multi_column_index_check = unique_multi_column_index_check(
                 &Action::Delete,
-                singular_table_name,
+                table_accessor,
                 field_name_for_found_value,
                 table_handle_method,
                 &shape.index_columns,
@@ -507,9 +507,9 @@ fn removal_method(
         internal_columns,
         primary_key_column,
         struct_name,
-        singular_table_name,
+        table_accessor,
         singular_table_name_as_string,
-        plural_table_name,
+        plural_accessor,
         primary_key_column_name,
         primary_key_column_name_as_string,
         ..
@@ -595,7 +595,7 @@ fn removal_method(
             quote! {
                 match self
                         .db()
-                        .#singular_table_name()
+                        .#table_accessor()
                         .#primary_key_column_name()
                         .delete(&row_to_delete.#primary_key_column_name) {
                     false => {
@@ -606,7 +606,7 @@ fn removal_method(
             }
         }
         (Removal::Hard, OneOrMultiple::Multiple) => {
-            let index_handle = index_handle(singular_table_name, table_handle_method);
+            let index_handle = index_handle(table_accessor, table_handle_method);
 
             let count_mismatch_error = runtime::generic_error(&quote! {
                 format!(
@@ -687,7 +687,7 @@ fn removal_method(
 
         let error_strategy = referenced_table_function_call_for_dsl_method(
             removal,
-            singular_table_name,
+            table_accessor,
             primary_key_column_name,
             OnDeleteStrategy::Error,
             *one_or_multiple,
@@ -703,7 +703,7 @@ fn removal_method(
             .map(|strategy| {
                 referenced_table_function_call_for_dsl_method(
                     removal,
-                    singular_table_name,
+                    table_accessor,
                     primary_key_column_name,
                     strategy.clone(),
                     *one_or_multiple,
@@ -740,16 +740,16 @@ fn removal_method(
     let (doc_comment, method_name) = match one_or_multiple {
         OneOrMultiple::One => (
             format!(
-                "{}\n\nTry to {verb} a `{struct_name}` row in the `{singular_table_name}` table {described_as}.",
+                "{}\n\nTry to {verb} a `{struct_name}` row in the `{table_accessor}` table {described_as}.",
                 shape.unique_multi_column_hint
             ),
-            format_ident!("{method_prefix}_{singular_table_name}_by_{table_handle_method}"),
+            format_ident!("{method_prefix}_{table_accessor}_by_{table_handle_method}"),
         ),
         OneOrMultiple::Multiple => (
             format!(
-                "Try to {verb} all `{struct_name}` rows in the `{singular_table_name}` table {described_as}."
+                "Try to {verb} all `{struct_name}` rows in the `{table_accessor}` table {described_as}."
             ),
-            format_ident!("{method_prefix}_{plural_table_name}_by_{table_handle_method}"),
+            format_ident!("{method_prefix}_{plural_accessor}_by_{table_handle_method}"),
         ),
     };
 

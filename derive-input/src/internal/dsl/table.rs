@@ -45,10 +45,10 @@ impl SpacetimeDSLTable {
     pub(crate) fn try_parse(
         dsl_data: DSLData,
         column_args: &ColumnArgs<'_>,
-        singular_table_name: &Ident,
+        table_accessor: &Ident,
     ) -> syn::Result<SpacetimeDSLTable> {
         let singleton = dsl_data.kind.singleton();
-        let hooks = super::hook::build(singular_table_name, singleton, &dsl_data.declared_hooks);
+        let hooks = super::hook::build(table_accessor, singleton, &dsl_data.declared_hooks);
 
         let has_update_method = &dsl_data.update_method;
         let has_delete_method = &dsl_data.delete_method;

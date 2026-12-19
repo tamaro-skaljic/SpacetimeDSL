@@ -79,10 +79,10 @@ pub fn foreign_key(foreign_key: &ForeignKey) -> String {
 }
 
 /// The sections `#[spacetimedsl::dsl]` appends to the struct's documentation: the foreign keys
-/// of the `singular_table_name` table, and the tables its `#[referenced_by]` attributes name.
+/// of the `table_accessor` table, and the tables its `#[referenced_by]` attributes name.
 /// Empty when it has neither.
 pub fn of_struct(
-    singular_table_name: &Ident,
+    table_accessor: &Ident,
     columns: &[Column],
     referencing_tables: &[ReferencingTable],
 ) -> String {
@@ -112,12 +112,12 @@ pub fn of_struct(
 
     paragraphs([
         section(
-            &format!("Foreign keys of the `{singular_table_name}` table"),
+            &format!("Foreign keys of the `{table_accessor}` table"),
             None,
             &foreign_keys,
         ),
         section(
-            &format!("Tables referencing the `{singular_table_name}` table"),
+            &format!("Tables referencing the `{table_accessor}` table"),
             None,
             &referencing_tables,
         ),

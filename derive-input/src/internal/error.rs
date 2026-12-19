@@ -87,11 +87,11 @@ pub fn generator_bug(struct_name: &Ident, broken_rule: &str) -> Error {
     )
 }
 
-pub fn struct_named_like_its_table_type(struct_name: &Ident, singular_table_name: &Ident) -> Error {
+pub fn struct_named_like_its_table_type(struct_name: &Ident, table_accessor: &Ident) -> Error {
     Error::new_spanned(
         struct_name,
         format!(
-            "`#[dsl]` generates the type `{struct_name}` for the `{singular_table_name}` table, so the struct cannot be called `{struct_name}` as well! Rename the struct, or change `accessor = {singular_table_name}` in its `#[table]`."
+            "`#[dsl]` generates the type `{struct_name}` for the `{table_accessor}` table, so the struct cannot be called `{struct_name}` as well! Rename the struct, or change `accessor = {table_accessor}` in its `#[table]`."
         ),
     )
 }
@@ -348,17 +348,14 @@ pub fn missing_primary_key(struct_name: &Ident) -> Error {
     )
 }
 
-pub fn primary_key_prefixed_with_table_name(
-    column_name: &Ident,
-    singular_table_name: &Ident,
-) -> Error {
+pub fn primary_key_prefixed_with_table_name(column_name: &Ident, table_accessor: &Ident) -> Error {
     Error::new_spanned(
         column_name,
         format!(
             "A #[primary_key] column must not be prefixed with the table's name! Use `{}` instead of `{}`.",
             column_name
                 .to_string()
-                .strip_prefix(&format!("{singular_table_name}_"))
+                .strip_prefix(&format!("{table_accessor}_"))
                 .unwrap_or("id"),
             column_name,
         ),

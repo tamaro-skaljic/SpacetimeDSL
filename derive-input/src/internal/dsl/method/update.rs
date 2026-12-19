@@ -38,7 +38,7 @@ pub fn for_update(shape: &IndexShape, context: &MethodGenerationContext) -> Spac
         internal_columns,
         primary_key_column,
         struct_name,
-        singular_table_name,
+        table_accessor,
         primary_key_column_name,
         field_name_for_found_value,
         ..
@@ -51,13 +51,13 @@ pub fn for_update(shape: &IndexShape, context: &MethodGenerationContext) -> Spac
 
     let method_args = vec![SpacetimeDSLArg {
         is_option: false,
-        arg_name: singular_table_name.clone(),
+        arg_name: table_accessor.clone(),
         arg_type: SpacetimeDSLArgType::Normal(quote! { #struct_name }),
     }];
 
     let multi_column_index_checks = multi_column_index_checks(
         Action::Update,
-        singular_table_name,
+        table_accessor,
         field_name_for_found_value,
         spacetimedb_table,
         internal_columns,
@@ -73,7 +73,7 @@ pub fn for_update(shape: &IndexShape, context: &MethodGenerationContext) -> Spac
         spacetimedsl_table,
         internal_columns,
         &quote! { self },
-        singular_table_name,
+        table_accessor,
     );
 
     let use_itertools = if !multi_column_index_checks.is_empty() {
@@ -115,19 +115,19 @@ pub fn for_update(shape: &IndexShape, context: &MethodGenerationContext) -> Spac
     // places both itself instead of taking them already joined.
     let (use_before_update_hook_trait, before_update_hook_call) = before_update_hook_use_and_call(
         spacetimedsl_table,
-        singular_table_name,
+        table_accessor,
         field_name_for_found_value,
     );
 
     let rebind_row_as_mutable = rebind_row_as_mutable_after_hook(
-        singular_table_name,
+        table_accessor,
         &before_update_hook_call,
         &[&on_update_set_current_timestamp],
     );
 
     let after_update_hook = after_update_hook(
         spacetimedsl_table,
-        singular_table_name,
+        table_accessor,
         field_name_for_found_value,
     );
 
@@ -137,7 +137,7 @@ pub fn for_update(shape: &IndexShape, context: &MethodGenerationContext) -> Spac
         match before_update_hook_call.is_empty() && after_update_hook.is_empty() {
             true => TokenStream::default(),
             false => reference_integrity::look_up_the_stored_row(
-                singular_table_name,
+                table_accessor,
                 field_name_for_found_value,
                 primary_key_column,
                 is_singleton_pk,
@@ -146,7 +146,7 @@ pub fn for_update(shape: &IndexShape, context: &MethodGenerationContext) -> Spac
 
     let set_singleton_id_to_zero = match is_singleton_pk {
         false => TokenStream::default(),
-        true => set_singleton_primary_key(singular_table_name),
+        true => set_singleton_primary_key(table_accessor),
     };
 
     // The check skips a private column, which has no setter and cannot change.
@@ -164,7 +164,7 @@ pub fn for_update(shape: &IndexShape, context: &MethodGenerationContext) -> Spac
         false => TokenStream::default(),
         true => {
             let look_up = reference_integrity::look_up_the_stored_row(
-                singular_table_name,
+                table_accessor,
                 field_name_for_found_value,
                 primary_key_column,
                 is_singleton_pk,
@@ -178,7 +178,7 @@ pub fn for_update(shape: &IndexShape, context: &MethodGenerationContext) -> Spac
         }
     };
 
-    let row = quote! { #singular_table_name };
+    let row = quote! { #table_accessor };
     let disallow_checks = disallow::checks(
         context,
         &GuardedWrite::Update {
@@ -193,10 +193,10 @@ pub fn for_update(shape: &IndexShape, context: &MethodGenerationContext) -> Spac
         doc_comment: doc::paragraphs([
             match is_singleton_pk {
                 true => format!(
-                    "Try to update the `{struct_name}` row of the singleton `{singular_table_name}` table."
+                    "Try to update the `{struct_name}` row of the singleton `{table_accessor}` table."
                 ),
                 false => format!(
-                    "{unique_multi_column_index_hint}\n\nTry to update a `{struct_name}` row of the `{singular_table_name}` table {described_as}."
+                    "{unique_multi_column_index_hint}\n\nTry to update a `{struct_name}` row of the `{table_accessor}` table {described_as}."
                 ),
             },
             disallow::section(internal_columns, CheckedRules::Overwrite),
@@ -206,15 +206,15 @@ pub fn for_update(shape: &IndexShape, context: &MethodGenerationContext) -> Spac
             ),
         ]),
         method_name: match is_singleton_pk {
-            true => format_ident!("update_{singular_table_name}"),
-            false => format_ident!("update_{singular_table_name}_by_{table_handle_method}"),
+            true => format_ident!("update_{table_accessor}"),
+            false => format_ident!("update_{table_accessor}_by_{table_handle_method}"),
         },
         method_args,
         return_type: runtime::error_result_type(struct_name),
         method_impl: quote! {
             #use_itertools
 
-            let mut #singular_table_name = #singular_table_name;
+            let mut #table_accessor = #table_accessor;
             #set_singleton_id_to_zero
 
             #let_field_name_for_found_value
@@ -235,15 +235,15 @@ pub fn for_update(shape: &IndexShape, context: &MethodGenerationContext) -> Spac
             #on_update_set_current_timestamp
 
             // FIXME: https://github.com/tamaro-skaljic/SpacetimeDSL/issues/60 try_update instead of update and on error return Err(crate::spacetimedsl::error::SpacetimeDSLError);
-            let #singular_table_name = self
+            let #table_accessor = self
                 .db()
-                .#singular_table_name()
+                .#table_accessor()
                 .#table_handle_method()
-                .update(#singular_table_name);
+                .update(#table_accessor);
 
             #after_update_hook
 
-            Ok(#singular_table_name)
+            Ok(#table_accessor)
         },
         // Updating writes the row.
         read_context_compatible: false,

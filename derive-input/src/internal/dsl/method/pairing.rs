@@ -91,13 +91,13 @@ pub fn for_table(
 fn facts(context: &MethodGenerationContext) -> TokenStream {
     let MethodGenerationContext {
         spacetimedsl_table,
-        singular_table_name,
+        table_accessor,
         ..
     } = context;
 
     let accepted_table = runtime::accepted_table_trait();
-    let table_handle = spacetimedb::table_handle_name(singular_table_name);
-    let table_type = naming::table_type_name(singular_table_name);
+    let table_handle = spacetimedb::table_handle_name(table_accessor);
+    let table_type = naming::table_type_name(table_accessor);
 
     let removal_facts = Removal::ALL.into_iter().map(|removal| {
         let fact = removal_fact(removal, removal.is_performed_by(spacetimedsl_table));
@@ -148,7 +148,7 @@ fn checks_of_referenced_tables(
     context: &MethodGenerationContext,
     foreign_key_columns_by_referenced_table: &BTreeMap<&Ident, Vec<&Column>>,
 ) -> Vec<TokenStream> {
-    let this_table = &context.singular_table_name;
+    let this_table = &context.table_accessor;
     let this_table_type = naming::table_type_name(this_table);
 
     let mut checks = vec![];
@@ -212,7 +212,7 @@ fn removal_check_name(referenced_table: &Ident, removal: Removal, is_performed: 
 
 /// For each table the `#[referenced_by]` attributes name: that it is accepted.
 fn gates_of_referencing_tables(context: &MethodGenerationContext) -> Vec<TokenStream> {
-    let this_table = &context.singular_table_name;
+    let this_table = &context.table_accessor;
 
     context
         .spacetimedsl_table
@@ -243,7 +243,7 @@ fn gates_of_referencing_tables(context: &MethodGenerationContext) -> Vec<TokenSt
 /// check itself, on the `table = …` of the `#[referenced_by]`. A missing foreign key fails every
 /// one of them with the same error at the same place, which the compiler reports once.
 fn foreign_key_back_checks(context: &MethodGenerationContext) -> Vec<TokenStream> {
-    let this_table = &context.singular_table_name;
+    let this_table = &context.table_accessor;
     let primary_key_type = &context.primary_key_column.rust_field_type_name_or_path;
     let references =
         runtime::references_trait(&naming::table_type_name(this_table), primary_key_type);

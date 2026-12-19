@@ -36,12 +36,12 @@ pub struct MethodGenerationContext<'a> {
     pub primary_key_column: &'a InternalColumn,
 
     pub struct_name: Ident,
-    pub singular_table_name: Ident,
+    pub table_accessor: Ident,
     pub singular_table_name_as_string: String,
-    /// The `plural_name` of the table. A singleton has none and stands in with its accessor:
+    /// The `plural_accessor` of the table. A singleton has none and stands in with its accessor:
     /// it has no index besides its primary key and no `get_all` or `count_of_all`, so no
     /// method named after a plural name is generated for it.
-    pub plural_table_name: Ident,
+    pub plural_accessor: Ident,
     pub primary_key_column_name: Ident,
     pub primary_key_column_name_as_string: String,
     /// The local the generated code binds the row it looked up to.
@@ -56,11 +56,11 @@ impl<'a> MethodGenerationContext<'a> {
         internal_columns: &'a [InternalColumn],
         primary_key_column: &'a InternalColumn,
     ) -> MethodGenerationContext<'a> {
-        let singular_table_name = spacetimedb_table.accessor.clone();
+        let table_accessor = spacetimedb_table.accessor.clone();
         let primary_key_column_name = primary_key_column.rust_field_name.clone();
-        let plural_table_name = match &spacetimedsl_table.kind {
+        let plural_accessor = match &spacetimedsl_table.kind {
             SpacetimeDSLTableKind::Normal { plural_accessor } => plural_accessor.clone(),
-            SpacetimeDSLTableKind::Singleton(_) => singular_table_name.clone(),
+            SpacetimeDSLTableKind::Singleton(_) => table_accessor.clone(),
         };
 
         MethodGenerationContext {
@@ -70,11 +70,11 @@ impl<'a> MethodGenerationContext<'a> {
             primary_key_column,
 
             struct_name: rust_struct.name.clone(),
-            singular_table_name_as_string: singular_table_name.to_string(),
-            plural_table_name,
+            singular_table_name_as_string: table_accessor.to_string(),
+            plural_accessor,
             primary_key_column_name_as_string: primary_key_column_name.to_string(),
-            field_name_for_found_value: format_ident!("the_same_or_another_{singular_table_name}"),
-            singular_table_name,
+            field_name_for_found_value: format_ident!("the_same_or_another_{table_accessor}"),
+            table_accessor,
             primary_key_column_name,
         }
     }

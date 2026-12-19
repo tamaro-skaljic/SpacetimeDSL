@@ -22,7 +22,7 @@ pub fn for_singleton_get(context: &MethodGenerationContext) -> SpacetimeDSLMetho
     let MethodGenerationContext {
         spacetimedsl_table,
         struct_name,
-        singular_table_name,
+        table_accessor,
         singular_table_name_as_string,
         ..
     } = context;
@@ -36,11 +36,11 @@ pub fn for_singleton_get(context: &MethodGenerationContext) -> SpacetimeDSLMetho
     );
 
     let doc_comment = match spacetimedsl_table.singleton_has_default() {
-        false => format!(
-            "Try to get the `{struct_name}` from the singleton `{singular_table_name}` table."
-        ),
+        false => {
+            format!("Try to get the `{struct_name}` from the singleton `{table_accessor}` table.")
+        }
         true => format!(
-            "Get the `{struct_name}` from the singleton `{singular_table_name}` table, or its default while no row exists.\n\nThe default is not written to the table."
+            "Get the `{struct_name}` from the singleton `{table_accessor}` table, or its default while no row exists.\n\nThe default is not written to the table."
         ),
     };
 
@@ -51,14 +51,14 @@ pub fn for_singleton_get(context: &MethodGenerationContext) -> SpacetimeDSLMetho
         true => {
             let default_singleton_trait = runtime::default_singleton_trait();
             let read_only_dsl = runtime::read_only_dsl_call(&quote! { self.ctx() });
-            let set_singleton_primary_key = upsert::set_singleton_primary_key(singular_table_name);
+            let set_singleton_primary_key = upsert::set_singleton_primary_key(table_accessor);
 
             quote! {
                 {
-                    let mut #singular_table_name =
+                    let mut #table_accessor =
                         <#struct_name as #default_singleton_trait>::get_default(&#read_only_dsl)?;
                     #set_singleton_primary_key
-                    Ok(#singular_table_name)
+                    Ok(#table_accessor)
                 }
             }
         }
@@ -66,12 +66,12 @@ pub fn for_singleton_get(context: &MethodGenerationContext) -> SpacetimeDSLMetho
 
     SpacetimeDSLMethod {
         doc_comment,
-        method_name: format_ident!("get_{singular_table_name}"),
+        method_name: format_ident!("get_{table_accessor}"),
         method_args: vec![],
         return_type: runtime::error_result_type(struct_name),
         method_impl: quote! {
-            match self.db().#singular_table_name().#primary_key().find(&#primary_key_value) {
-                Some(#singular_table_name) => Ok(#singular_table_name),
+            match self.db().#table_accessor().#primary_key().find(&#primary_key_value) {
+                Some(#table_accessor) => Ok(#table_accessor),
                 None => #absent_row
             }
         },
@@ -85,7 +85,7 @@ pub fn for_singleton_delete(context: &MethodGenerationContext) -> SpacetimeDSLMe
     let MethodGenerationContext {
         spacetimedsl_table,
         struct_name,
-        singular_table_name,
+        table_accessor,
         singular_table_name_as_string,
         ..
     } = context;
@@ -129,13 +129,13 @@ pub fn for_singleton_delete(context: &MethodGenerationContext) -> SpacetimeDSLMe
 
     SpacetimeDSLMethod {
         doc_comment: format!(
-            "Try to delete the `{struct_name}` row from the singleton `{singular_table_name}` table."
+            "Try to delete the `{struct_name}` row from the singleton `{table_accessor}` table."
         ),
-        method_name: format_ident!("delete_{singular_table_name}"),
+        method_name: format_ident!("delete_{table_accessor}"),
         method_args: vec![],
         return_type: runtime::error_result_type(&runtime::deletion_result_type()),
         method_impl: quote! {
-            let row_to_delete = match self.db().#singular_table_name().#primary_key().find(&#primary_key_value) {
+            let row_to_delete = match self.db().#table_accessor().#primary_key().find(&#primary_key_value) {
                 None => return Err(#not_found_error),
                 Some(row_to_delete) => row_to_delete,
             };
@@ -144,7 +144,7 @@ pub fn for_singleton_delete(context: &MethodGenerationContext) -> SpacetimeDSLMe
 
             #before_delete_hook
 
-            match self.db().#singular_table_name().#primary_key().delete(&#primary_key_value) {
+            match self.db().#table_accessor().#primary_key().delete(&#primary_key_value) {
                 false => {
                     return Err(#count_mismatch_error);
                 },

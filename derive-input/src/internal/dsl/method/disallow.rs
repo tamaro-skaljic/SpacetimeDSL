@@ -260,7 +260,7 @@ fn disallowed_value_error(
 
     let message = format!(
         "Disallowed Value Error while trying to {attempted} the `{}` table because `{}` {}, which `#[disallow({})]` forbids!",
-        context.singular_table_name,
+        context.table_accessor,
         internal_column.rust_field_name,
         check.reason,
         rule.keyword(),

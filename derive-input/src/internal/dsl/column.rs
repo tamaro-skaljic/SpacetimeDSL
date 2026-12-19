@@ -130,16 +130,16 @@ impl SpacetimeDSLColumn {
 pub fn reject_primary_key_prefixed_with_table_name(
     column_name: &Ident,
     is_primary_key: bool,
-    singular_table_name: &Ident,
+    table_accessor: &Ident,
 ) -> syn::Result<()> {
     if is_primary_key
         && column_name
             .to_string()
-            .starts_with(&singular_table_name.to_string())
+            .starts_with(&table_accessor.to_string())
     {
         return Err(error::primary_key_prefixed_with_table_name(
             column_name,
-            singular_table_name,
+            table_accessor,
         ));
     }
 

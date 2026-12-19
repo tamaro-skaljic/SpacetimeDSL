@@ -136,7 +136,7 @@ fn create_method_column_parts(
     spacetimedsl_table: &SpacetimeDSLTable,
     internal_column: &InternalColumn,
 ) -> CreateMethodColumnParts {
-    let singular_table_name = &internal_column.spacetimedb_table_singular_name;
+    let table_accessor = &internal_column.spacetimedb_table_singular_name;
     let column_name = &internal_column.rust_field_name;
     let column_type = &internal_column.rust_field_type_name_or_path;
 
@@ -211,7 +211,7 @@ fn create_method_column_parts(
         CreateColumnRole::CreatedWrapper => supplied(
             false,
             SpacetimeDSLArgType::Normal(wrapper_type().wrapped_type().to_token_stream()),
-            quote! { #singular_table_name.#column_name },
+            quote! { #table_accessor.#column_name },
         ),
         CreateColumnRole::UsedWrapper { optional: true } => {
             let wrapper_type = wrapper_type();
@@ -228,7 +228,7 @@ fn create_method_column_parts(
                         wrapped_type: wrapper_type.wrapped_type().to_token_stream(),
                         actual_type: quote! { Option<#wrapper_path> },
                     },
-                    quote! { #singular_table_name.#column_name },
+                    quote! { #table_accessor.#column_name },
                 )
             }
         }
@@ -242,13 +242,13 @@ fn create_method_column_parts(
                     wrapped_type: wrapper_type.wrapped_type().to_token_stream(),
                     actual_type: quote! { #wrapper_path },
                 },
-                quote! { #singular_table_name.#column_name.value() },
+                quote! { #table_accessor.#column_name.value() },
             )
         }
         CreateColumnRole::Plain => supplied(
             internal_column.spacetimedsl_column_is_option,
             SpacetimeDSLArgType::Normal(quote! { #column_type }),
-            quote! { #singular_table_name.#column_name },
+            quote! { #table_accessor.#column_name },
         ),
     }
 }
@@ -263,7 +263,7 @@ pub fn for_create(context: &MethodGenerationContext) -> (SpacetimeDSLMethod, Tab
         spacetimedsl_table,
         internal_columns,
         struct_name,
-        singular_table_name,
+        table_accessor,
         singular_table_name_as_string: _,
         primary_key_column_name,
         field_name_for_found_value,
@@ -303,11 +303,11 @@ pub fn for_create(context: &MethodGenerationContext) -> (SpacetimeDSLMethod, Tab
     }
 
     if !method_arg_members.is_empty() {
-        let method_arg_name = naming::create_request_struct_name(singular_table_name);
+        let method_arg_name = naming::create_request_struct_name(table_accessor);
 
         method_args.push(SpacetimeDSLArg {
             is_option: false,
-            arg_name: singular_table_name.clone(),
+            arg_name: table_accessor.clone(),
             arg_type: SpacetimeDSLArgType::Normal(quote! {
                 #method_arg_name
             }),
@@ -337,7 +337,7 @@ pub fn for_create(context: &MethodGenerationContext) -> (SpacetimeDSLMethod, Tab
 
     let multi_column_index_checks = multi_column_index_checks(
         Action::Create,
-        singular_table_name,
+        table_accessor,
         field_name_for_found_value,
         spacetimedb_table,
         internal_columns,
@@ -367,11 +367,11 @@ pub fn for_create(context: &MethodGenerationContext) -> (SpacetimeDSLMethod, Tab
         |hook_function_name| {
             let hook_call = runtime::dsl_method_hooks_call(
                 hook_function_name,
-                &quote! { self, #singular_table_name },
+                &quote! { self, #table_accessor },
             );
 
             quote! {
-                let #singular_table_name = #hook_call?;
+                let #table_accessor = #hook_call?;
             }
         },
     );
@@ -391,7 +391,7 @@ pub fn for_create(context: &MethodGenerationContext) -> (SpacetimeDSLMethod, Tab
     let disallow_checks = disallow::checks(
         context,
         &GuardedWrite::Create,
-        &quote! { #singular_table_name },
+        &quote! { #table_accessor },
         disallow::return_the_error,
     );
 
@@ -399,7 +399,7 @@ pub fn for_create(context: &MethodGenerationContext) -> (SpacetimeDSLMethod, Tab
 
     let method = SpacetimeDSLMethod {
         doc_comment: doc::paragraphs([
-            format!("Create a row in the `{singular_table_name}` table."),
+            format!("Create a row in the `{table_accessor}` table."),
             defaults_section(internal_columns),
             disallow::section(internal_columns, CheckedRules::Insert),
             relationship_doc::reference_checks(
@@ -407,7 +407,7 @@ pub fn for_create(context: &MethodGenerationContext) -> (SpacetimeDSLMethod, Tab
                 &internal_columns.iter().collect_vec(),
             ),
         ]),
-        method_name: format_ident!("create_{}", singular_table_name),
+        method_name: format_ident!("create_{}", table_accessor),
         method_args,
         return_type: runtime::error_result_type(struct_name),
         method_impl: quote! {
@@ -417,7 +417,7 @@ pub fn for_create(context: &MethodGenerationContext) -> (SpacetimeDSLMethod, Tab
 
             #(#constructor_args)*
             #(#wrapper_type_option_to_wrapped_type_option_mappers)*
-            let #singular_table_name = #struct_name {
+            let #table_accessor = #struct_name {
                 #(#constructor_arg_names),*
             };
 
@@ -472,7 +472,7 @@ pub(super) fn insert_and_map_errors(
 ) -> TokenStream {
     let MethodGenerationContext {
         internal_columns,
-        singular_table_name,
+        table_accessor,
         singular_table_name_as_string,
         ..
     } = context;
@@ -488,7 +488,7 @@ pub(super) fn insert_and_map_errors(
     let unique_column_values = format_ident!("unique_column_values");
     let unique_column_copies = unique_column_names
         .iter()
-        .map(|column_name| quote! { #singular_table_name.#column_name.clone() })
+        .map(|column_name| quote! { #table_accessor.#column_name.clone() })
         .collect_vec();
     let unique_column_value_in_message = (0..unique_column_names.len())
         .map(syn::Index::from)
@@ -515,8 +515,8 @@ pub(super) fn insert_and_map_errors(
 
         match self
             .db()
-            .#singular_table_name()
-            .try_insert(#singular_table_name) {
+            .#table_accessor()
+            .try_insert(#table_accessor) {
             Ok(entity) => {
                 #after_insert_hook
 

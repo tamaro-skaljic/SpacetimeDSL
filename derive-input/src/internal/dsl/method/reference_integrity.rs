@@ -204,7 +204,7 @@ const STORED_ROW_LOOKED_UP: &str =
 /// off the row through the key's wrapper, but a singleton's injected `id: u8` has neither a
 /// getter nor a wrapper, so the lookup names its only legal value instead.
 pub fn look_up_the_stored_row(
-    singular_table_name: &Ident,
+    table_accessor: &Ident,
     field_name_for_found_value: &Ident,
     primary_key_column: &InternalColumn,
     is_singleton: bool,
@@ -224,7 +224,7 @@ pub fn look_up_the_stored_row(
         }
         false => {
             let getter_name = naming::getter_name(primary_key_column_name);
-            let primary_key_value = quote! { #singular_table_name.#getter_name().value() };
+            let primary_key_value = quote! { #table_accessor.#getter_name().value() };
             let missing_row =
                 message::single_column_and_value(primary_key_column_name, &primary_key_value);
 
@@ -232,12 +232,12 @@ pub fn look_up_the_stored_row(
         }
     };
 
-    let not_found_error = runtime::not_found_error(&singular_table_name.to_string(), &missing_row);
+    let not_found_error = runtime::not_found_error(&table_accessor.to_string(), &missing_row);
 
     quote! {
         if #field_name_for_found_value.is_none() {
-            #field_name_for_found_value = match self.db().#singular_table_name().#primary_key_column_name().find(#primary_key_value) {
-                Some(#singular_table_name) => Some(#singular_table_name),
+            #field_name_for_found_value = match self.db().#table_accessor().#primary_key_column_name().find(#primary_key_value) {
+                Some(#table_accessor) => Some(#table_accessor),
                 None => {
                     return Err(#not_found_error);
                 }
@@ -313,7 +313,7 @@ pub fn reference_integrity_checks_on_update(
 
 pub fn multi_column_index_checks(
     action: Action,
-    singular_table_name: &Ident,
+    table_accessor: &Ident,
     field_name_for_found_value: &Ident,
     spacetimedb_table: &SpacetimeDBTable,
     internal_columns: &[InternalColumn],
@@ -346,14 +346,12 @@ pub fn multi_column_index_checks(
         // and the getter count cannot drift apart.
         let row_value_getters = index_column_names
             .iter()
-            .map(|column_name| {
-                row_value_getter(internal_column_named(column_name), singular_table_name)
-            })
+            .map(|column_name| row_value_getter(internal_column_named(column_name), table_accessor))
             .collect_vec();
 
         let mut multi_column_index_check = unique_multi_column_index_check(
             &action,
-            singular_table_name,
+            table_accessor,
             field_name_for_found_value,
             table_handle_method,
             index_column_names,
@@ -362,7 +360,7 @@ pub fn multi_column_index_checks(
 
         let unique_constraint_violation_error = unique_multi_column_index_violation(
             &action,
-            singular_table_name,
+            table_accessor,
             index_column_names,
             &row_value_getters,
         );
@@ -377,7 +375,7 @@ pub fn multi_column_index_checks(
             }
             Action::Update => {
                 quote! {
-                    if #field_name_for_found_value.#primary_key_column_name.ne(&#singular_table_name.#primary_key_column_name) {
+                    if #field_name_for_found_value.#primary_key_column_name.ne(&#table_accessor.#primary_key_column_name) {
                         #return_unique_constraint_violation_error
                     }
                 }
@@ -399,19 +397,19 @@ pub fn multi_column_index_checks(
     multi_column_index_checks
 }
 
-fn row_value_getter(internal_column: &InternalColumn, singular_table_name: &Ident) -> TokenStream {
+fn row_value_getter(internal_column: &InternalColumn, table_accessor: &Ident) -> TokenStream {
     let column_name = &internal_column.rust_field_name;
 
     if internal_column.rust_field_type_kind == ColumnTypeKind::String {
-        quote! { &#singular_table_name.#column_name }
+        quote! { &#table_accessor.#column_name }
     } else {
-        quote! { #singular_table_name.#column_name }
+        quote! { #table_accessor.#column_name }
     }
 }
 
 pub fn unique_multi_column_index_check(
     action: &Action,
-    singular_table_name: &Ident,
+    table_accessor: &Ident,
     field_name_for_found_value: &Ident,
     table_handle_method: &Ident,
     index_column_names: &[Ident],
@@ -419,14 +417,14 @@ pub fn unique_multi_column_index_check(
 ) -> TokenStream {
     let unique_constraint_violation_error = unique_multi_column_index_violation(
         action,
-        singular_table_name,
+        table_accessor,
         index_column_names,
         row_value_getters,
     );
 
     quote! {
-        #field_name_for_found_value = match self.db().#singular_table_name().#table_handle_method().filter((#(#row_value_getters),*)).at_most_one() {
-            Ok(#singular_table_name) => #singular_table_name,
+        #field_name_for_found_value = match self.db().#table_accessor().#table_handle_method().filter((#(#row_value_getters),*)).at_most_one() {
+            Ok(#table_accessor) => #table_accessor,
             Err(_) => return Err(#unique_constraint_violation_error),
         };
     }
@@ -436,12 +434,12 @@ pub fn unique_multi_column_index_check(
 /// with these values, which SpacetimeDSL rather than SpacetimeDB detects.
 fn unique_multi_column_index_violation(
     action: &Action,
-    singular_table_name: &Ident,
+    table_accessor: &Ident,
     index_column_names: &[Ident],
     row_value_getters: &[TokenStream],
 ) -> TokenStream {
     runtime::unique_constraint_violation(
-        &singular_table_name.to_string(),
+        &table_accessor.to_string(),
         &format_ident!("{action}"),
         &quote! { SpacetimeDSL },
         &OneOrMultiple::Multiple,

@@ -21,18 +21,18 @@ pub fn get_by_index_method_name(table_name: &Ident, table_handle_method: &Ident)
 }
 
 /// `<Table>Table`, the table type through which the tables on the other side of its foreign
-/// keys reach a table: the PascalCase form of `singular_table_name` followed by `Table`, such
+/// keys reach a table: the PascalCase form of `table_accessor` followed by `Table`, such
 /// as `WarehouseTable` for `warehouse`.
 ///
 /// A table emits it, and a table on the other side of a foreign key names it from the
 /// `table = …` of its `#[foreign_key]` or `#[referenced_by]`, so both have to call this one
-/// function. It is spanned like `singular_table_name`, so that an error about the table type,
+/// function. It is spanned like `table_accessor`, so that an error about the table type,
 /// such as the privacy of a struct in another module, underlines that `table = …`.
-pub fn table_type_name(singular_table_name: &Ident) -> Ident {
+pub fn table_type_name(table_accessor: &Ident) -> Ident {
     format_ident!(
         "{}Table",
-        RenameRule::PascalCase.apply_to_field(singular_table_name.to_string()),
-        span = singular_table_name.span()
+        RenameRule::PascalCase.apply_to_field(table_accessor.to_string()),
+        span = table_accessor.span()
     )
 }
 
@@ -82,10 +82,10 @@ pub fn setter_name(column_name: &Ident) -> Ident {
 
 /// `Create<Table>`, the struct `create_<table>` takes and the `before_insert` hook of the
 /// table receives and returns.
-pub fn create_request_struct_name(singular_table_name: &Ident) -> Ident {
+pub fn create_request_struct_name(table_accessor: &Ident) -> Ident {
     format_ident!(
         "Create{}",
-        RenameRule::PascalCase.apply_to_field(singular_table_name.to_string())
+        RenameRule::PascalCase.apply_to_field(table_accessor.to_string())
     )
 }
 
