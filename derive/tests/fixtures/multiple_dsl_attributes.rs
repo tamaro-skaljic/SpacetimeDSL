@@ -1,7 +1,7 @@
 //! Covers two `#[dsl]` attributes on one struct, which the compiler expands one after the
 //! other. The second pass finds the `derive(SpacetimeDSL)` helper the first pass added, so
-//! `first_dsl_attribute` is false and the wrapper types and the accessors are emitted only
-//! once.
+//! `first_dsl_attribute` is false and the wrapper types, getters and setters are emitted
+//! only once.
 //!
 //! Snapshotted as `pass_1` and `pass_2`; the difference between the two directories is
 //! exactly what `first_dsl_attribute` controls.

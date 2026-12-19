@@ -45,7 +45,7 @@ When transforming a **SpacetimeDB** module to use **SpacetimeDSL**, follow these
   - **Unique multi-column indices** with enforcement on create/update
   - **Hooks** (before/after insert, update, delete)
   - **Wrapper types** eliminating primitive obsession
-  - **Automatic accessors** (getters, setters, mut-getters) with column-level mutability constraints
+  - **Automatic getters and setters** (getters, mut-getters and setters) with column-level mutability constraints
   - **Smart defaults** for auto-inc, timestamps
   - **Rich error types** with metadata
 
@@ -93,7 +93,7 @@ use crate::spacetimedsl::prelude::*;
   - `DeletionResult`, `DeletionResultEntry`, `OnDeleteStrategy`, `OnDeleteStrategyFailure` — deletion types
   - `SpacetimeDSLError`, `ReferenceIntegrityViolationError` — error types
   - `err!` — `Err(SpacetimeDSLError::Error(…))` with a message built like `format!`
-  - `GetAuth`, `GetSender`, `GetTimestamp`, `NewUUID`, `GetConnectionId`, `GetModuleIdentity`, `GetRandom`, `GetRandomNumberGenerator`, `GetImmutableDatabase`, `GetMutableDatabase`, `AsReducerContext`, `AsViewContext`, `AsAnonymousViewContext` — context accessor traits
+  - `GetAuth`, `GetSender`, `GetTimestamp`, `NewUUID`, `GetConnectionId`, `GetModuleIdentity`, `GetRandom`, `GetRandomNumberGenerator`, `GetImmutableDatabase`, `GetMutableDatabase`, `AsReducerContext`, `AsViewContext`, `AsAnonymousViewContext` — traits for the parts of a context
   - `Itertools` — re-exported from `itertools` crate
 - `AnonymousViewContext`, `Identity`, `ProcedureContext`, `ReducerContext`, `ScheduleAt`, `SpacetimeType`, `Table`, `TimeDuration`, `Timestamp`, `ViewContext`, `rand::Rng` — re-exported from `spacetimedb`
 
@@ -1419,7 +1419,7 @@ offers.
 
 ---
 
-## Accessor Methods (Getters/Setters)
+## Getters and Setters
 
 All fields become private automatically when the last `#[spacetimedsl::dsl]` of a `#[spacetimedb::table]` struct is applied.
 

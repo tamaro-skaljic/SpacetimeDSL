@@ -1,6 +1,6 @@
 //! A struct with two tables, of which the first, `archived_record`, is rejected. The second,
 //! `active_record`, is accepted and still emits what the first one would have emitted for both:
-//! the wrapper type `RecordId` and the accessors its own methods call.
+//! the wrapper type `RecordId` and the getters and setters its own methods call.
 //!
 //! The error after the first follows from it: the `#[referenced_by]` of the `owner` table
 //! reports that the `archived_record` table has to be fixed first.

@@ -1,6 +1,6 @@
 //! The identifiers that generated code and the code calling it agree on by name: the
-//! accessors of a column, which user code calls and other generated methods call too, the
-//! trait a hook function implements, and the identifiers two tables in a foreign key
+//! getters and setters of a column, which user code calls and other generated methods call
+//! too, the trait a hook function implements, and the identifiers two tables in a foreign key
 //! relationship share.
 //!
 //! A table reaches a table on the other side of a foreign key through a type it does not see

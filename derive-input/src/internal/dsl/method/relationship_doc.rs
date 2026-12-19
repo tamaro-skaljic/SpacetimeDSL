@@ -1,8 +1,8 @@
 //! The rustdoc text which says how a table relates to other tables through `#[foreign_key]`
 //! and `#[referenced_by]`.
 //!
-//! The write and removal methods, the accessors of a foreign key column and the struct show
-//! the same relationships, so each fact is phrased once here.
+//! The write and removal methods, the getter and the setter of a foreign key column and the
+//! struct show the same relationships, so each fact is phrased once here.
 
 use {
     super::{

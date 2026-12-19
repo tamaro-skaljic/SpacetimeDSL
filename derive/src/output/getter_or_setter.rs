@@ -9,17 +9,17 @@ use {
     syn::Ident,
 };
 
-pub enum Accessor<'a> {
+pub enum GetterOrSetter<'a> {
     Getter(&'a Getter),
     MutGetter(&'a MutGetter),
     Setter(&'a Setter),
 }
 
-pub fn build(accessor: Accessor<'_>) -> TokenStream {
-    let accessor = accessor.definition();
-    let method = accessor.method_tokens();
+pub fn build(getter_or_setter: GetterOrSetter<'_>) -> TokenStream {
+    let definition = getter_or_setter.definition();
+    let method = definition.method_tokens();
     let doc_comment =
-        doc_comment::doc_comment_with_implementation(accessor.doc_comment, method.clone());
+        doc_comment::doc_comment_with_implementation(definition.doc_comment, method.clone());
 
     quote! {
         #[doc = #doc_comment]
@@ -27,7 +27,7 @@ pub fn build(accessor: Accessor<'_>) -> TokenStream {
     }
 }
 
-struct AccessorDefinition<'a> {
+struct GetterOrSetterDefinition<'a> {
     doc_comment: &'a str,
     method_visibility: TokenStream,
     method_name: &'a Ident,
@@ -36,10 +36,10 @@ struct AccessorDefinition<'a> {
     method_impl: &'a TokenStream,
 }
 
-impl<'a> Accessor<'a> {
-    fn definition(&self) -> AccessorDefinition<'a> {
+impl<'a> GetterOrSetter<'a> {
+    fn definition(&self) -> GetterOrSetterDefinition<'a> {
         match self {
-            Self::Getter(getter) => AccessorDefinition {
+            Self::Getter(getter) => GetterOrSetterDefinition {
                 doc_comment: &getter.doc_comment,
                 method_visibility: quote! { pub },
                 method_name: &getter.method_name,
@@ -47,7 +47,7 @@ impl<'a> Accessor<'a> {
                 return_type: &getter.return_type,
                 method_impl: &getter.method_impl,
             },
-            Self::MutGetter(mut_getter) => AccessorDefinition {
+            Self::MutGetter(mut_getter) => GetterOrSetterDefinition {
                 doc_comment: "",
                 method_visibility: mut_getter.method_visibility.to_token_stream(),
                 method_name: &mut_getter.method_name,
@@ -55,7 +55,7 @@ impl<'a> Accessor<'a> {
                 return_type: &mut_getter.return_type,
                 method_impl: &mut_getter.method_impl,
             },
-            Self::Setter(setter) => AccessorDefinition {
+            Self::Setter(setter) => GetterOrSetterDefinition {
                 doc_comment: &setter.doc_comment,
                 method_visibility: setter.method_visibility.to_token_stream(),
                 method_name: &setter.method_name,
@@ -67,7 +67,7 @@ impl<'a> Accessor<'a> {
     }
 }
 
-impl AccessorDefinition<'_> {
+impl GetterOrSetterDefinition<'_> {
     fn method_tokens(&self) -> TokenStream {
         let method_visibility = &self.method_visibility;
         let method_name = self.method_name;

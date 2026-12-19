@@ -27,7 +27,7 @@ See [`docs/MIGRATION.md`](docs/MIGRATION.md) for what changes when you upgrade t
 - [🎛️ Method Configuration](docs/DOCUMENTATION.md#method-configuration) — Explicit control over which operations are allowed on your tables.
 - [🚨 Rich Error Types](docs/DOCUMENTATION.md#error-handling) — Detailed error information beyond what **SpacetimeDB** provides.
 - [📊 Deletion Results](docs/DOCUMENTATION.md#deletionresult) — Complete audit trails for delete operations with cascade tracking.
-- [🔄 Automatic Accessors](docs/DOCUMENTATION.md#accessor-methods-getterssetters) — Generated getters, mut-getters and setters with visibility controls.
+- [🔄 Automatic Getters and Setters](docs/DOCUMENTATION.md#getters-and-setters) — Generated getters, mut-getters and setters with visibility controls.
 
 ### Additional Information
 

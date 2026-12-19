@@ -392,8 +392,8 @@ pub fn wrapper_trait(wrapped_type: &impl ToTokens) -> TokenStream {
     }
 }
 
-/// `use crate::spacetimedsl::Wrapper;`, the import every method body and every accessor
-/// opens with.
+/// `use crate::spacetimedsl::Wrapper;`, the import every method body and every getter and
+/// setter opens with.
 pub fn wrapper_trait_import() -> TokenStream {
     quote! {
         use crate::spacetimedsl::Wrapper;

@@ -314,8 +314,8 @@ fn self_referencing_cascade() {
 }
 
 #[test]
-fn restricted_accessor_visibility() {
-    snapshot_fixture("restricted_accessor_visibility");
+fn restricted_setter_and_mut_getter_visibility() {
+    snapshot_fixture("restricted_setter_and_mut_getter_visibility");
 }
 
 #[test]
@@ -626,7 +626,7 @@ fn snapshot_fixture(fixture_name: &str) {
 /// Each pass receives the item the previous pass echoed back, exactly as the compiler
 /// feeds one attribute macro's output into the next one. The second and later passes
 /// therefore see the `derive(SpacetimeDSL)` helper already present, which is what makes
-/// `first_dsl_attribute` false and suppresses the wrapper types and the accessors.
+/// `first_dsl_attribute` false and suppresses the wrapper types, getters and setters.
 fn expand_fixture(fixture_name: &str) -> Vec<FixtureExpansion> {
     let fixture = read_fixture(fixture_name);
     let fixture: syn::File = syn::parse_str(&fixture)
