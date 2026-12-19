@@ -14,7 +14,7 @@ use {
     },
     proc_macro2::Span,
     quote::ToTokens,
-    syn::{Error, Ident, Path, Type, Visibility, meta::ParseNestedMeta},
+    syn::{Error, Ident, LitStr, Path, Type, Visibility, meta::ParseNestedMeta},
 };
 
 /// Why a singleton is never soft-deletable, shared by the three shapes it is rejected in.
@@ -227,6 +227,31 @@ pub fn unknown_unique_index(unique_index_accessor: &Ident, declared_indices: &[&
         unique_index_accessor,
         format!(
             "No index of this table has the accessor `{unique_index_accessor}`! Its indices: {declared}."
+        ),
+    )
+}
+
+pub fn unique_index_with_string_literal(
+    literal: &LitStr,
+    accessor_to_write: Option<&Ident>,
+    declared_indices: &[&Ident],
+) -> Error {
+    let fix = match accessor_to_write {
+        Some(accessor) => format!("Write `unique_index(accessor = {accessor})`."),
+        None => {
+            let declared = match declared_indices.is_empty() {
+                true => "none".to_string(),
+                false => quoted_list(declared_indices),
+            };
+
+            format!("The accessors of this table's indices: {declared}.")
+        }
+    };
+
+    Error::new_spanned(
+        literal,
+        format!(
+            "`unique_index` takes the accessor of an index as an identifier, not a string such as its canonical name! {fix}"
         ),
     )
 }

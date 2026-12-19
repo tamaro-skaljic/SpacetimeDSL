@@ -1,0 +1,5 @@
+error: `unique_index` takes the accessor of an index as an identifier, not a string such as its canonical name! The accessors of this table's indices: `row_and_number`, `id`.
+  --> tests/ui/unique_index_name_with_string_literal.rs:11:29
+   |
+11 |         unique_index(name = "unique_seats"),
+   |                             ^^^^^^^^^^^^^^

@@ -25,7 +25,7 @@ use {
     },
     std::collections::{BTreeMap, BTreeSet},
     syn::{
-        Ident,
+        Ident, LitStr,
         meta::{ParseNestedMeta, parser},
         parse::Parser,
         spanned::Spanned,
@@ -62,6 +62,8 @@ pub fn try_parse(
         dsl_data.kind.singleton().is_some(),
     )?;
 
+    reject_unique_index_string_literals(&dsl_data.unique_index_string_literals, &table_args)?;
+
     if let SpacetimeDSLTableKind::Singleton(_) = dsl_data.kind {
         reject_unique_index_on_singleton(&dsl_data.unique_indices, &table_args)?;
     }
@@ -69,6 +71,44 @@ pub fn try_parse(
     reject_unknown_single_column_or_repeated_unique_indices(&dsl_data.unique_indices, &table_args)?;
 
     table::try_parse(input, dsl_data, &table_args, &column_args)
+}
+
+/// `unique_index(accessor = "...")` gives a string where `unique_index` takes an index's
+/// accessor. Its refusal names the accessor to write where the string is an index's canonical
+/// name or its accessor, and the accessors of the table's indices otherwise.
+fn reject_unique_index_string_literals(
+    string_literals: &[LitStr],
+    table_args: &TableArgs,
+) -> syn::Result<()> {
+    let Some(literal) = string_literals.first() else {
+        return Ok(());
+    };
+
+    let value = literal.value();
+
+    let accessor_to_write = table_args
+        .indices
+        .iter()
+        .find(|index| {
+            index.accessor == value
+                || index
+                    .canonical_name
+                    .as_ref()
+                    .is_some_and(|canonical_name| canonical_name.value() == value)
+        })
+        .map(|index| &index.accessor);
+
+    let declared_indices: Vec<&Ident> = table_args
+        .indices
+        .iter()
+        .map(|index| &index.accessor)
+        .collect();
+
+    Err(error::unique_index_with_string_literal(
+        literal,
+        accessor_to_write,
+        &declared_indices,
+    ))
 }
 
 /// A singleton holds exactly one row, so a declared unique index would be a second way to
@@ -163,6 +203,7 @@ struct ParsedDSLArguments {
     plural_accessor: Option<AccessorArgument>,
     table_selector: Option<Ident>,
     unique_indices: Vec<AccessorArgument>,
+    unique_index_string_literals: Vec<LitStr>,
     declared_hook_spans: BTreeMap<HookKind, Span>,
     update_method: Option<bool>,
     delete_method: Option<bool>,
@@ -180,6 +221,7 @@ fn parse_dsl_arguments(args: &proc_macro2::TokenStream) -> syn::Result<ParsedDSL
     let mut singleton_with_default: Option<Span> = None;
 
     let mut unique_indices = vec![];
+    let mut unique_index_string_literals = vec![];
 
     let mut hooks = None;
     let mut before_hooks = None;
@@ -229,7 +271,12 @@ fn parse_dsl_arguments(args: &proc_macro2::TokenStream) -> syn::Result<ParsedDSL
                 check_duplicate(&table_selector, &meta)?;
                 table_selector = Some(meta.value()?.parse()?);
             }
-            unique_index => unique_indices.push(try_parse_unique_index(meta)?),
+            unique_index => match try_parse_unique_index(meta)? {
+                ParsedUniqueIndex::Accessor(argument) => unique_indices.push(argument),
+                ParsedUniqueIndex::StringLiteral(literal) => {
+                    unique_index_string_literals.push(literal)
+                }
+            },
             hook => {
                 check_duplicate(&hooks, &meta)?;
                 hooks = Some(());
@@ -290,6 +337,7 @@ fn parse_dsl_arguments(args: &proc_macro2::TokenStream) -> syn::Result<ParsedDSL
         )?,
         table_selector,
         unique_indices,
+        unique_index_string_literals,
         declared_hook_spans,
         update_method,
         delete_method,
@@ -329,6 +377,7 @@ fn validate(parsed: ParsedDSLArguments, args: &proc_macro2::TokenStream) -> syn:
         plural_accessor: plural_accessor_argument,
         table_selector,
         unique_indices,
+        unique_index_string_literals,
         declared_hook_spans,
         update_method,
         delete_method,
@@ -415,6 +464,7 @@ fn validate(parsed: ParsedDSLArguments, args: &proc_macro2::TokenStream) -> syn:
         kind,
         table_selector,
         unique_indices,
+        unique_index_string_literals,
         declared_hooks: declared_hook_spans.into_keys().collect(),
         update_method,
         delete_method,
@@ -428,6 +478,9 @@ pub struct DSLData {
     /// `table = <accessor>`: the `#[table]` attribute this `#[dsl]` belongs to.
     table_selector: Option<Ident>,
     unique_indices: Vec<AccessorArgument>,
+    /// `unique_index(accessor = "...")`: strings, which `try_parse` refuses once it knows the
+    /// table's indices.
+    unique_index_string_literals: Vec<LitStr>,
     declared_hooks: BTreeSet<HookKind>,
     update_method: Option<bool>,
     delete_method: Option<bool>,
@@ -436,9 +489,10 @@ pub struct DSLData {
 }
 
 /// Parses `unique_index(accessor = ...)`, or its deprecated form `unique_index(name = ...)`.
-fn try_parse_unique_index(meta: ParseNestedMeta<'_>) -> syn::Result<AccessorArgument> {
+fn try_parse_unique_index(meta: ParseNestedMeta<'_>) -> syn::Result<ParsedUniqueIndex> {
     let mut accessor_argument: Option<AccessorArgument> = None;
     let mut name_argument: Option<AccessorArgument> = None;
+    let mut string_literal: Option<LitStr> = None;
 
     // `ParseNestedMeta::parse_nested_meta` refuses an empty list without naming the accessor
     // it lacks, so an empty list is only consumed, and gets the refusal below.
@@ -450,25 +504,58 @@ fn try_parse_unique_index(meta: ParseNestedMeta<'_>) -> syn::Result<AccessorArgu
             // Apart from `match_meta!`, for the reason `parse_dsl_arguments` gives.
             if meta.path == sym::name {
                 check_duplicate(&name_argument, &meta)?;
-                name_argument = Some(AccessorArgument::try_parse_deprecated(
-                    &meta,
-                    &sym::accessor,
-                )?);
+
+                match try_parse_string_literal(&meta)? {
+                    Some(literal) => string_literal = Some(literal),
+                    None => {
+                        name_argument = Some(AccessorArgument::try_parse_deprecated(
+                            &meta,
+                            &sym::accessor,
+                        )?)
+                    }
+                }
+
                 return Ok(());
             }
 
             match_meta!(match meta {
                 sym::accessor => {
                     check_duplicate(&accessor_argument, &meta)?;
-                    accessor_argument = Some(AccessorArgument::try_parse(&meta)?);
+
+                    match try_parse_string_literal(&meta)? {
+                        Some(literal) => string_literal = Some(literal),
+                        None => accessor_argument = Some(AccessorArgument::try_parse(&meta)?),
+                    }
                 }
             });
             Ok(())
         })?;
     }
 
+    if let Some(literal) = string_literal {
+        return Ok(ParsedUniqueIndex::StringLiteral(literal));
+    }
+
     accessor::try_to_take_either(accessor_argument, name_argument)?
+        .map(ParsedUniqueIndex::Accessor)
         .ok_or_else(|| error::missing_unique_index_accessor(&meta))
+}
+
+/// What `unique_index(...)` gives: an index's accessor, or a string, such as its canonical
+/// name, which `try_parse` refuses once it knows the table's indices, so that the refusal can
+/// name the accessor to write.
+enum ParsedUniqueIndex {
+    Accessor(AccessorArgument),
+    StringLiteral(LitStr),
+}
+
+/// The string that `meta` gives as its value, or `None` for any other value.
+fn try_parse_string_literal(meta: &ParseNestedMeta<'_>) -> syn::Result<Option<LitStr>> {
+    if !(meta.input.peek(syn::Token![=]) && meta.input.peek2(LitStr)) {
+        return Ok(None);
+    }
+
+    Ok(Some(meta.value()?.parse()?))
 }
 
 /// Whether the list that `meta` holds is `()`, looked at without consuming it.
