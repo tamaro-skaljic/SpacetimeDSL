@@ -73,11 +73,14 @@ jobs:
           done
 
       - name: Build & test SpacetimeDSL
-        # Both suites come from `x.sh`, so CI runs exactly what a developer runs.
+        # Both suites come from `x.sh`, so CI runs exactly what a developer runs. This end-to-end
+        # branch runs the runtime groups natively rather than every unit test: the compile tests'
+        # recorded diagnostics name SpacetimeDB's sources as published on crates.io, while this
+        # branch builds them from git.
         run: |
           spacetime start &
 
-          ./x.sh unit-test
+          ./x.sh native-test
 
           ./x.sh test
 

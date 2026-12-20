@@ -111,7 +111,7 @@ param(
     [Parameter(Position=0)]
     [ArgumentCompleter({
         param($commandName, $parameterName, $wordToComplete)
-        "test", "unit-test", "format", "lint", "debug", "loc" | Where-Object { $_ -like "$wordToComplete*" }
+        "test", "unit-test", "native-test", "format", "lint", "debug", "loc" | Where-Object { $_ -like "$wordToComplete*" }
     })]
     [string]$Command
 )
@@ -293,6 +293,17 @@ generate_unit_test() {
     cmd_native "$shell" "cargo test -p spacetimedsl-compile-tests"
     cmd_echo "$shell"
     echo
+    cmd_echo "$shell" "Running the runtime groups natively, each in a database of its own..."
+    cmd_echo "$shell"
+    cmd_native "$shell" "cargo test -p spacetimedsl_test"
+    switch_case_end "$shell"
+    echo
+}
+
+generate_native_test() {
+    local shell="$1"
+
+    switch_case "$shell" "native-test"
     cmd_echo "$shell" "Running the runtime groups natively, each in a database of its own..."
     cmd_echo "$shell"
     cmd_native "$shell" "cargo test -p spacetimedsl_test"
@@ -495,15 +506,16 @@ generate_usage() {
     local shell="$1"
 
     switch_default "$shell"
-    cmd_echo "$shell" "Usage: $(script_usage "$shell") {test|unit-test|format|lint|debug|loc}"
+    cmd_echo "$shell" "Usage: $(script_usage "$shell") {test|unit-test|native-test|format|lint|debug|loc}"
     cmd_echo "$shell"
     cmd_echo "$shell" "Commands:"
-    cmd_echo "$shell" "  test      - Publish and test the 'test' module (fails unless its logs show success), then publish 'blackholio'"
-    cmd_echo "$shell" "  unit-test - Run the snapshot and compile tests of the generator, and the runtime groups natively"
-    cmd_echo "$shell" "  format    - Format the code and apply clippy fixes"
-    cmd_echo "$shell" "  lint      - Check formatting and fail on any clippy warning, as CI does"
-    cmd_echo "$shell" "  debug     - Expand macros and generate AST output"
-    cmd_echo "$shell" "  loc       - Count lines of Rust code grouped by directory"
+    cmd_echo "$shell" "  test        - Publish and test the 'test' module (fails unless its logs show success), then publish 'blackholio'"
+    cmd_echo "$shell" "  unit-test   - Run the snapshot and compile tests of the generator, and the runtime groups natively"
+    cmd_echo "$shell" "  native-test - Run the runtime groups natively, the last part of unit-test"
+    cmd_echo "$shell" "  format      - Format the code and apply clippy fixes"
+    cmd_echo "$shell" "  lint        - Check formatting and fail on any clippy warning, as CI does"
+    cmd_echo "$shell" "  debug       - Expand macros and generate AST output"
+    cmd_echo "$shell" "  loc         - Count lines of Rust code grouped by directory"
     echo "        exit 1"
     switch_case_end "$shell"
 }
@@ -516,6 +528,7 @@ generate() {
     switch_start "$shell"
     generate_test "$shell"
     generate_unit_test "$shell"
+    generate_native_test "$shell"
     generate_format "$shell"
     generate_lint "$shell"
     generate_debug "$shell"

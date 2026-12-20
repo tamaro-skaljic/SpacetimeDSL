@@ -8,7 +8,7 @@ param(
     [Parameter(Position=0)]
     [ArgumentCompleter({
         param($commandName, $parameterName, $wordToComplete)
-        "test", "unit-test", "format", "lint", "debug", "loc" | Where-Object { $_ -like "$wordToComplete*" }
+        "test", "unit-test", "native-test", "format", "lint", "debug", "loc" | Where-Object { $_ -like "$wordToComplete*" }
     })]
     [string]$Command
 )
@@ -117,6 +117,13 @@ switch ($Command) {
         if ($LASTEXITCODE -ne 0) { throw "'cargo test -p spacetimedsl_test' failed with exit code $LASTEXITCODE." }
     }
 
+    "native-test" {
+        Write-Output "Running the runtime groups natively, each in a database of its own..."
+        Write-Output ""
+        cargo test -p spacetimedsl_test
+        if ($LASTEXITCODE -ne 0) { throw "'cargo test -p spacetimedsl_test' failed with exit code $LASTEXITCODE." }
+    }
+
     "format" {
         cargo +nightly fmt --all -- --config imports_granularity=One,group_imports=One
         if ($LASTEXITCODE -ne 0) { throw "'cargo +nightly fmt --all -- --config imports_granularity=One,group_imports=One' failed with exit code $LASTEXITCODE." }
@@ -216,15 +223,16 @@ switch ($Command) {
     }
 
     default {
-        Write-Output "Usage: .\x.ps1 {test|unit-test|format|lint|debug|loc}"
+        Write-Output "Usage: .\x.ps1 {test|unit-test|native-test|format|lint|debug|loc}"
         Write-Output ""
         Write-Output "Commands:"
-        Write-Output "  test      - Publish and test the 'test' module (fails unless its logs show success), then publish 'blackholio'"
-        Write-Output "  unit-test - Run the snapshot and compile tests of the generator, and the runtime groups natively"
-        Write-Output "  format    - Format the code and apply clippy fixes"
-        Write-Output "  lint      - Check formatting and fail on any clippy warning, as CI does"
-        Write-Output "  debug     - Expand macros and generate AST output"
-        Write-Output "  loc       - Count lines of Rust code grouped by directory"
+        Write-Output "  test        - Publish and test the 'test' module (fails unless its logs show success), then publish 'blackholio'"
+        Write-Output "  unit-test   - Run the snapshot and compile tests of the generator, and the runtime groups natively"
+        Write-Output "  native-test - Run the runtime groups natively, the last part of unit-test"
+        Write-Output "  format      - Format the code and apply clippy fixes"
+        Write-Output "  lint        - Check formatting and fail on any clippy warning, as CI does"
+        Write-Output "  debug       - Expand macros and generate AST output"
+        Write-Output "  loc         - Count lines of Rust code grouped by directory"
         exit 1
     }
 }

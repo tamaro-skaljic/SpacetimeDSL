@@ -84,6 +84,12 @@ case "${1:-}" in
         cargo test -p spacetimedsl_test
         ;;
 
+    native-test)
+        echo "Running the runtime groups natively, each in a database of its own..."
+        echo
+        cargo test -p spacetimedsl_test
+        ;;
+
     format)
         cargo +nightly fmt --all -- --config imports_granularity=One,group_imports=One
 
@@ -157,15 +163,16 @@ case "${1:-}" in
         ;;
 
     *)
-        echo "Usage: ./x.sh {test|unit-test|format|lint|debug|loc}"
+        echo "Usage: ./x.sh {test|unit-test|native-test|format|lint|debug|loc}"
         echo
         echo "Commands:"
-        echo "  test      - Publish and test the 'test' module (fails unless its logs show success), then publish 'blackholio'"
-        echo "  unit-test - Run the snapshot and compile tests of the generator, and the runtime groups natively"
-        echo "  format    - Format the code and apply clippy fixes"
-        echo "  lint      - Check formatting and fail on any clippy warning, as CI does"
-        echo "  debug     - Expand macros and generate AST output"
-        echo "  loc       - Count lines of Rust code grouped by directory"
+        echo "  test        - Publish and test the 'test' module (fails unless its logs show success), then publish 'blackholio'"
+        echo "  unit-test   - Run the snapshot and compile tests of the generator, and the runtime groups natively"
+        echo "  native-test - Run the runtime groups natively, the last part of unit-test"
+        echo "  format      - Format the code and apply clippy fixes"
+        echo "  lint        - Check formatting and fail on any clippy warning, as CI does"
+        echo "  debug       - Expand macros and generate AST output"
+        echo "  loc         - Count lines of Rust code grouped by directory"
         exit 1
         ;;
 esac
