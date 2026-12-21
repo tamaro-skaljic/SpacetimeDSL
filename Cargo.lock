@@ -2818,6 +2818,13 @@ dependencies = [
 ]
 
 [[package]]
+name = "spacetimedsl_test_receiver"
+version = "0.30.0"
+dependencies = [
+ "spacetimedb",
+]
+
+[[package]]
 name = "spin"
 version = "0.9.9"
 source = "registry+https://github.com/rust-lang/crates.io-index"

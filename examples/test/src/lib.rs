@@ -36,6 +36,9 @@ pub mod singleton_with_foreign_key_test;
 pub mod soft_deletion;
 pub mod string_reference_test;
 pub mod table_level_index_foreign_key_test;
+/// The bindings of the receiver module, which the outbox of the test module sends to, from
+/// `./x.sh bindings`.
+pub mod test_receiver;
 pub mod timestamp_helper_test;
 pub mod unique_constraint_message_test;
 pub mod unique_hash_multi_column_index_test;

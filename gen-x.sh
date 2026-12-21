@@ -111,7 +111,7 @@ param(
     [Parameter(Position=0)]
     [ArgumentCompleter({
         param($commandName, $parameterName, $wordToComplete)
-        "test", "unit-test", "format", "lint", "debug", "loc" | Where-Object { $_ -like "$wordToComplete*" }
+        "test", "unit-test", "bindings", "format", "lint", "debug", "loc" | Where-Object { $_ -like "$wordToComplete*" }
     })]
     [string]$Command
 )
@@ -296,6 +296,22 @@ generate_unit_test() {
     cmd_echo "$shell" "Running the runtime groups natively, each in a database of its own..."
     cmd_echo "$shell"
     cmd_native "$shell" "cargo test -p spacetimedsl_test"
+    switch_case_end "$shell"
+    echo
+}
+
+# The test module's outbox compiles against the bindings of the module it sends to, which
+# SpacetimeDB's CLI generates from that module. They are committed, so that a build needs no
+# CLI: run this after a change of the receiver module.
+generate_bindings() {
+    local shell="$1"
+
+    switch_case "$shell" "bindings"
+    if [ "$shell" = "bash" ]; then
+        cmd_native "$shell" "spacetime generate --lang rust --bindings module --module-path examples/test-receiver --out-dir examples/test/src/test_receiver"
+    else
+        cmd_native "$shell" "spacetime generate --lang rust --bindings module --module-path examples\\test-receiver --out-dir examples\\test\\src\\test_receiver"
+    fi
     switch_case_end "$shell"
     echo
 }
@@ -495,11 +511,12 @@ generate_usage() {
     local shell="$1"
 
     switch_default "$shell"
-    cmd_echo "$shell" "Usage: $(script_usage "$shell") {test|unit-test|format|lint|debug|loc}"
+    cmd_echo "$shell" "Usage: $(script_usage "$shell") {test|unit-test|bindings|format|lint|debug|loc}"
     cmd_echo "$shell"
     cmd_echo "$shell" "Commands:"
     cmd_echo "$shell" "  test      - Publish and test the 'test' module (fails unless its logs show success), then publish 'blackholio'"
     cmd_echo "$shell" "  unit-test - Run the snapshot and compile tests of the generator, and the runtime groups natively"
+    cmd_echo "$shell" "  bindings  - Regenerate the test module's bindings of the receiver module, which its outbox sends to"
     cmd_echo "$shell" "  format    - Format the code and apply clippy fixes"
     cmd_echo "$shell" "  lint      - Check formatting and fail on any clippy warning, as CI does"
     cmd_echo "$shell" "  debug     - Expand macros and generate AST output"
@@ -516,6 +533,7 @@ generate() {
     switch_start "$shell"
     generate_test "$shell"
     generate_unit_test "$shell"
+    generate_bindings "$shell"
     generate_format "$shell"
     generate_lint "$shell"
     generate_debug "$shell"

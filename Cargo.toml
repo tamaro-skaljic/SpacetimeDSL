@@ -25,6 +25,7 @@ members = [
     "derive-input",
     "derive",
     "examples/test",
+    "examples/test-receiver",
     "examples/blackholio",
 ]
 

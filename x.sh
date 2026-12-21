@@ -84,6 +84,10 @@ case "${1:-}" in
         cargo test -p spacetimedsl_test
         ;;
 
+    bindings)
+        spacetime generate --lang rust --bindings module --module-path examples/test-receiver --out-dir examples/test/src/test_receiver
+        ;;
+
     format)
         cargo +nightly fmt --all -- --config imports_granularity=One,group_imports=One
 
@@ -157,11 +161,12 @@ case "${1:-}" in
         ;;
 
     *)
-        echo "Usage: ./x.sh {test|unit-test|format|lint|debug|loc}"
+        echo "Usage: ./x.sh {test|unit-test|bindings|format|lint|debug|loc}"
         echo
         echo "Commands:"
         echo "  test      - Publish and test the 'test' module (fails unless its logs show success), then publish 'blackholio'"
         echo "  unit-test - Run the snapshot and compile tests of the generator, and the runtime groups natively"
+        echo "  bindings  - Regenerate the test module's bindings of the receiver module, which its outbox sends to"
         echo "  format    - Format the code and apply clippy fixes"
         echo "  lint      - Check formatting and fail on any clippy warning, as CI does"
         echo "  debug     - Expand macros and generate AST output"
