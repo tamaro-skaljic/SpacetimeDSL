@@ -46,9 +46,10 @@ The first spec decided that `spacetimedsl_derive-input` leaves out the table arg
   - On `ReducerContext`, `ctx.files()` creates, copies, deletes and resolves files. On the view contexts, it only resolves them.
   - A `FileId` grants nothing, while a `FileRef` is a read capability. Both are indexable.
   - The lifecycle reducers `allow_file_upload` and `allow_file_delete` decide uploads and deletions over HTTP.
-  - SpacetimeDSL requires `#[create_wrapper]` on key and index columns. It implements `Default`, which `FileRef` lacks, as `Uuid` does. A `#[unique]` column of type `FileRef` fails inside the expansion.
-  - SpacetimeDSL's error messages print lookup values through `Display`, and the `Display` of a `FileRef` prints its read secret.
-  - In `TestContext`, the file syscalls are stubs that fail, so only a server tests files.
+  - SpacetimeDSL requires a wrapper on primary keys, foreign keys and `#[auto_gen]` columns. A created wrapper implements `Default`, which `FileRef` lacks, as `Uuid` does. A `#[unique]` or indexed `FileRef` column needs no wrapper and works.
+  - SpacetimeDSL's error messages print lookup values through `Display`, and the `Display` of a `FileRef` prints its read secret, while its `Debug` hides it.
+  - In every native build, the file syscalls are stubs that fail, and `id`, `reference` and `metadata` panic, so only a server tests files.
+  - The [design of the file storage spec](specs/2026-12-21-file-storage-design.md) holds the rest, with its spike.
 
 ### Migrations
 
