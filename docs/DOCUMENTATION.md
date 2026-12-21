@@ -600,6 +600,73 @@ A `FileRef` in a public table gives every subscriber the capability to read its 
 
 Prefer `FileId` for keys: a `FileRef` orders by its secret, so a btree range over a `FileRef` column doesn't follow the files' ids, and it carries its read capability wherever the key goes, such as into the foreign keys of other tables.
 
+### Migrations
+
+**SpacetimeDSL** takes no part in a [manual migration](https://spacetimedb.com/docs/databases/manual-migrations), whose page says how **SpacetimeDB** runs it and how `spacetime migrate generate` writes it. The migration reads the old tables through `ctx.dropped` and writes the new ones through `ctx.db`, **SpacetimeDB**'s own API:
+
+- `dsl(ctx)` doesn't take a `MigrationContext`. So no hook runs, and **SpacetimeDSL** checks no foreign key, unique multi-column index or disallowed value, while **SpacetimeDB**'s own unique constraints hold.
+- The rows keep the values that the migration gives them, their ids and timestamps included.
+
+A `#[dsl]` table keeps columns such as its id and its timestamps private, which `migrate.rs`, in `src/migration`, can't set. So the table's own module builds its rows, through a constructor that the migration calls. A table in the crate root needs none, since every module of the crate sees its private fields.
+
+#### Example
+
+A `player` table whose `level` grows from `u8` to `u16`, which no automatic migration does:
+
+```rust
+// src/player.rs, the table's own module
+#[spacetimedsl::dsl(plural_accessor = players, method(update = true, delete = true))]
+#[spacetimedb::table(accessor = player, public)]
+pub struct Player {
+    #[primary_key]
+    #[auto_inc]
+    #[create_wrapper]
+    id: u64,
+
+    pub name: String,
+
+    pub level: u16,
+
+    created_at: Timestamp,
+
+    modified_at: Option<Timestamp>,
+}
+
+impl Player {
+    /// The row as a migration writes it, with the id and the timestamps of the old one.
+    pub(crate) fn migrated(
+        id: u64,
+        name: String,
+        level: u16,
+        created_at: Timestamp,
+        modified_at: Option<Timestamp>,
+    ) -> Self {
+        Self { id, name, level, created_at, modified_at }
+    }
+}
+```
+
+```rust
+// src/migration/migration_<hash>/migrate.rs, which `spacetime migrate generate` wrote
+use super::Dropped;
+use crate::player::{Player, player};
+use spacetimedb::{MigrationContext, Table};
+
+pub(super) fn migrate(ctx: &MigrationContext<Dropped>) -> Result<(), String> {
+    for old in ctx.dropped.player().iter() {
+        ctx.db.player().insert(Player::migrated(
+            old.id,
+            old.name,
+            u16::from(old.level),
+            old.created_at,
+            old.modified_at,
+        ));
+    }
+
+    Ok(())
+}
+```
+
 ### Module Unit Testing
 
 **SpacetimeDB**'s `TestContext` runs a module's code natively, with `cargo test` and without a server, each test context with a database of its own. It comes with **SpacetimeDB**'s feature `test-utils`, at the version that **SpacetimeDSL** requires, as a dev-dependency, so that the module's `wasm32` build doesn't get it:
@@ -728,16 +795,29 @@ fn helper(dsl: &DSL<'_, ReducerContext>) -> Result<(), SpacetimeDSLError> {
 }
 ```
 
-Trait-bound signature (when needed for more than one context - e.g. a helper used by both a reducer and a view):
+Trait-bound signatures, for a helper that more than one context calls. A helper that writes, such as one that a reducer and a procedure's transaction share, takes the `DSL` of any `WriteContext`:
 
 ```rust
-fn helper<T: ReadContext>(dsl: &DSL<'_, T>) -> Result<(), SpacetimeDSLError> {
+fn helper<T: WriteContext>(dsl: &DSL<'_, T>) -> Result<(), SpacetimeDSLError> {
     // ...
     Ok(())
 }
 ```
 
-`WriteContext` is for write operations (reducers). `ReadContext` is for read-only operations (views). Just know they exist for generic helper signatures.
+A helper that only reads, such as one that a reducer and a view share, takes the `ReadOnlyDSL` of any `ReadContext`, which a reducer builds from its `DSL`:
+
+```rust
+fn helper<T: ReadContext>(dsl: &ReadOnlyDSL<'_, T>) -> Result<(), SpacetimeDSLError> {
+    // ...
+    Ok(())
+}
+
+// In a reducer:
+helper(&ReadOnlyDSL::from(&dsl))?;
+
+// In a view:
+helper(&read_only_dsl(ctx))?;
+```
 
 ### Method Configuration
 

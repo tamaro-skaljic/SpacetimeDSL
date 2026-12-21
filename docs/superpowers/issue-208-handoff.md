@@ -38,20 +38,9 @@ The first spec decided that `spacetimedsl_derive-input` leaves out the table arg
 
 ### Migrations
 
-- **The floor:** a migration writes `#[dsl]` rows, with their ids and timestamps, and `dsl(ctx)` works on `MigrationContext`.
-- **Above the floor, for later:** [#215](https://github.com/tamaro-skaljic/SpacetimeDSL/issues/215), hooks and integrity checks while a migration writes rows.
-- **Found in 2.19.0:**
-  - `#[spacetimedb::migration(function = ..., hash = ...)] mod dropped { ... }` declares the old tables.
-  - The function gets a `&MigrationContext<Dropped>`. Its `db` holds the new tables, and its `dropped` the old ones.
-  - The migration runs once, in the transaction of the publish. An `Err` or a panic aborts the publish.
-  - `spacetime migrate generate` writes `mod dropped` from the database's schema, as plain `#[spacetimedb::table]` structs with `pub` fields. So `#[dsl]` never meets a dropped table.
-  - A migration can't write `#[dsl]` rows today, for two reasons:
-    - Their ids and timestamps are private columns, so a migration in another module can't build the struct.
-    - `create_*` gives the ids and timestamps new values rather than keeping the old ones.
-  - `dsl(ctx)` needs `T: WriteContext`, which requires `spacetimedb::CtxDbWrite`. `MigrationContext` doesn't implement it, and the orphan rule keeps SpacetimeDSL from adding it.
-  - There are two ways out: a pull request to SpacetimeDB, or a trait of SpacetimeDSL's own in place of `CtxDbWrite`.
-  - `TestContext` runs no migration.
-  - `GetFiles`, which the file storage spec made a supertrait of `WriteContext`, gives a `Files` that only a `ReducerContext` builds, so a `MigrationContext` can't implement it: this spec decides how its `dsl(ctx)` relates to `WriteContext` (round 15, `1 a`).
+- **The floor, as [its spec](specs/2026-12-21-migrations-design.md) settles it:** **SpacetimeDSL** stays out of a migration's way, and the guide's section [Migrations](../DOCUMENTATION.md#migrations) says so, linking **SpacetimeDB**'s docs, since convenience has no place in production data migrations (round 16). A migration writes the rows of a `#[dsl]` table, with their ids and timestamps, through **SpacetimeDB**'s API and a constructor in the table's own module.
+- **Not planned:** [#215](https://github.com/tamaro-skaljic/SpacetimeDSL/issues/215), hooks and integrity checks while a migration writes rows (round 17, `3 a`).
+- **The facts found** stand in [the spec](specs/2026-12-21-migrations-design.md#facts-found). A `MigrationContext` is no `WriteContext`, which keeps `GetFiles`, and `dsl(ctx)` doesn't take it.
 
 ## SpacetimeDB's Side
 

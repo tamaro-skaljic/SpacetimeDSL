@@ -32,6 +32,7 @@ See [`docs/MIGRATION.md`](docs/MIGRATION.md) for what changes when you upgrade t
 - [🌍 Typed Environment Variables](docs/DOCUMENTATION.md#typed-environment-variables) — Read **SpacetimeDB**'s typed environment variables in hooks, through `dsl.ctx().env()`.
 - [📮 Outboxes](docs/DOCUMENTATION.md#outboxes) — Send rows to a reducer of another module through `send_*`, with hooks around it.
 - [📁 File Storage](docs/DOCUMENTATION.md#file-storage) — Keep `FileId` and `FileRef` columns and keys in `#[dsl]` tables, and reach the files in hooks through `dsl.ctx().files()`.
+- [🚚 Migrations](docs/DOCUMENTATION.md#migrations) — Migrate `#[dsl]` tables through **SpacetimeDB**'s manual migrations, which **SpacetimeDSL** stays out of.
 
 ### Additional Information
 
