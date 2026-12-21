@@ -141,7 +141,7 @@ fn reject_soft_deletion_on_singleton(
 }
 
 /// Which role a column's name or attribute claims, if any.
-pub(crate) fn claimed_kind(field: &SatsField<'_>) -> syn::Result<Option<SoftDeleteMarkerKind>> {
+pub fn claimed_kind(field: &SatsField<'_>) -> syn::Result<Option<SoftDeleteMarkerKind>> {
     let column_name = field.name.as_ref().expect("should have a name");
 
     let has_attribute = field

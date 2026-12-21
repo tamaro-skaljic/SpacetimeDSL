@@ -1,5 +1,6 @@
 //! An outbox takes no foreign key: a `before(send)` hook checks a row that a message refers
-//! to.
+//! to. The `#[referenced_by]` of `note`, which the fix removes too, reports the gate error of the
+//! rejected `greeting` table.
 
 ::spacetimedsl::spacetimedsl!();
 
@@ -13,6 +14,7 @@ pub mod note {
         #[primary_key]
         #[auto_inc]
         #[create_wrapper]
+        #[referenced_by(path = crate::greeting, table = greeting)]
         id: u64,
 
         text: String,

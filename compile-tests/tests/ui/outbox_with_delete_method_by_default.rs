@@ -1,5 +1,5 @@
 //! An outbox's rows are only inserted, so leaving `delete` to its default, `true`, is
-//! refused, rather than failing inside the expansion.
+//! refused.
 
 ::spacetimedsl::spacetimedsl!();
 

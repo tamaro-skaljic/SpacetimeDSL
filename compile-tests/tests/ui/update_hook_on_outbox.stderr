@@ -1,0 +1,5 @@
+error: The `greeting` table is an outbox, whose rows are only inserted, through `send_greeting`, so it takes no `before(update)` hook: remove it from `hook(...)`
+  --> tests/ui/update_hook_on_outbox.rs:13:21
+   |
+13 |         hook(before(update)),
+   |                     ^^^^^^

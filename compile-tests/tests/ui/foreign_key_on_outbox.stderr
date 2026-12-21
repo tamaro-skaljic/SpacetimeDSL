@@ -1,5 +1,18 @@
-error: The `greeting` table is an outbox, which takes no foreign key: remove `#[foreign_key(...)]`, and check the row that a message refers to in a `before(send)` hook
-  --> tests/ui/foreign_key_on_outbox.rs:37:9
+error: The `greeting` table is an outbox, which takes no foreign key: remove `#[foreign_key(...)]` and the `#[referenced_by]` that names the `greeting` table on the `note` table in `crate::note`, and check the row that a message refers to in a `before(send)` hook
+  --> tests/ui/foreign_key_on_outbox.rs:39:9
    |
-37 |         #[foreign_key(path = crate::note, table = note, column = id)]
+39 |         #[foreign_key(path = crate::note, table = note, column = id)]
    |         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+error[E0277]: the `greeting` table can't reference the `note` table, because the `greeting` table has no accepted `#[spacetimedsl::dsl]`
+  --> tests/ui/foreign_key_on_outbox.rs:17:57
+   |
+17 |         #[referenced_by(path = crate::greeting, table = greeting)]
+   |                                                         ^^^^^^^^ fix the `#[spacetimedsl::dsl]` of the `greeting` table first, or add one
+   |
+help: the trait `GreetingTableIsAccepted` is not implemented for `greeting::greeting__TableHandle`
+  --> tests/ui/foreign_key_on_outbox.rs:26:5
+   |
+26 |     #[spacetimedb::table(accessor = greeting, outbox(crate::test_receiver::receive_greeting))]
+   |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+   = note: this error originates in the attribute macro `spacetimedb::table` (in Nightly builds, run with -Z macro-backtrace for more info)

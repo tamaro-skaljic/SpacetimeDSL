@@ -49,16 +49,19 @@ impl ReferencingTable {
     /// The table that one `#[referenced_by(path = ..., table = ...)]` attribute names.
     pub(crate) fn try_parse_attribute(attr: &Attribute) -> syn::Result<ReferencingTable> {
         let mut path_value: Option<Path> = None;
+
         let mut table_accessor: Option<Ident> = None;
 
         attr.parse_nested_meta(|meta| {
             match_meta!(match meta {
                 path => {
                     check_duplicate(&path_value, &meta)?;
+
                     path_value = Some(meta.value()?.parse()?);
                 }
                 table => {
                     check_duplicate(&table_accessor, &meta)?;
+
                     table_accessor = Some(meta.value()?.parse()?);
                 }
             });

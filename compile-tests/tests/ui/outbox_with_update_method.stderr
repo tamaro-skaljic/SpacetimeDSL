@@ -1,4 +1,4 @@
-error: The `greeting` table is an outbox, whose rows SpacetimeDB only inserts: write `#[dsl(method(update = false, delete = false))]`
+error: The `greeting` table is an outbox, whose rows are only inserted, through `send_greeting`: write `#[dsl(method(update = false, delete = false))]`
   --> tests/ui/outbox_with_update_method.rs:11:9
    |
 11 |         method(update = true, delete = false),

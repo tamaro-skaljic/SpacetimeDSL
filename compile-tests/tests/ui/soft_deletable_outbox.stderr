@@ -1,4 +1,4 @@
-error: The `greeting` table is an outbox, whose rows SpacetimeDB only inserts, so it can't be soft-deletable: remove `soft_delete` from `#[dsl(method(...))]`
+error: The `greeting` table is an outbox, whose rows are only inserted, through `send_greeting`, so it can't be soft-deletable: remove `soft_delete` from `#[dsl(method(...))]`
   --> tests/ui/soft_deletable_outbox.rs:11:48
    |
 11 |         method(update = false, delete = false, soft_delete = true),

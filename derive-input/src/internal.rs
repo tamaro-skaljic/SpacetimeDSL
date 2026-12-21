@@ -82,7 +82,55 @@ pub fn try_parse(
         None => dsl::outbox::reject_send_hooks(&dsl_data)?,
     }
 
+    reject_hooks_without_their_methods(&dsl_data)?;
+
     table::try_parse(input, dsl_data, &table_args, &column_args)
+}
+
+/// Refuses a hook whose write the table doesn't perform. It runs after the refusals of an outbox,
+/// which refuse every hook but the send hooks, so that an outbox's hook of another write gets the
+/// outbox's refusal rather than one that asks to enable its method.
+fn reject_hooks_without_their_methods(dsl_data: &DSLData) -> syn::Result<()> {
+    let declared_hook_span = |kind| dsl_data.declared_hook_spans.get(&kind).copied();
+
+    if !dsl_data.update_method.unwrap_or(true) {
+        if let Some(span) = declared_hook_span(HookKind::BEFORE_UPDATE) {
+            return Err(error::before_update_hook_without_update_method(span));
+        }
+        if let Some(span) = declared_hook_span(HookKind::AFTER_UPDATE) {
+            return Err(error::after_update_hook_without_update_method(span));
+        }
+    }
+
+    if !dsl_data.delete_method.unwrap_or(true) {
+        if let Some(span) = declared_hook_span(HookKind::BEFORE_DELETE) {
+            return Err(error::before_delete_hook_without_delete_method(span));
+        }
+
+        if let Some(span) = declared_hook_span(HookKind::AFTER_DELETE) {
+            return Err(error::after_delete_hook_without_delete_method(span));
+        }
+    }
+
+    if !dsl_data
+        .soft_delete_method
+        .as_ref()
+        .is_some_and(SoftDeleteMethodArgument::is_enabled)
+    {
+        if let Some(span) = declared_hook_span(HookKind::BEFORE_SOFT_DELETE) {
+            return Err(error::before_soft_delete_hook_on_table_not_soft_deletable(
+                span,
+            ));
+        }
+
+        if let Some(span) = declared_hook_span(HookKind::AFTER_SOFT_DELETE) {
+            return Err(error::after_soft_delete_hook_on_table_not_soft_deletable(
+                span,
+            ));
+        }
+    }
+
+    Ok(())
 }
 
 /// `unique_index(accessor = "...")` gives a string where `unique_index` takes an index's
@@ -271,7 +319,7 @@ fn parse_dsl_arguments(args: &proc_macro2::TokenStream) -> syn::Result<ParsedDSL
     let mut plural_accessor_argument: Option<AccessorArgument> = None;
     let mut plural_name_argument: Option<AccessorArgument> = None;
     let mut table_selector: Option<Ident> = None;
-    let mut is_singleton: Option<Span> = None;
+    let mut singleton_span: Option<Span> = None;
     let mut singleton_with_default: Option<Span> = None;
 
     let mut unique_indices = vec![];
@@ -282,7 +330,7 @@ fn parse_dsl_arguments(args: &proc_macro2::TokenStream) -> syn::Result<ParsedDSL
     let mut after_hooks = None;
     let mut declared_hook_spans = BTreeMap::new();
 
-    let mut methods: Option<Span> = None;
+    let mut method_span: Option<Span> = None;
     let mut update_method = None;
     let mut delete_method = None;
     let mut soft_delete_method: Option<SoftDeleteMethodArgument> = None;
@@ -301,8 +349,9 @@ fn parse_dsl_arguments(args: &proc_macro2::TokenStream) -> syn::Result<ParsedDSL
 
         match_meta!(match meta {
             singleton => {
-                check_duplicate(&is_singleton, &meta)?;
-                is_singleton = Some(meta.path.span());
+                check_duplicate(&singleton_span, &meta)?;
+
+                singleton_span = Some(meta.path.span());
 
                 // `#[dsl(singleton)]` carries no list, `#[dsl(singleton(with_default))]` does.
                 if meta.input.peek(syn::token::Paren) {
@@ -352,8 +401,9 @@ fn parse_dsl_arguments(args: &proc_macro2::TokenStream) -> syn::Result<ParsedDSL
                 })?;
             }
             method => {
-                check_duplicate(&methods, &meta)?;
-                methods = Some(meta.path.span());
+                check_duplicate(&method_span, &meta)?;
+
+                method_span = Some(meta.path.span());
 
                 use dsl::soft_delete;
 
@@ -383,7 +433,7 @@ fn parse_dsl_arguments(args: &proc_macro2::TokenStream) -> syn::Result<ParsedDSL
     .parse2(args.clone())?;
 
     Ok(ParsedDSLArguments {
-        singleton: is_singleton,
+        singleton: singleton_span,
         singleton_with_default,
         plural_accessor: accessor::try_to_take_either(
             plural_accessor_argument,
@@ -396,7 +446,7 @@ fn parse_dsl_arguments(args: &proc_macro2::TokenStream) -> syn::Result<ParsedDSL
         update_method,
         delete_method,
         soft_delete_method,
-        method: methods,
+        method: method_span,
     })
 }
 
@@ -443,50 +493,12 @@ fn validate(parsed: ParsedDSLArguments, args: &proc_macro2::TokenStream) -> syn:
 
     let is_singleton = singleton_span.is_some();
 
-    let declared_hook_span = |kind| declared_hook_spans.get(&kind).copied();
-
     if let Some(soft_delete_method) = &soft_delete_method
         && delete_method.is_none()
     {
         return Err(error::soft_delete_method_without_delete_method(
             &soft_delete_method.path,
         ));
-    }
-
-    if !update_method.unwrap_or(true) {
-        if let Some(span) = declared_hook_span(HookKind::BEFORE_UPDATE) {
-            return Err(error::before_update_hook_without_update_method(span));
-        }
-        if let Some(span) = declared_hook_span(HookKind::AFTER_UPDATE) {
-            return Err(error::after_update_hook_without_update_method(span));
-        }
-    }
-
-    if !delete_method.unwrap_or(true) {
-        if let Some(span) = declared_hook_span(HookKind::BEFORE_DELETE) {
-            return Err(error::before_delete_hook_without_delete_method(span));
-        }
-
-        if let Some(span) = declared_hook_span(HookKind::AFTER_DELETE) {
-            return Err(error::after_delete_hook_without_delete_method(span));
-        }
-    }
-
-    if !soft_delete_method
-        .as_ref()
-        .is_some_and(SoftDeleteMethodArgument::is_enabled)
-    {
-        if let Some(span) = declared_hook_span(HookKind::BEFORE_SOFT_DELETE) {
-            return Err(error::before_soft_delete_hook_on_table_not_soft_deletable(
-                span,
-            ));
-        }
-
-        if let Some(span) = declared_hook_span(HookKind::AFTER_SOFT_DELETE) {
-            return Err(error::after_soft_delete_hook_on_table_not_soft_deletable(
-                span,
-            ));
-        }
     }
 
     if let Some(span) = singleton_with_default
@@ -536,21 +548,31 @@ fn validate(parsed: ParsedDSLArguments, args: &proc_macro2::TokenStream) -> syn:
 
 pub struct DSLData {
     kind: SpacetimeDSLTableKind,
+
     /// `table = <accessor>`: the `#[table]` attribute this `#[dsl]` belongs to.
     table_selector: Option<Ident>,
+
     unique_indices: Vec<AccessorArgument>,
+
     /// `unique_index(accessor = "...")`: strings, which `try_parse` refuses once it knows the
     /// table's indices.
     unique_index_string_literals: Vec<LitStr>,
+
     /// Every declared hook, with the span the diagnostics point at.
     declared_hook_spans: BTreeMap<HookKind, Span>,
+
     update_method: Option<bool>,
+
     delete_method: Option<bool>,
+
     soft_delete_method: Option<SoftDeleteMethodArgument>,
+
     /// The span of `singleton`, which an outbox refuses.
     singleton_span: Option<Span>,
+
     /// The span of `method`, where an outbox's refusal of its methods points.
     method_span: Option<Span>,
+
     deprecation_warnings: proc_macro2::TokenStream,
 }
 

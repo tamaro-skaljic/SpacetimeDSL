@@ -1,0 +1,5 @@
+error: The `greeting` table is an outbox, whose insert is `send_greeting`: write `after(send)` in place of `after(insert)`
+  --> tests/ui/after_insert_hook_on_outbox.rs:13:20
+   |
+13 |         hook(after(insert)),
+   |                    ^^^^^^

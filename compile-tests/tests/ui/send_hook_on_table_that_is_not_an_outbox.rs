@@ -17,6 +17,16 @@ pub mod note {
 
         text: String,
     }
+
+    use crate::spacetimedsl::prelude::*;
+
+    #[spacetimedsl::hook]
+    fn before_note_insert(
+        _dsl: &DSL<'_, T>,
+        create_request: CreateNote,
+    ) -> Result<CreateNote, SpacetimeDSLError> {
+        Ok(create_request)
+    }
 }
 
 fn main() {}

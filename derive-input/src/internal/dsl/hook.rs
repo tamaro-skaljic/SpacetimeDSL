@@ -91,20 +91,32 @@ fn get_function_name(
     table_accessor: &syn::Ident,
     operation: &Operation,
 ) -> syn::Ident {
-    let timing = match timing {
+    format_ident!(
+        "{}_{}_{}",
+        timing_word(*timing),
+        table_accessor,
+        operation_word(*operation)
+    )
+}
+
+/// `before` or `after`, as `#[dsl(hook(...))]` writes `timing`.
+pub fn timing_word(timing: Timing) -> &'static str {
+    match timing {
         Timing::Before => "before",
         Timing::After => "after",
-    };
+    }
+}
 
-    let operation = match operation {
+/// `insert`, `send`, `update`, `delete` or `soft_delete`, as `#[dsl(hook(...))]` writes
+/// `operation`.
+pub fn operation_word(operation: Operation) -> &'static str {
+    match operation {
         Operation::Insert => "insert",
         Operation::Send => "send",
         Operation::Update => "update",
         Operation::Delete => "delete",
         Operation::SoftDelete => "soft_delete",
-    };
-
-    format_ident!("{}_{}_{}", timing, table_accessor, operation)
+    }
 }
 
 fn get_function_args(

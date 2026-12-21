@@ -23,6 +23,16 @@ pub mod greeting {
 
         text: String,
     }
+
+    use crate::spacetimedsl::prelude::*;
+
+    #[spacetimedsl::hook]
+    fn before_greeting_send(
+        _dsl: &DSL<'_, T>,
+        send_request: SendGreeting,
+    ) -> Result<SendGreeting, SpacetimeDSLError> {
+        Ok(send_request)
+    }
 }
 
 fn main() {}

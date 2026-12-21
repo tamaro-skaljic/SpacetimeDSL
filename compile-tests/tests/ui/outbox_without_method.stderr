@@ -1,0 +1,5 @@
+error: The `greeting` table is an outbox, whose rows are only inserted, through `send_greeting`: write `#[dsl(method(update = false, delete = false))]`
+  --> tests/ui/outbox_without_method.rs:11:47
+   |
+11 |     #[spacetimedb::table(accessor = greeting, outbox(crate::test_receiver::receive_greeting))]
+   |                                               ^^^^^^

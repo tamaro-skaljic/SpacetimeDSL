@@ -1,5 +1,6 @@
 //! An outbox's rows are messages, so it can't be a singleton. It declares no key, since a
-//! singleton brings its own, and a second one is refused before.
+//! singleton brings its own, and a second one is refused before. SpacetimeDB's table macro then
+//! refuses the struct, which the rejected `#[dsl]` still emits, for its missing key.
 
 ::spacetimedsl::spacetimedsl!();
 

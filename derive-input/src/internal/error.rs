@@ -9,10 +9,19 @@
 
 use {
     crate::{
-        api::dsl::{soft_delete::SoftDeleteMarkerKind, table::SingletonKind},
+        api::dsl::{
+            hook::{HookKind, Timing},
+            reference::ReferencingTable,
+            soft_delete::SoftDeleteMarkerKind,
+            table::SingletonKind,
+        },
         internal::{
             StringLiteralTarget,
-            dsl::{accessor::AccessorArgument, column_role},
+            dsl::{
+                accessor::AccessorArgument,
+                column_role,
+                hook::{operation_word, timing_word},
+            },
         },
     },
     proc_macro2::Span,
@@ -25,6 +34,10 @@ const SINGLETON_IS_NEVER_SOFT_DELETABLE: &str = "A singleton holds one row which
 
 /// A visibility the way the user wrote it: `` `pub` ``, `` `pub(crate)` ``,
 /// `` `pub(in path)` ``, or "no visibility modifier" for a private field.
+fn written_path(path: &Path) -> String {
+    path.to_token_stream().to_string().replace(' ', "")
+}
+
 fn written_visibility(visibility: &Visibility) -> String {
     match visibility {
         Visibility::Public(_) => "`pub`".to_string(),
@@ -407,7 +420,9 @@ pub fn after_soft_delete_hook_on_table_not_soft_deletable(hook: Span) -> Error {
     )
 }
 
-pub fn send_hook_on_table_that_is_no_outbox(hook: Span, timing: &str) -> Error {
+pub fn send_hook_on_table_that_is_not_an_outbox(hook: Span, timing: Timing) -> Error {
+    let timing = timing_word(timing);
+
     Error::new(
         hook,
         format!(
@@ -422,7 +437,7 @@ pub fn singleton_outbox(singleton: Span, table_accessor: &Ident) -> Error {
     Error::new(
         singleton,
         format!(
-            "The `{table_accessor}` table is an outbox, whose rows are messages that SpacetimeDB sends, so it can't be a singleton: remove `singleton`"
+            "The `{table_accessor}` table is an outbox, whose rows are messages that SpacetimeDB sends, so it can't be a singleton: remove `singleton`, and write a `plural_accessor`"
         ),
     )
 }
@@ -431,7 +446,7 @@ pub fn outbox_with_methods_beyond_insert(span: Span, table_accessor: &Ident) -> 
     Error::new(
         span,
         format!(
-            "The `{table_accessor}` table is an outbox, whose rows SpacetimeDB only inserts: write `#[dsl(method(update = false, delete = false))]`"
+            "The `{table_accessor}` table is an outbox, whose rows are only inserted, through `send_{table_accessor}`: write `#[dsl(method(update = false, delete = false))]`"
         ),
     )
 }
@@ -443,7 +458,7 @@ pub fn soft_deletable_outbox(
     Error::new_spanned(
         soft_delete_method_path,
         format!(
-            "The `{table_accessor}` table is an outbox, whose rows SpacetimeDB only inserts, so it can't be soft-deletable: remove `soft_delete` from `#[dsl(method(...))]`"
+            "The `{table_accessor}` table is an outbox, whose rows are only inserted, through `send_{table_accessor}`, so it can't be soft-deletable: remove `soft_delete` from `#[dsl(method(...))]`"
         ),
     )
 }
@@ -451,11 +466,15 @@ pub fn soft_deletable_outbox(
 pub fn foreign_key_on_outbox(
     foreign_key_attribute: &impl ToTokens,
     table_accessor: &Ident,
+    referenced_table_accessor: &Ident,
+    referenced_table_path: &Path,
 ) -> Error {
+    let referenced_table_path = written_path(referenced_table_path);
+
     Error::new_spanned(
         foreign_key_attribute,
         format!(
-            "The `{table_accessor}` table is an outbox, which takes no foreign key: remove `#[foreign_key(...)]`, and check the row that a message refers to in a `before(send)` hook"
+            "The `{table_accessor}` table is an outbox, which takes no foreign key: remove `#[foreign_key(...)]` and the `#[referenced_by]` that names the `{table_accessor}` table on the `{referenced_table_accessor}` table in `{referenced_table_path}`, and check the row that a message refers to in a `before(send)` hook"
         ),
     )
 }
@@ -463,12 +482,19 @@ pub fn foreign_key_on_outbox(
 pub fn referenced_by_on_outbox(
     referenced_by_attribute: &impl ToTokens,
     table_accessor: &Ident,
-    referencing_table_accessor: &Ident,
+    referencing_table: &ReferencingTable,
 ) -> Error {
+    let ReferencingTable {
+        path,
+        table_accessor: referencing_table_accessor,
+    } = referencing_table;
+
+    let path = written_path(path);
+
     Error::new_spanned(
         referenced_by_attribute,
         format!(
-            "The `{table_accessor}` table is an outbox, whose rows SpacetimeDB deletes once it delivered them, outside SpacetimeDSL, so no foreign key can reference it: remove `#[referenced_by(...)]`, and the `#[foreign_key]` of the `{referencing_table_accessor}` table that references it"
+            "The `{table_accessor}` table is an outbox, whose rows SpacetimeDB deletes once it has delivered them, outside SpacetimeDSL, so no foreign key can reference it: remove `#[referenced_by(...)]`, and the `#[foreign_key]` of the `{referencing_table_accessor}` table in `{path}` that references it"
         ),
     )
 }
@@ -491,7 +517,22 @@ pub fn marker_column_on_outbox(column_name: &Ident, table_accessor: &Ident) -> E
     )
 }
 
-pub fn insert_hook_on_outbox(hook: Span, timing: &str, table_accessor: &Ident) -> Error {
+pub fn hook_beyond_send_on_outbox(hook: Span, kind: HookKind, table_accessor: &Ident) -> Error {
+    let HookKind { timing, operation } = kind;
+
+    let written_hook = format!("{}({})", timing_word(timing), operation_word(operation));
+
+    Error::new(
+        hook,
+        format!(
+            "The `{table_accessor}` table is an outbox, whose rows are only inserted, through `send_{table_accessor}`, so it takes no `{written_hook}` hook: remove it from `hook(...)`"
+        ),
+    )
+}
+
+pub fn insert_hook_on_outbox(hook: Span, timing: Timing, table_accessor: &Ident) -> Error {
+    let timing = timing_word(timing);
+
     Error::new(
         hook,
         format!(

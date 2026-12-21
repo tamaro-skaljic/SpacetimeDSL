@@ -17,7 +17,7 @@ use {
     spacetime_bindings_macro_input::{
         match_meta, sats::SatsField, sym::column, util::check_duplicate,
     },
-    syn::{Ident, Meta, Path, meta::ParseNestedMeta},
+    syn::{Attribute, Ident, Meta, Path, meta::ParseNestedMeta},
 };
 
 impl ForeignKey {
@@ -49,57 +49,14 @@ impl ForeignKey {
                 return Err(error::multiple_foreign_keys(attr));
             }
 
-            let mut path_value: Option<Path> = None;
-            let mut table_accessor: Option<Ident> = None;
-            let mut primary_key_column_name: Option<Ident> = None;
-            let mut on_delete_strategy = None;
-            let mut on_soft_delete_strategy = None;
-            let mut referenced_row_method_argument: Option<(Path, bool)> = None;
-
-            attr.parse_nested_meta(|meta| {
-                match_meta!(match meta {
-                    path => {
-                        check_duplicate(&path_value, &meta)?;
-                        path_value = Some(meta.value()?.parse()?);
-                    }
-                    table => {
-                        check_duplicate(&table_accessor, &meta)?;
-                        table_accessor = Some(meta.value()?.parse()?);
-                    }
-                    column => {
-                        check_duplicate(&primary_key_column_name, &meta)?;
-                        primary_key_column_name = Some(meta.value()?.parse()?);
-                    }
-                    on_delete => {
-                        check_duplicate(&on_delete_strategy, &meta)?;
-                        on_delete_strategy = Some(OnDeleteStrategy::try_parse_for_on_delete(
-                            &meta, &attr.meta,
-                        )?);
-                    }
-                    on_soft_delete => {
-                        check_duplicate(&on_soft_delete_strategy, &meta)?;
-                        on_soft_delete_strategy = Some(
-                            OnDeleteStrategy::try_parse_for_on_soft_delete(&meta, &attr.meta)?,
-                        );
-                    }
-                    referenced_row_method => {
-                        check_duplicate(&referenced_row_method_argument, &meta)?;
-                        let argument = meta.path.clone();
-                        let value = meta.value()?.parse::<syn::LitBool>()?.value;
-                        referenced_row_method_argument = Some((argument, value));
-                    }
-                });
-                Ok(())
-            })?;
-
-            let path_value =
-                path_value.ok_or_else(|| error::missing_foreign_key_path(&attr.meta))?;
-
-            let table_accessor =
-                table_accessor.ok_or_else(|| error::missing_foreign_key_table(&attr.meta))?;
-
-            let primary_key_column_name = primary_key_column_name
-                .ok_or_else(|| error::missing_foreign_key_column(&attr.meta))?;
+            let ForeignKeyArguments {
+                path: path_value,
+                table_accessor,
+                primary_key_column_name,
+                on_delete_strategy,
+                on_soft_delete_strategy,
+                referenced_row_method_argument,
+            } = ForeignKeyArguments::try_parse(attr)?;
 
             if on_delete_strategy.as_ref() == Some(&OnDeleteStrategy::SetZero) {
                 // `SetZero` writes the value that references no row: `0` or `Uuid::NIL`.
@@ -216,5 +173,84 @@ impl OnDeleteStrategy {
             "SetZero" => Err(error::set_zero_strategy_in_on_soft_delete(tokens)),
             _ => Err(error::unknown_on_soft_delete_strategy(tokens)),
         }
+    }
+}
+
+/// The arguments of one `#[foreign_key(...)]` attribute, as written.
+pub struct ForeignKeyArguments {
+    pub path: Path,
+
+    pub table_accessor: Ident,
+
+    pub primary_key_column_name: Ident,
+
+    pub on_delete_strategy: Option<OnDeleteStrategy>,
+
+    pub on_soft_delete_strategy: Option<OnDeleteStrategy>,
+
+    pub referenced_row_method_argument: Option<(Path, bool)>,
+}
+
+impl ForeignKeyArguments {
+    /// Parses `attr`, refusing an argument that is unknown, repeated or missing.
+    pub fn try_parse(attr: &Attribute) -> syn::Result<ForeignKeyArguments> {
+        let mut path_value: Option<Path> = None;
+
+        let mut table_accessor: Option<Ident> = None;
+
+        let mut primary_key_column_name: Option<Ident> = None;
+
+        let mut on_delete_strategy = None;
+
+        let mut on_soft_delete_strategy = None;
+
+        let mut referenced_row_method_argument: Option<(Path, bool)> = None;
+
+        attr.parse_nested_meta(|meta| {
+            match_meta!(match meta {
+                path => {
+                    check_duplicate(&path_value, &meta)?;
+                    path_value = Some(meta.value()?.parse()?);
+                }
+                table => {
+                    check_duplicate(&table_accessor, &meta)?;
+                    table_accessor = Some(meta.value()?.parse()?);
+                }
+                column => {
+                    check_duplicate(&primary_key_column_name, &meta)?;
+                    primary_key_column_name = Some(meta.value()?.parse()?);
+                }
+                on_delete => {
+                    check_duplicate(&on_delete_strategy, &meta)?;
+                    on_delete_strategy = Some(OnDeleteStrategy::try_parse_for_on_delete(
+                        &meta, &attr.meta,
+                    )?);
+                }
+                on_soft_delete => {
+                    check_duplicate(&on_soft_delete_strategy, &meta)?;
+                    on_soft_delete_strategy = Some(OnDeleteStrategy::try_parse_for_on_soft_delete(
+                        &meta, &attr.meta,
+                    )?);
+                }
+                referenced_row_method => {
+                    check_duplicate(&referenced_row_method_argument, &meta)?;
+                    let argument = meta.path.clone();
+                    let value = meta.value()?.parse::<syn::LitBool>()?.value;
+                    referenced_row_method_argument = Some((argument, value));
+                }
+            });
+            Ok(())
+        })?;
+
+        Ok(ForeignKeyArguments {
+            path: path_value.ok_or_else(|| error::missing_foreign_key_path(&attr.meta))?,
+            table_accessor: table_accessor
+                .ok_or_else(|| error::missing_foreign_key_table(&attr.meta))?,
+            primary_key_column_name: primary_key_column_name
+                .ok_or_else(|| error::missing_foreign_key_column(&attr.meta))?,
+            on_delete_strategy,
+            on_soft_delete_strategy,
+            referenced_row_method_argument,
+        })
     }
 }
