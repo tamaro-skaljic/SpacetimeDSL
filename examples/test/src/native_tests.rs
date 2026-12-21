@@ -63,20 +63,29 @@ fn a_database_of_its_own_starts_without_the_rows_of_another() {
     });
 }
 
-/// A test datastore of its own, without any row, whose environment holds the deployment region
-/// that `environment_test` expects natively, as a publish supplies the environment of the
-/// whole database.
+/// A test datastore of its own, without any row, whose environment holds what a publish
+/// supplies for the whole database: the deployment region that `environment_test` expects
+/// natively, and an identity for `outbox_test` to send to, which nothing receives natively.
 fn a_fresh_test_context() -> TestContext {
     let test_context = TestContext::new()
         .unwrap_or_else(|error| panic!("The test datastore should initialize! Got:\n{error}"));
 
-    test_context
-        .set_env("DEPLOYMENT_REGION", DEPLOYMENT_REGION_IN_NATIVE_TESTS)
-        .unwrap_or_else(|error| {
-            panic!(
-                "The test context should take DEPLOYMENT_REGION, which Env declares! Got:\n{error}"
-            )
+    let environment = [
+        (
+            "DEPLOYMENT_REGION",
+            DEPLOYMENT_REGION_IN_NATIVE_TESTS.to_string(),
+        ),
+        (
+            "TEST_RECEIVER_IDENTITY",
+            spacetimedb::Identity::ZERO.to_hex().to_string(),
+        ),
+    ];
+
+    for (key, value) in environment {
+        test_context.set_env(key, value).unwrap_or_else(|error| {
+            panic!("The test context should take {key}, which Env declares! Got:\n{error}")
         });
+    }
 
     test_context
 }

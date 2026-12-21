@@ -12,6 +12,7 @@ use {
     },
     crate::{
         api::{
+            db::table::SpacetimeDBTable,
             dsl::{
                 auto_gen::UUIDVersion,
                 hook::HookKind,
@@ -34,6 +35,7 @@ use {
     itertools::Itertools,
     proc_macro2::TokenStream,
     quote::{ToTokens, format_ident, quote},
+    syn::Ident,
 };
 
 /// The pieces the Create method needs from one column: the argument it contributes to the
@@ -253,7 +255,79 @@ fn create_method_column_parts(
     }
 }
 
-/// `create_<table>`: insert one row, built from the columns the caller has to supply.
+/// How a table takes a new row: through `create_<table>` with `Create<Table>`, or, on an
+/// outbox, through `send_<outbox>` with `Send<Table>`, whose hooks, errors and messages say
+/// send.
+#[derive(Clone, Copy)]
+enum Insertion {
+    Create,
+    Send,
+}
+
+impl Insertion {
+    fn of(spacetimedb_table: &SpacetimeDBTable) -> Insertion {
+        match spacetimedb_table.outbox {
+            Some(_) => Insertion::Send,
+            None => Insertion::Create,
+        }
+    }
+
+    fn method_name(self, table_accessor: &Ident) -> Ident {
+        match self {
+            Insertion::Create => format_ident!("create_{}", table_accessor),
+            Insertion::Send => format_ident!("send_{}", table_accessor),
+        }
+    }
+
+    fn request_struct_name(self, table_accessor: &Ident) -> Ident {
+        match self {
+            Insertion::Create => naming::create_request_struct_name(table_accessor),
+            Insertion::Send => naming::send_request_struct_name(table_accessor),
+        }
+    }
+
+    /// The variant of the runtime's `error::Action` that its errors carry.
+    fn action(self) -> Action {
+        match self {
+            Insertion::Create => Action::Create,
+            Insertion::Send => Action::Send,
+        }
+    }
+
+    fn before_hook(self) -> HookKind {
+        match self {
+            Insertion::Create => HookKind::BEFORE_INSERT,
+            Insertion::Send => HookKind::BEFORE_SEND,
+        }
+    }
+
+    fn after_hook(self) -> HookKind {
+        match self {
+            Insertion::Create => HookKind::AFTER_INSERT,
+            Insertion::Send => HookKind::AFTER_SEND,
+        }
+    }
+
+    fn guarded_write(self) -> GuardedWrite {
+        match self {
+            Insertion::Create => GuardedWrite::Create,
+            Insertion::Send => GuardedWrite::Send,
+        }
+    }
+
+    /// The first paragraph of the method's documentation.
+    fn summary(self, table_accessor: &Ident) -> String {
+        match self {
+            Insertion::Create => format!("Create a row in the `{table_accessor}` table."),
+            Insertion::Send => format!(
+                "Send a row through the `{table_accessor}` outbox, which **SpacetimeDB** delivers once the transaction commits."
+            ),
+        }
+    }
+}
+
+/// `create_<table>`, or `send_<outbox>` on an outbox: insert one row, built from the columns the
+/// caller has to supply.
 ///
 /// This is the only generator that contributes something on the table: the argument struct it
 /// invents when the table has more than zero columns to ask for.
@@ -269,6 +343,8 @@ pub fn for_create(context: &MethodGenerationContext) -> (SpacetimeDSLMethod, Tab
         field_name_for_found_value,
         ..
     } = context;
+
+    let insertion = Insertion::of(spacetimedb_table);
 
     let mut contributions = TableContributions::default();
     let mut method_args = vec![];
@@ -303,7 +379,7 @@ pub fn for_create(context: &MethodGenerationContext) -> (SpacetimeDSLMethod, Tab
     }
 
     if !method_arg_members.is_empty() {
-        let method_arg_name = naming::create_request_struct_name(table_accessor);
+        let method_arg_name = insertion.request_struct_name(table_accessor);
 
         method_args.push(SpacetimeDSLArg {
             is_option: false,
@@ -336,7 +412,7 @@ pub fn for_create(context: &MethodGenerationContext) -> (SpacetimeDSLMethod, Tab
     }
 
     let multi_column_index_checks = multi_column_index_checks(
-        Action::Create,
+        insertion.action(),
         table_accessor,
         field_name_for_found_value,
         spacetimedb_table,
@@ -363,7 +439,7 @@ pub fn for_create(context: &MethodGenerationContext) -> (SpacetimeDSLMethod, Tab
         };
 
     let before_insert_hook = hook_tokens(
-        spacetimedsl_table.hooks.get(HookKind::BEFORE_INSERT),
+        spacetimedsl_table.hooks.get(insertion.before_hook()),
         |hook_function_name| {
             let hook_call = runtime::dsl_method_hooks_call(
                 hook_function_name,
@@ -377,7 +453,7 @@ pub fn for_create(context: &MethodGenerationContext) -> (SpacetimeDSLMethod, Tab
     );
 
     let after_insert_hook = hook_tokens(
-        spacetimedsl_table.hooks.get(HookKind::AFTER_INSERT),
+        spacetimedsl_table.hooks.get(insertion.after_hook()),
         |hook_function_name| {
             let hook_call =
                 runtime::dsl_method_hooks_call(hook_function_name, &quote! { self, &entity });
@@ -390,16 +466,16 @@ pub fn for_create(context: &MethodGenerationContext) -> (SpacetimeDSLMethod, Tab
 
     let disallow_checks = disallow::checks(
         context,
-        &GuardedWrite::Create,
+        &insertion.guarded_write(),
         &quote! { #table_accessor },
         disallow::return_the_error,
     );
 
-    let insert = insert_and_map_errors(context, &after_insert_hook);
+    let insert = insert_and_map_errors(context, insertion.action(), &after_insert_hook);
 
     let method = SpacetimeDSLMethod {
         doc_comment: doc::paragraphs([
-            format!("Create a row in the `{table_accessor}` table."),
+            insertion.summary(table_accessor),
             defaults_section(internal_columns),
             disallow::section(internal_columns, CheckedRules::Insert),
             relationship_doc::reference_checks(
@@ -407,7 +483,7 @@ pub fn for_create(context: &MethodGenerationContext) -> (SpacetimeDSLMethod, Tab
                 &internal_columns.iter().collect_vec(),
             ),
         ]),
-        method_name: format_ident!("create_{}", table_accessor),
+        method_name: insertion.method_name(table_accessor),
         method_args,
         return_type: runtime::error_result_type(struct_name),
         method_impl: quote! {
@@ -468,6 +544,7 @@ fn defaults_section(internal_columns: &[InternalColumn]) -> String {
 /// `create_<table>` and the insert path of `upsert_<singleton>`.
 pub(super) fn insert_and_map_errors(
     context: &MethodGenerationContext,
+    action: Action,
     after_insert_hook: &TokenStream,
 ) -> TokenStream {
     let MethodGenerationContext {
@@ -497,7 +574,7 @@ pub(super) fn insert_and_map_errors(
 
     let unique_constraint_violation_error = runtime::unique_constraint_violation(
         table_accessor_as_string,
-        &quote! { Create },
+        &format_ident!("{action}"),
         &quote! { SpacetimeDB },
         &OneOrMultiple::One,
         &message::column_names_and_row_values(

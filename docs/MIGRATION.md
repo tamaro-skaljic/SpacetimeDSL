@@ -31,6 +31,10 @@ What changes for a module, or for a crate building on `spacetimedsl_derive-input
 - Create and update refuse a row whose values another row holds in the index. Rows that hold the same values from before aren't refused, but `get_{table}_by_{index}` and `delete_{table}_by_{index}` fail on those values with `UniqueConstraintViolation`: delete all but one of the rows through their primary key.
 - `on_delete = SetZero` on one of its columns is rejected, as on a B-tree one: choose another strategy, or remove the `unique_index`.
 
+#### `Action` has a variant `Send`
+
+The errors of an outbox's `send_<accessor>` carry `spacetimedsl::error::Action::Send`, as [Outboxes](DOCUMENTATION.md#outboxes) describes. A `match` on `Action` without a wildcard needs an arm for it.
+
 ### For crates building on `spacetimedsl_derive-input`
 
 #### Fields that hold an accessor are named after it
@@ -60,6 +64,12 @@ A scheduled table calls a reducer or a procedure, so `api::db::reducer::Schedule
 `api::db::index::Index` gained `table_handle_method: Ident`, the method through which **SpacetimeDB**'s table handle and view handle reach the index. Call the index through it rather than through `Index::accessor`.
 
 The two differ where a `#[unique]` or `#[primary_key]` column is paired with an `index(...)` of `#[table]` on it alone, which **SpacetimeDB** makes one unique index: `index(accessor = by_email, hash(columns = [email]))` with `#[unique] email` has the `accessor` `by_email` and the `table_handle_method` `email`. **SpacetimeDSL** names the DSL methods of such an index after it: see [By Unique Column](DOCUMENTATION.md#by-unique-column).
+
+#### `SpacetimeDBTable::outbox` and the hooks of sending
+
+`api::db::table::SpacetimeDBTable` gained `outbox: Option<Outbox>`, `Some` for a table with `outbox(...)`, whose `api::db::outbox::Outbox::receiver_reducer` holds the receiving reducer. A pattern that destructures `SpacetimeDBTable` without `..` names it.
+
+`api::dsl::hook::Operation` gained `Send`, the insert of an outbox, with `HookKind::BEFORE_SEND` and `HookKind::AFTER_SEND`, which `HookKind::ALL` holds as well. A `match` on `Operation` without a wildcard needs an arm for it. On an outbox, `SpacetimeDSLTableMethods::create` holds `send_<accessor>`, and `SpacetimeDSLTable::create_dsl_method_arg` holds `Send<Table>`.
 
 ## 0.25 → 0.26
 

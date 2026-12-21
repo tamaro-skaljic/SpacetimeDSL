@@ -194,6 +194,11 @@ fn after_update_hook_only() {
 }
 
 #[test]
+fn outbox() {
+    snapshot_fixture("outbox");
+}
+
+#[test]
 fn methods_disabled() {
     snapshot_fixture("methods_disabled");
 }

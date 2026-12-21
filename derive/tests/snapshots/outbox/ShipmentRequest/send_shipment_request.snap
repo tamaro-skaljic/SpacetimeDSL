@@ -1,0 +1,59 @@
+---
+source: derive/src/characterization_tests.rs
+---
+impl<T: crate::spacetimedsl::WriteContext> crate::spacetimedsl::DSL<'_, T> {
+    #[allow(clippy::needless_lifetimes, clippy::too_many_arguments)]
+    ///Send a row through the `shipment_request` outbox, which **SpacetimeDB** delivers once the transaction commits.
+    pub fn send_shipment_request<'a>(
+        &'a self,
+        shipment_request: SendShipmentRequest,
+    ) -> Result<ShipmentRequest, crate::spacetimedsl::error::SpacetimeDSLError> {
+        use crate::spacetimedsl::Wrapper;
+        use ::spacetimedb::{CtxDbRead, CtxDbWrite, Table as _};
+        use self::BeforeShipmentRequestSendHook;
+        let shipment_request = crate::spacetimedsl::DSLMethodHooks::before_shipment_request_send(
+            self,
+            shipment_request,
+        )?;
+        let id = u64::default();
+        let warehouse = shipment_request.warehouse;
+        let order_id = shipment_request.order_id;
+        let shipment_request = ShipmentRequest {
+            id,
+            warehouse,
+            order_id,
+        };
+        let unique_column_values = (shipment_request.id.clone(),);
+        match self.db().shipment_request().try_insert(shipment_request) {
+            Ok(entity) => {
+                use self::AfterShipmentRequestSendHook;
+                crate::spacetimedsl::DSLMethodHooks::after_shipment_request_send(
+                    self,
+                    &entity,
+                )?;
+                Ok(entity)
+            }
+            Err(error) => {
+                match error {
+                    ::spacetimedb::TryInsertError::UniqueConstraintViolation(_) => {
+                        Err(crate::spacetimedsl::error::SpacetimeDSLError::UniqueConstraintViolation {
+                            table_name: "shipment_request".into(),
+                            action: crate::spacetimedsl::error::Action::Send,
+                            error_from: crate::spacetimedsl::error::ErrorFrom::SpacetimeDB,
+                            one_or_multiple: crate::spacetimedsl::error::OneOrMultiple::One,
+                            column_names_and_row_values: format!(
+                                "{{ id : {} }}", unique_column_values.0
+                            )
+                                .into(),
+                        })
+                    }
+                    ::spacetimedb::TryInsertError::AutoIncOverflow(_) => {
+                        Err(crate::spacetimedsl::error::SpacetimeDSLError::AutoIncOverflow {
+                            table_name: "shipment_request".into(),
+                        })
+                    }
+                }
+            }
+        }
+    }
+}

@@ -1,5 +1,5 @@
 use {
-    crate::api::db::{function::ScheduledFunction, index::Index},
+    crate::api::db::{function::ScheduledFunction, index::Index, outbox::Outbox},
     syn::Ident,
 };
 
@@ -15,6 +15,9 @@ pub struct SpacetimeDBTable {
     pub multi_column_indices: Vec<Index>,
     /// `Some` for a table with `scheduled(...)`.
     pub scheduled_function: Option<ScheduledFunction>,
+    /// `Some` for a table with `outbox(...)`, whose rows **SpacetimeDB** sends as calls of a
+    /// reducer of another module. Its insert is `send_<accessor>`, which takes `Send<Table>`.
+    pub outbox: Option<Outbox>,
 }
 
 /// Whether clients can read the table.

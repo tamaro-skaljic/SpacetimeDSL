@@ -89,6 +89,15 @@ pub fn create_request_struct_name(table_accessor: &Ident) -> Ident {
     )
 }
 
+/// `Send<Table>`, the struct `send_<outbox>` takes and the `before_send` hook of the outbox
+/// receives and returns.
+pub fn send_request_struct_name(table_accessor: &Ident) -> Ident {
+    format_ident!(
+        "Send{}",
+        RenameRule::PascalCase.apply_to_field(table_accessor.to_string())
+    )
+}
+
 /// The trait a hook function implements: the PascalCase form of `hook_function_name`
 /// followed by `Hook`, such as `BeforeEntityInsertHook` for `before_entity_insert`.
 ///

@@ -2,10 +2,11 @@ use {
     crate::api::db::{
         function::ScheduledFunction,
         index::{Index, IndexType},
+        outbox::Outbox,
         table::{SpacetimeDBTable, SpacetimeDBTableVisibility},
     },
     spacetime_bindings_macro_input::table::{
-        IndexArg, IndexType as SpacetimeIndexType, ScheduledArg, TableAccess, TableArgs,
+        IndexArg, IndexType as SpacetimeIndexType, OutboxArg, ScheduledArg, TableAccess, TableArgs,
     },
     std::collections::BTreeSet,
     syn::{Ident, ext::IdentExt},
@@ -24,6 +25,7 @@ impl SpacetimeDBTable {
         let accessor = table.accessor.unraw();
         let visibility = SpacetimeDBTableVisibility::map(&table.access);
         let scheduled_function = table.scheduled.as_ref().map(ScheduledFunction::map);
+        let outbox = table.outbox.as_ref().map(Outbox::map);
 
         let multi_column_indices = multi_column_indices
             .into_iter()
@@ -38,6 +40,7 @@ impl SpacetimeDBTable {
             visibility,
             multi_column_indices,
             scheduled_function,
+            outbox,
         }
     }
 }
@@ -102,6 +105,14 @@ impl ScheduledFunction {
     fn map(scheduled: &ScheduledArg) -> ScheduledFunction {
         ScheduledFunction {
             function_path: scheduled.reducer_or_procedure.clone(),
+        }
+    }
+}
+
+impl Outbox {
+    fn map(outbox: &OutboxArg) -> Outbox {
+        Outbox {
+            receiver_reducer: outbox.receiver_reducer.clone(),
         }
     }
 }

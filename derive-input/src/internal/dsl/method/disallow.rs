@@ -28,6 +28,8 @@ pub enum GuardedWrite {
     /// `create_<table>` and the insert path of `upsert_<table>`. The row has no key yet which
     /// a message could name: an `#[auto_inc]` key is still the placeholder `0`.
     Create,
+    /// `send_<outbox>`, which has no key to name either.
+    Send,
     /// A write over a stored row. `row_key` renders the row's primary key as `{ id : 7 }`, and
     /// `stored_row` is the row as it is stored, which `decreasing` and `increasing` compare
     /// with.
@@ -139,7 +141,7 @@ pub fn checks(
                     GuardedWrite::Update { stored_row, .. }
                     | GuardedWrite::SoftDelete { stored_row, .. },
                 ) => change_check(internal_column, change, row, stored_row),
-                (Some(_), GuardedWrite::Create) => continue,
+                (Some(_), GuardedWrite::Create | GuardedWrite::Send) => continue,
             };
 
             let error = disallowed_value_error(context, write, internal_column, *rule, &check);
@@ -162,8 +164,13 @@ pub fn checks(
 /// never `0`, and a new row has no stored one to compare with.
 fn is_checked(rule: Disallowed, internal_column: &InternalColumn, write: &GuardedWrite) -> bool {
     match (rule, write) {
-        (Disallowed::Zero, GuardedWrite::Create) => !internal_column.spacetimedb_column_is_auto_inc,
-        (Disallowed::Decreasing | Disallowed::Increasing, GuardedWrite::Create) => false,
+        (Disallowed::Zero, GuardedWrite::Create | GuardedWrite::Send) => {
+            !internal_column.spacetimedb_column_is_auto_inc
+        }
+        (
+            Disallowed::Decreasing | Disallowed::Increasing,
+            GuardedWrite::Create | GuardedWrite::Send,
+        ) => false,
         (_, GuardedWrite::Update { .. } | GuardedWrite::SoftDelete { .. }) => true,
     }
 }
@@ -251,6 +258,7 @@ fn disallowed_value_error(
 ) -> TokenStream {
     let (attempted, mut arguments) = match write {
         GuardedWrite::Create => ("create a row in", vec![]),
+        GuardedWrite::Send => ("send a row through", vec![]),
         GuardedWrite::Update { row_key, .. } => ("update the row `{}` in", vec![row_key.clone()]),
         GuardedWrite::SoftDelete { row_key, .. } => {
             ("soft delete the row `{}` in", vec![row_key.clone()])

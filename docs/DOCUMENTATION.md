@@ -478,6 +478,59 @@ fn before_account_insert(
 
 Where `Env` lives in another module, the hook's module imports its trait, such as `use crate::config::EnvAccess;`. The view contexts that `as_view_context()` and `as_anonymous_view_context()` give read the environment of the context that they convert, so a view that a reducer calls reads the reducer's.
 
+### Outboxes
+
+`outbox(receiver::reducer)` on `#[spacetimedb::table]` makes a table an outbox: once a transaction commits, **SpacetimeDB** sends each of its rows as a call of a reducer of another module, and deletes the row once it has the result. The table compiles against the receiving module's bindings, which `spacetime generate --lang rust --bindings module --module-path <receiver> --out-dir <dir>` writes into a module of the sending crate.
+
+An outbox's rows are only inserted, so its `#[spacetimedsl::dsl]` writes out `method(update = false, delete = false)`, and its insert, the insert's argument and its hooks say send:
+
+```rust
+#[spacetimedsl::dsl(
+    plural_accessor = shipment_requests,
+    method(update = false, delete = false),
+    hook(before(send))
+)]
+#[spacetimedb::table(accessor = shipment_request, outbox(warehouse::request_shipment))]
+pub struct ShipmentRequest {
+    #[primary_key]
+    #[auto_inc]
+    #[create_wrapper]
+    id: u64,
+
+    #[target]
+    warehouse: warehouse::Identity,
+
+    order_id: u64,
+}
+
+#[spacetimedsl::hook]
+fn before_shipment_request_send(
+    dsl: &DSL<'_, T>,
+    send_request: SendShipmentRequest,
+) -> Result<SendShipmentRequest, SpacetimeDSLError> {
+    // An outbox takes no foreign key, so the hook checks that the order exists.
+    dsl.get_order_by_id(OrderId::new(send_request.order_id))?;
+
+    Ok(send_request)
+}
+
+#[spacetimedb::reducer]
+pub fn ship_order(ctx: &ReducerContext, order_id: u64, warehouse: Identity) -> Result<(), SpacetimeDSLError> {
+    dsl(ctx).send_shipment_request(SendShipmentRequest {
+        warehouse: warehouse::Identity(warehouse),
+        order_id,
+    })?;
+
+    Ok(())
+}
+```
+
+- `send_<accessor>` takes `Send<Table>` where another table's `create_<accessor>` takes `Create<Table>`, and its errors carry `Action::Send`.
+- `hook(before(send))` and `hook(after(send))` run around it, as the insert hooks run around `create_<accessor>`.
+- The read methods, such as `get_<accessor>_by_<column>` and `count_of_all_<plural>`, find the rows that are still pending.
+- A reducer with `#[spacetimedb::reducer(on_result(<accessor>))]` gets each delivered row with the receiver's `Result<(), String>`, and reaches the DSL through `dsl(ctx)`, as any reducer does.
+- `spacetimedb::outbox!(receiver::reducer)` declares an outbox without a struct, which `#[spacetimedsl::dsl]` can't stand on: declare the table as above to use the DSL.
+
 ### Module Unit Testing
 
 **SpacetimeDB**'s `TestContext` runs a module's code natively, with `cargo test` and without a server, each test context with a database of its own. It comes with **SpacetimeDB**'s feature `test-utils`, at the version that **SpacetimeDSL** requires, as a dev-dependency, so that the module's `wasm32` build doesn't get it:
@@ -2140,11 +2193,11 @@ pub enum SpacetimeDSLError {
         column_names_and_row_values: Box<str>,
     },
 
-    /// Unique constraint violated on create or update, or several rows found through a
+    /// Unique constraint violated on create, send or update, or several rows found through a
     /// unique multi-column index on get or delete
     UniqueConstraintViolation {
         table_name: Box<str>,
-        action: Action,          // Create, Get, Update, Delete
+        action: Action,          // Create, Send, Get, Update, Delete
         error_from: ErrorFrom,   // SpacetimeDB or SpacetimeDSL
         one_or_multiple: OneOrMultiple,
         column_names_and_row_values: Box<str>,

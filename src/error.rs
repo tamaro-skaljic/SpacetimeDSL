@@ -51,6 +51,8 @@ impl Display for CreateOrUpdate {
 #[derive(Debug)]
 pub enum Action {
     Create,
+    /// The create of an outbox, `send_<outbox>`.
+    Send,
     Get,
     Update,
     Delete,
@@ -61,6 +63,7 @@ impl Display for Action {
     fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
         match self {
             Action::Create => write!(f, "create"),
+            Action::Send => write!(f, "send"),
             Action::Get => write!(f, "get"),
             Action::Update => write!(f, "update"),
             Action::Delete => write!(f, "delete"),
@@ -102,9 +105,14 @@ impl Display for SpacetimeDSLError {
                 one_or_multiple,
                 column_names_and_row_values,
             } => {
+                let preposition = match action {
+                    Action::Send => "through",
+                    _ => "in",
+                };
+
                 write!(
                     f,
-                    "Unique Constraint Violation Error while trying to {action} a row in the `{table_name}` table"
+                    "Unique Constraint Violation Error while trying to {action} a row {preposition} the `{table_name}` table"
                 )?;
 
                 match error_from {

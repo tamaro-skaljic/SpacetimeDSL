@@ -98,6 +98,7 @@ fn get_function_name(
 
     let operation = match operation {
         Operation::Insert => "insert",
+        Operation::Send => "send",
         Operation::Update => "update",
         Operation::Delete => "delete",
         Operation::SoftDelete => "soft_delete",
@@ -134,7 +135,18 @@ fn get_function_args(
                 ),
             ],
         },
-        (Timing::After, Operation::Insert) => vec![
+        (Timing::Before, Operation::Send) => {
+            let arg_type = naming::send_request_struct_name(table_accessor);
+
+            vec![
+                build_dsl_function_arg(),
+                build_function_arg(
+                    format_ident!("send_{table_accessor}_request"),
+                    quote! { #arg_type },
+                ),
+            ]
+        }
+        (Timing::After, Operation::Insert | Operation::Send) => vec![
             build_dsl_function_arg(),
             build_function_arg(
                 format_ident!("new_{table_accessor}"),
@@ -190,6 +202,13 @@ fn get_return_type(
                 InsertedValue::CreateRequest => naming::create_request_struct_name(table_accessor),
                 InsertedValue::WholeRow => table_accessor_pascal_case.clone(),
             };
+            quote! {
+                Result<#returned_type, #error_type>
+            }
+        }
+        (Timing::Before, Operation::Send) => {
+            let returned_type = naming::send_request_struct_name(table_accessor);
+
             quote! {
                 Result<#returned_type, #error_type>
             }

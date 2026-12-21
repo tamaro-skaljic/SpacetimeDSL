@@ -28,6 +28,8 @@ use {
 #[derive(PartialEq, strum::Display)]
 pub enum Action {
     Create,
+    /// `send_<outbox>`, the create of an outbox.
+    Send,
     Get,
     Update,
     Delete,
@@ -372,7 +374,7 @@ pub fn multi_column_index_checks(
         };
 
         let on_some = match action {
-            Action::Create | Action::Get | Action::Delete => {
+            Action::Create | Action::Send | Action::Get | Action::Delete => {
                 return_unique_constraint_violation_error
             }
             Action::Update => {

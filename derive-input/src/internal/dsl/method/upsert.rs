@@ -21,7 +21,7 @@ use {
         hook_call::{hook_tokens, hook_use_and_call},
         naming,
         reference_integrity::{
-            reference_integrity_checks_on_create, reference_integrity_checks_on_update,
+            Action, reference_integrity_checks_on_create, reference_integrity_checks_on_update,
         },
         relationship_doc,
     },
@@ -442,7 +442,7 @@ pub fn for_singleton_upsert(context: &MethodGenerationContext) -> SpacetimeDSLMe
         },
     );
 
-    let insert = create::insert_and_map_errors(context, &after_insert_hook);
+    let insert = create::insert_and_map_errors(context, Action::Create, &after_insert_hook);
 
     let stored_row_on_update = match disallow::compares_with_the_stored_row(internal_columns) {
         false => TokenStream::default(),

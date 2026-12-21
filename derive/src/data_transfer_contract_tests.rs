@@ -16,6 +16,7 @@ use {
             column::SpacetimeDBColumn,
             function::ScheduledFunction,
             index::{Index, IndexType},
+            outbox::Outbox,
             table::{SpacetimeDBTable, SpacetimeDBTableVisibility},
         },
         dsl::{
@@ -733,6 +734,7 @@ fn visit_spacetimedb_table(spacetimedb_table: &SpacetimeDBTable) {
         visibility,
         multi_column_indices,
         scheduled_function,
+        outbox,
     } = spacetimedb_table;
 
     match visibility {
@@ -740,6 +742,10 @@ fn visit_spacetimedb_table(spacetimedb_table: &SpacetimeDBTable) {
     }
     multi_column_indices.iter().for_each(visit_index);
     if let Some(ScheduledFunction { function_path: _ }) = scheduled_function {}
+    if let Some(Outbox {
+        receiver_reducer: _,
+    }) = outbox
+    {}
 }
 
 fn visit_index(index: &Index) {

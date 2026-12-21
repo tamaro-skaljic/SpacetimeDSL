@@ -30,6 +30,7 @@ See [`docs/MIGRATION.md`](docs/MIGRATION.md) for what changes when you upgrade t
 - [🔄 Automatic Getters and Setters](docs/DOCUMENTATION.md#getters-and-setters) — Generated getters, mut-getters and setters with visibility controls.
 - [🧪 Module Unit Testing](docs/DOCUMENTATION.md#module-unit-testing) — Test `#[dsl]` modules natively with **SpacetimeDB**'s `TestContext`, without a server.
 - [🌍 Typed Environment Variables](docs/DOCUMENTATION.md#typed-environment-variables) — Read **SpacetimeDB**'s typed environment variables in hooks, through `dsl.ctx().env()`.
+- [📮 Outboxes](docs/DOCUMENTATION.md#outboxes) — Send rows to a reducer of another module through `send_*`, with hooks around it.
 
 ### Additional Information
 

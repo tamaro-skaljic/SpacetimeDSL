@@ -23,6 +23,7 @@ pub mod hook_trait_name_test;
 pub mod mutual_reference_cascade_test;
 #[cfg(test)]
 mod native_tests;
+pub mod outbox_test;
 pub mod paired_unique_index_test;
 pub mod primary_key_foreign_key_cascade_test;
 pub mod reference_integrity_message_test;
@@ -43,6 +44,18 @@ pub mod timestamp_helper_test;
 pub mod unique_constraint_message_test;
 pub mod unique_hash_multi_column_index_test;
 pub mod update_and_soft_delete_hook_test;
+
+/// The environment of the module, whose values each publish supplies.
+#[spacetimedb::env]
+pub struct Env {
+    /// What `environment_test` reads. Optional, so that a publish needs no value for it.
+    pub DEPLOYMENT_REGION: Option<String>,
+
+    /// The identity of the receiver module, in hex, which `outbox_test` sends to. `./x.sh test`
+    /// sets it at the publish, after it published the receiver, and the native harness sets one
+    /// that receives nothing.
+    pub TEST_RECEIVER_IDENTITY: String,
+}
 
 type TestGroup = fn(&DSL<'_, ReducerContext>) -> Result<(), String>;
 
@@ -108,6 +121,7 @@ test_groups! {
     paired_unique_index_test => paired_unique_index_test::run_tests,
     unique_hash_multi_column_index_test => unique_hash_multi_column_index_test::run_tests,
     environment_test => environment_test::run_tests,
+    outbox_test => outbox_test::run_tests,
 }
 
 /// Runs every test group, also after one of them failed, and fails with the messages of all

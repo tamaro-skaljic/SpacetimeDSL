@@ -47,6 +47,7 @@ symbol!(hook);
 symbol!(before);
 symbol!(after);
 symbol!(insert);
+symbol!(send);
 symbol!(update);
 symbol!(delete);
 symbol!(soft_delete);

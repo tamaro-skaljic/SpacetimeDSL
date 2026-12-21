@@ -12,7 +12,8 @@ use {
         },
         internal::dsl::{
             accessor::{self, AccessorArgument},
-            after, before, delete, hook, insert, method, plural_accessor, plural_name, singleton,
+            after, before, delete, hook, insert, method, plural_accessor, plural_name, send,
+            singleton,
             soft_delete::SoftDeleteMethodArgument,
             unique_index, update, with_default,
         },
@@ -396,6 +397,7 @@ fn parse_hooks_of_timing(
         use dsl::soft_delete;
         let operation = match_meta!(match meta {
             insert => Operation::Insert,
+            send => Operation::Send,
             update => Operation::Update,
             delete => Operation::Delete,
             soft_delete => Operation::SoftDelete,
