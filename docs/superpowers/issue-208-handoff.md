@@ -4,7 +4,7 @@ Where [#208](https://github.com/tamaro-skaljic/SpacetimeDSL/issues/208) stands, 
 
 ## Next
 
-- **The spec on typed environment variables:** [#212](https://github.com/tamaro-skaljic/SpacetimeDSL/issues/212). Its brainstorm starts once the maintainer has read the [module unit testing report](reports/2026-12-19-module-unit-testing.md). It starts from [its section below](#typed-environment-variables).
+- **The spec on outboxes:** [#210](https://github.com/tamaro-skaljic/SpacetimeDSL/issues/210). Its brainstorm starts once the maintainer has read the [typed environment variables report](reports/2026-12-21-typed-environment-variables.md) and answered its question. It starts from [its section below](#outboxes).
 - **The branch:** `upgrade-spacetimedb-to-2.19.0`, from `main`'s `8edf7a4`. Every spec lands on it. One release, 0.30.0, and one pull request into `main`, whose title names every spec, follow the last spec.
 
 ## The Specs Done
@@ -16,15 +16,15 @@ Each spec has its design in [`specs/`](specs/), its record in [`plans/`](plans/)
 3. [Unique indices and naming patterns](specs/2026-12-19-unique-index-and-naming-findings-design.md): `3a620e9` to `6c2ef0e`.
 4. [Getters and setters](specs/2026-12-19-getters-and-setters-design.md): `d49ffd0` to `92a0485`, and `38e488c`.
 5. [Module unit testing](specs/2026-12-19-module-unit-testing-design.md), [#209](https://github.com/tamaro-skaljic/SpacetimeDSL/issues/209): `806cdcb` to `1dfc890`, and `150595b`.
+6. [Typed environment variables](specs/2026-12-21-typed-environment-variables-design.md), [#212](https://github.com/tamaro-skaljic/SpacetimeDSL/issues/212): `3615100` to `20d5c9c`.
 
 ## The Remaining Specs
 
 They come in this order:
 
-1. [Typed environment variables](#typed-environment-variables), [#212](https://github.com/tamaro-skaljic/SpacetimeDSL/issues/212).
-2. [Outboxes](#outboxes), [#210](https://github.com/tamaro-skaljic/SpacetimeDSL/issues/210).
-3. [File storage](#file-storage), [#211](https://github.com/tamaro-skaljic/SpacetimeDSL/issues/211). The first spec covered its tiered storage.
-4. [Migrations](#migrations), [#213](https://github.com/tamaro-skaljic/SpacetimeDSL/issues/213).
+1. [Outboxes](#outboxes), [#210](https://github.com/tamaro-skaljic/SpacetimeDSL/issues/210).
+2. [File storage](#file-storage), [#211](https://github.com/tamaro-skaljic/SpacetimeDSL/issues/211). The first spec covered its tiered storage.
+3. [Migrations](#migrations), [#213](https://github.com/tamaro-skaljic/SpacetimeDSL/issues/213).
 
 Each one gets the floor:
 
@@ -37,18 +37,6 @@ Outboxes also get what's above the floor. Each spec documents its feature in the
 No release comes before the last spec, so nothing refuses an outbox table or a `FileRef` key column in the meantime. Until their specs, both pass the parser and fail inside the expansion.
 
 The first spec decided that `spacetimedsl_derive-input` leaves out the table arguments that SpacetimeDSL doesn't read, such as `cache_policy` and canonical names, until a crate needs one.
-
-### Typed Environment Variables
-
-- **The floor:** hooks reach `ctx.env`.
-- **Also decided:** the conversions to view contexts carry the caller's `env`, as they've carried its database since the module unit testing spec.
-  - A runtime group reads `ctx.env` in a view called from a reducer, once [`examples/test`](../../examples/test) declares its first environment variable.
-  - Natively, a reducer's view contexts get SpacetimeDB's default `env` today, so their reads fail.
-- **Found in 2.19.0:**
-  - `#[spacetimedb::env] struct Env` generates accessors on `ctx.env`.
-  - `ctx.env` is a public field of each context that SpacetimeDSL supports, and `TxContext` reaches it through `Deref`.
-  - Code that is generic over `T: Context`, such as a hook, can't reach it. A trait like `GetAuth` would.
-  - Native tests set it through `TestContext::set_env` and `unset_env`.
 
 ### Outboxes
 
