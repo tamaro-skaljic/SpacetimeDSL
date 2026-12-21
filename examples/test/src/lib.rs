@@ -37,8 +37,8 @@ pub mod singleton_with_foreign_key_test;
 pub mod soft_deletion;
 pub mod string_reference_test;
 pub mod table_level_index_foreign_key_test;
-/// The bindings of the receiver module, which the outbox of the test module sends to, from
-/// `./x.sh bindings`.
+/// The bindings of the receiver module, `examples/test-receiver`, which `./x.sh bindings`
+/// writes.
 pub mod test_receiver;
 pub mod timestamp_helper_test;
 pub mod unique_constraint_message_test;
@@ -52,8 +52,8 @@ pub struct Env {
     pub DEPLOYMENT_REGION: Option<String>,
 
     /// The identity of the receiver module, in hex, which `outbox_test` sends to. `./x.sh test`
-    /// sets it at the publish, after it published the receiver, and the native harness sets one
-    /// that receives nothing.
+    /// publishes the receiver first and sets it at the publish of this module, while the native
+    /// harness sets one that receives nothing.
     pub TEST_RECEIVER_IDENTITY: String,
 }
 

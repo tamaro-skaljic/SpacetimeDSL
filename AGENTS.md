@@ -30,7 +30,7 @@ Red and green are **observations, not intentions**. A step is red once its failu
 .\x.ps1 unit-test 2>&1 | Select-String -Pattern "test result:|FAILED|^error|^warning: " | Select-Object -First 20
 ```
 
-`.\x.ps1 test` waits for the local server, publishes the example modules to it and runs the `tester` reducer. It fails on its own: every `spacetime` command is checked, and the run fails unless the logs contain the reducer's success marker `Test executed successfully`. A failed run deletes the modules it published. Its exit code is the signal:
+`.\x.ps1 test` waits for the local server, publishes the example modules to it and runs the `tester` reducer. It fails on its own: every `spacetime` command is checked, and the run fails unless the logs contain the reducer's success marker `Test executed successfully`, and unless the greetings of the test module's outbox reach the receiver module within its deadline. A failed run deletes the modules it published. `gen-x.sh` writes the steps of this case once per shell; a Rust program that both scripts call would hold them once, which is left for later. Its exit code is the signal:
 
 ```powershell
 $output = .\x.ps1 test 2>&1 | Out-String

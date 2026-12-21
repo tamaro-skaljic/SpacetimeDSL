@@ -514,8 +514,19 @@ fn before_shipment_request_send(
     Ok(send_request)
 }
 
+#[spacetimedb::env]
+pub struct Env {
+    /// The warehouse's database, in hex, which the environment names rather than a caller.
+    pub WAREHOUSE_IDENTITY: String,
+}
+
 #[spacetimedb::reducer]
-pub fn ship_order(ctx: &ReducerContext, order_id: u64, warehouse: Identity) -> Result<(), SpacetimeDSLError> {
+pub fn ship_order(ctx: &ReducerContext, order_id: u64) -> Result<(), SpacetimeDSLError> {
+    let warehouse = match Identity::from_hex(&ctx.env().WAREHOUSE_IDENTITY()) {
+        Ok(warehouse) => warehouse,
+        Err(error) => return err!("WAREHOUSE_IDENTITY holds no identity: {error}"),
+    };
+
     dsl(ctx).send_shipment_request(SendShipmentRequest {
         warehouse: warehouse::Identity(warehouse),
         order_id,
@@ -525,18 +536,19 @@ pub fn ship_order(ctx: &ReducerContext, order_id: u64, warehouse: Identity) -> R
 }
 ```
 
-- `send_<accessor>` takes `Send<Table>` where another table's `create_<accessor>` takes `Create<Table>`, and its errors carry `Action::Send`.
+- `send_<accessor>` takes `Send<Table>` where another table's `create_<accessor>` takes `Create<Table>`, and its errors carry `Action::Send`. The checks of a create, such as those of a `#[disallow]` rule or a unique multi-column index, run on it too, and their messages say send.
+- `#[target]`, the column of the receiving database, and `#[param(name = ...)]`, which fills a parameter of another name, pass through to **SpacetimeDB**.
 - `hook(before(send))` and `hook(after(send))` run around it, as the insert hooks run around `create_<accessor>`.
 - The read methods, such as `get_<accessor>_by_<column>` and `count_of_all_<plural>`, find the rows that are still pending.
 - A reducer with `#[spacetimedb::reducer(on_result(<accessor>))]` gets each delivered row with the receiver's `Result<(), String>`, and reaches the DSL through `dsl(ctx)`, as any reducer does.
-- `spacetimedb::outbox!(receiver::reducer)` declares an outbox without a struct, which `#[spacetimedsl::dsl]` can't stand on: declare the table as above to use the DSL.
+- [`spacetimedb::outbox!(receiver::reducer)`](https://docs.rs/spacetimedb/2.19.0/spacetimedb/macro.outbox.html) declares an outbox without a struct, which `#[spacetimedsl::dsl]` can't stand on: declare the table as above to use the DSL.
 
 An outbox refuses what its rows can't do, each with a diagnostic that names the fix:
 
 - `method(...)` other than `update = false, delete = false`, written out, and `soft_delete`;
 - the columns that an update or a soft deletion writes: one that [an update refreshes](#automatic-timestamp-refresh), such as `modified_at`, and a [marker column](#the-marker-column), such as `deleted`;
 - `singleton`;
-- `hook(before(insert))` and `hook(after(insert))`, whose place `before(send)` and `after(send)` take, while any other table refuses the send hooks;
+- `hook(before(insert))` and `hook(after(insert))`, whose place `before(send)` and `after(send)` take, and the hooks of an update, a deletion and a soft deletion, while any other table refuses the send hooks;
 - `#[foreign_key]` and `#[referenced_by]` on its columns, and a `#[foreign_key]` of another table that references it, since **SpacetimeDB** deletes a delivered row outside **SpacetimeDSL**: a `before(send)` hook checks a row that a message refers to.
 
 ### Module Unit Testing
@@ -2091,9 +2103,9 @@ pub struct Attribute {
 
 ### Hook Function Naming
 
-Pattern: `{before|after}_{table}_{insert|update|delete|soft_delete}`
+Pattern: `{before|after}_{table}_{insert|send|update|delete|soft_delete}`, where `send` is an [outbox](#outboxes)'s in the place of `insert`
 
-Examples: `before_attribute_insert`, `after_player_update`, `before_entity_delete`, `after_archive_soft_delete`
+Examples: `before_attribute_insert`, `before_shipment_request_send`, `after_player_update`, `before_entity_delete`, `after_archive_soft_delete`
 
 ### The `#[spacetimedsl::hook]` Attribute
 
@@ -2116,6 +2128,12 @@ On a [`singleton(with_default)`](#singletons-with-a-default-exactly-one-row) tab
 `fn after_{table}_insert(dsl: &DSL<'_, T>, row: &{Table}) -> Result<(), SpacetimeDSLError>`
 
 (e.g., `fn after_attribute_insert(dsl: &DSL<'_, T>, row: &Attribute) -> Result<(), SpacetimeDSLError>`)
+
+**before_send** and **after_send** — An [outbox](#outboxes)'s, in the place of `before_insert` and `after_insert`, with `Send{Table}` in the place of `Create{Table}`:
+
+`fn before_{table}_send(dsl: &DSL<'_, T>, send: Send{Table}) -> Result<Send{Table}, SpacetimeDSLError>`
+
+`fn after_{table}_send(dsl: &DSL<'_, T>, row: &{Table}) -> Result<(), SpacetimeDSLError>`
 
 **before_update** — Can modify or validate the new row before update, may return an error to abort:
 
@@ -2178,7 +2196,7 @@ from your reducer so SpacetimeDB rolls the transaction back.
 - `before_update`/`after_update` hooks require `method(update = true)`
 - `before_delete`/`after_delete` hooks require `method(delete = true)`
 - `before_soft_delete`/`after_soft_delete` hooks require `method(soft_delete = true)`
-- `before_insert`/`after_insert` hooks always allowed (create is always available)
+- `before_insert`/`after_insert` hooks always allowed, since `create_{table}` always exists, apart from an [outbox](#outboxes), which takes `before_send`/`after_send` in their place, and no other hooks
 
 ### Location Requirement
 
@@ -2343,6 +2361,7 @@ The generated names follow these patterns, in which `{table}` is the table's acc
 | Operation                                   | Method Name Pattern                 | Example                                                       |
 | ------------------------------------------- | ----------------------------------- | ------------------------------------------------------------- |
 | Create                                      | `create_{table}()`                  | `create_entity()`                                             |
+| Send through an [outbox](#outboxes)         | `send_{table}()`                    | `send_shipment_request()`                                     |
 | Get by primary key or unique column         | `get_{table}_by_{column}()`         | `get_entity_by_id()`                                          |
 | Get by unique multi-column index            | `get_{table}_by_{index}()`          | `get_entity_relationship_by_parent_child_entity_id()`         |
 | Get by non-unique index (many)              | `get_{plural}_by_{index}()`         | `get_positions_by_player_id()`                                |
@@ -2367,6 +2386,7 @@ A unique column, also one paired with an `index(...)` of `#[table]` on it alone,
 | Type                   | Pattern           | Example                                                            |
 | ---------------------- | ----------------- | ------------------------------------------------------------------ |
 | Create argument struct | `Create{Table}`   | `CreateEntity`, `CreatePosition`, `CreateUser`, `CreateGameConfig` |
+| Send argument struct   | `Send{Table}`     | `SendShipmentRequest`, on an [outbox](#outboxes)                   |
 | Wrapper type (default) | `{Table}{Column}` | `EntityObjId`, `PositionId`, `UserProfilePublicId`, `TaskOwnerId`  |
 | Wrapper type (custom)  | User-specified    | `EntityId`, `PlayerId`, `CircleId`, `CleanupJobScheduledId`        |
 | Table type             | `{Table}Table`    | `EntityTable`, `PositionTable`, `UserTable`, `GameConfigTable`     |
@@ -2375,16 +2395,18 @@ The table type is `#[doc(hidden)]` and as visible as its struct: the tables on t
 
 ### Hook Trait Naming Patterns
 
-| Hook               | Trait Name Pattern            | Example                      |
-| ------------------ | ----------------------------- | ---------------------------- |
-| Before insert      | `Before{Table}InsertHook`     | `BeforeEntityInsertHook`     |
-| After insert       | `After{Table}InsertHook`      | `AfterEntityInsertHook`      |
-| Before update      | `Before{Table}UpdateHook`     | `BeforeEntityUpdateHook`     |
-| After update       | `After{Table}UpdateHook`      | `AfterEntityUpdateHook`      |
-| Before delete      | `Before{Table}DeleteHook`     | `BeforeEntityDeleteHook`     |
-| After delete       | `After{Table}DeleteHook`      | `AfterEntityDeleteHook`      |
-| Before soft delete | `Before{Table}SoftDeleteHook` | `BeforeEntitySoftDeleteHook` |
-| After soft delete  | `After{Table}SoftDeleteHook`  | `AfterEntitySoftDeleteHook`  |
+| Hook               | Trait Name Pattern            | Example                         |
+| ------------------ | ----------------------------- | ------------------------------- |
+| Before insert      | `Before{Table}InsertHook`     | `BeforeEntityInsertHook`        |
+| After insert       | `After{Table}InsertHook`      | `AfterEntityInsertHook`         |
+| Before send        | `Before{Table}SendHook`       | `BeforeShipmentRequestSendHook` |
+| After send         | `After{Table}SendHook`        | `AfterShipmentRequestSendHook`  |
+| Before update      | `Before{Table}UpdateHook`     | `BeforeEntityUpdateHook`        |
+| After update       | `After{Table}UpdateHook`      | `AfterEntityUpdateHook`         |
+| Before delete      | `Before{Table}DeleteHook`     | `BeforeEntityDeleteHook`        |
+| After delete       | `After{Table}DeleteHook`      | `AfterEntityDeleteHook`         |
+| Before soft delete | `Before{Table}SoftDeleteHook` | `BeforeEntitySoftDeleteHook`    |
+| After soft delete  | `After{Table}SoftDeleteHook`  | `AfterEntitySoftDeleteHook`     |
 
 ### Cross-Module Usage
 

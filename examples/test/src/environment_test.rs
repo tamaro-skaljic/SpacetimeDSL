@@ -1,9 +1,9 @@
 //! A hook, and the view contexts that a reducer converts to, read the environment of their
 //! context, which the module declares through `#[spacetimedb::env]`.
 //!
-//! Its variable, `DEPLOYMENT_REGION` of [`crate::Env`], is optional, so a publish needs no value
-//! for it, and every read gives `None` on a server. The native harness sets
-//! [`DEPLOYMENT_REGION_IN_NATIVE_TESTS`] for the database of each group.
+//! Its variable is [`crate::Env::DEPLOYMENT_REGION`], which every read gives as `None` on a
+//! server. The native harness sets [`DEPLOYMENT_REGION_IN_NATIVE_TESTS`] for the database of each
+//! group.
 
 use crate::{EnvAccess, spacetimedsl::prelude::*};
 

@@ -69,8 +69,8 @@ pub struct SpacetimeDSLTable {
     /// form, which names its replacement. Empty when there is none. Emit them once per table,
     /// at module level.
     pub deprecation_warnings: TokenStream,
-    /// The `Create<Table>` struct the create method takes. `None` when the table has no create
-    /// method.
+    /// The `Create<Table>` struct the create method takes, or `Send<Table>` on an outbox. `None`
+    /// when the table has no create method.
     pub create_dsl_method_arg: Option<CreateDSLMethodArg>,
     /// The hooks `#[dsl(hook(...))]` declares.
     pub hooks: SpacetimeDSLMethodHooks,
@@ -146,8 +146,9 @@ pub struct OnDeleteStrategiesOfTheReferencedTable {
 /// The DSL methods of a table which belong to no single column.
 #[derive(Clone)]
 pub struct SpacetimeDSLTableMethods {
-    /// `None` on a `SingletonKind::WithDefault` table: its row is written by
-    /// `upsert_<table>`, so it has no create method and no `Create<Table>` argument struct.
+    /// `create_<table>`, or `send_<table>` on an outbox. `None` on a `SingletonKind::WithDefault`
+    /// table: its row is written by `upsert_<table>`, so it has no create method and no
+    /// `Create<Table>` argument struct.
     pub create: Option<SpacetimeDSLMethod>,
     /// `get_all_<plural_accessor>`. `None` on a singleton.
     pub get_all: Option<SpacetimeDSLMethod>,

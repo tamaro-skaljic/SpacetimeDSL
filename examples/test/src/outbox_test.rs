@@ -2,18 +2,16 @@
 //! `before(send)` hook sees each greeting first, and [`record_greeting_delivery`] records how the
 //! receiver answered each one.
 //!
-//! Natively, nothing is delivered. On a server, `./x.sh test` publishes the receiver before the
-//! test module, with its identity in `TEST_RECEIVER_IDENTITY` of [`crate::Env`], and after
-//! `tester` it calls [`check_greeting_deliveries`] until both greetings of [`run_tests`] are
-//! delivered.
+//! The receiver is [`crate::Env::TEST_RECEIVER_IDENTITY`]. On a server, after `tester`, `./x.sh
+//! test` calls [`check_greeting_deliveries`] until the greetings of [`run_tests`] are delivered.
 
 use {
     crate::{EnvAccess, spacetimedsl::prelude::*, test_receiver},
     spacetimedb::Identity,
 };
 
-/// The text of the greeting that the receiver accepts, which `before_greeting_send` ends with an
-/// exclamation mark.
+/// The text of the greeting that the receiver accepts, before [`hooked_greeting_text`]. `./x.sh
+/// test` looks for the hooked text, `"Hello!"`, in the receiver's `received_greeting`.
 const GREETING_TEXT: &str = "Hello";
 
 /// What the receiver's `receive_greeting` answers an empty greeting with.
@@ -39,6 +37,11 @@ pub struct Greeting {
     receiver: test_receiver::Identity,
 
     text: String,
+}
+
+/// The text of [`GREETING_TEXT`] once `before_greeting_send` ended it with an exclamation mark.
+fn hooked_greeting_text() -> String {
+    format!("{GREETING_TEXT}!")
 }
 
 /// Refuses a greeting longer than [`LONGEST_GREETING`], and ends each greeting that has a text
@@ -153,7 +156,7 @@ pub fn record_greeting_delivery(
     Ok(())
 }
 
-/// Fails until **SpacetimeDB** has delivered both greetings of [`run_tests`]: the outbox is empty,
+/// Fails until **SpacetimeDB** has delivered the greetings of [`run_tests`]: the outbox is empty,
 /// and [`record_greeting_delivery`] recorded that the receiver accepted the greeting with a text
 /// and refused the empty one.
 #[spacetimedb::reducer]
@@ -179,10 +182,7 @@ pub fn check_greeting_deliveries(ctx: &ReducerContext) -> Result<(), String> {
         .collect_vec();
 
     let expected_deliveries = [
-        (
-            format!("{GREETING_TEXT}!"),
-            GreetingDeliveryOutcome::Accepted,
-        ),
+        (hooked_greeting_text(), GreetingDeliveryOutcome::Accepted),
         (
             String::new(),
             GreetingDeliveryOutcome::Refused(REFUSAL_OF_AN_EMPTY_GREETING.to_string()),
@@ -245,7 +245,7 @@ fn a_greeting_is_sent_through_its_before_send_hook<T: WriteContext>(
         .get_greeting_by_id(greeting.get_id())
         .map_err(|error| format!("Should find the greeting until it's delivered! Got:\n{error}"))?;
 
-    if *pending_greeting.get_text() != format!("{GREETING_TEXT}!") {
+    if *pending_greeting.get_text() != hooked_greeting_text() {
         return Err(format!(
             "The before_send hook should have ended the greeting with an exclamation mark, but it reads {:?}!",
             pending_greeting.get_text()

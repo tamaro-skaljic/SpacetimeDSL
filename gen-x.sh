@@ -159,7 +159,7 @@ generate_test() {
         }
         echo "$receiver_publish"
         # The publish names the receiver's identity, which the outbox of the test module sends to.
-        receiver_identity=$(grep -o -E 'identity: [0-9a-f]{64}' <<< "$receiver_publish" | tail -n 1 | cut -d ' ' -f 2)
+        receiver_identity=$(grep -o -E 'identity: [0-9a-f]{64}' <<< "$receiver_publish" | tail -n 1 | cut -d ' ' -f 2 || true)
         if [ -z "$receiver_identity" ]; then
             echo "The publish of spacetimedsl-receiver names no identity." >&2
             exit 1
@@ -196,8 +196,9 @@ generate_test() {
         echo "Waiting for the outbox's deliveries..."
         echo
         # SpacetimeDB delivers the greetings that tester sent once its transaction committed:
-        # check_greeting_deliveries fails until the test module recorded both outcomes and its
-        # outbox is empty, and the receiver records the greeting that it accepted.
+        # check_greeting_deliveries fails until the test module recorded every outcome and its
+        # outbox is empty, and the receiver records the greeting that it accepted, "Hello!", which
+        # GREETING_TEXT of examples/test/src/outbox_test.rs gives before its before(send) hook.
         delivery_timeout_in_seconds=30
         deadline=$((SECONDS + delivery_timeout_in_seconds))
         delivery_check=""
@@ -310,8 +311,9 @@ BASH_TEST
             Write-Output "Waiting for the outbox's deliveries..."
             Write-Output ""
             # SpacetimeDB delivers the greetings that tester sent once its transaction committed:
-            # check_greeting_deliveries fails until the test module recorded both outcomes and its
-            # outbox is empty, and the receiver records the greeting that it accepted.
+            # check_greeting_deliveries fails until the test module recorded every outcome and its
+            # outbox is empty, and the receiver records the greeting that it accepted, "Hello!", which
+            # GREETING_TEXT of examples/test/src/outbox_test.rs gives before its before(send) hook.
             $deliveryTimeoutInSeconds = 30
             $deadline = (Get-Date).AddSeconds($deliveryTimeoutInSeconds)
             while ($true) {

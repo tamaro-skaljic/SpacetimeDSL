@@ -65,7 +65,7 @@ fn a_database_of_its_own_starts_without_the_rows_of_another() {
 
 /// A test datastore of its own, without any row, whose environment holds what a publish
 /// supplies for the whole database: the deployment region that `environment_test` expects
-/// natively, and an identity for `outbox_test` to send to, which nothing receives natively.
+/// natively, and the [`crate::Env::TEST_RECEIVER_IDENTITY`] that `outbox_test` sends to.
 fn a_fresh_test_context() -> TestContext {
     let test_context = TestContext::new()
         .unwrap_or_else(|error| panic!("The test datastore should initialize! Got:\n{error}"));

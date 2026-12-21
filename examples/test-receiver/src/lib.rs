@@ -1,7 +1,7 @@
 //! The module that the outboxes of the test module send to.
 //!
-//! `./x.sh bindings` writes its bindings into the test module, which its outbox compiles
-//! against, and `./x.sh test` publishes it before the test module.
+//! The test module compiles its outboxes against the bindings of this module, in its
+//! `test_receiver`, and finds it through `TEST_RECEIVER_IDENTITY` of its `Env`.
 
 use spacetimedb::{ReducerContext, Table};
 

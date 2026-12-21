@@ -90,8 +90,9 @@ switch ($Command) {
             Write-Output "Waiting for the outbox's deliveries..."
             Write-Output ""
             # SpacetimeDB delivers the greetings that tester sent once its transaction committed:
-            # check_greeting_deliveries fails until the test module recorded both outcomes and its
-            # outbox is empty, and the receiver records the greeting that it accepted.
+            # check_greeting_deliveries fails until the test module recorded every outcome and its
+            # outbox is empty, and the receiver records the greeting that it accepted, "Hello!", which
+            # GREETING_TEXT of examples/test/src/outbox_test.rs gives before its before(send) hook.
             $deliveryTimeoutInSeconds = 30
             $deadline = (Get-Date).AddSeconds($deliveryTimeoutInSeconds)
             while ($true) {
