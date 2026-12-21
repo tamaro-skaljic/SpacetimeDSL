@@ -6,6 +6,7 @@ use {
         TEST_GROUPS, TestGroup,
         component::hook_test::my_procedure,
         entity::{EntityId, my_anonymous_view, my_view},
+        environment_test::{CreateEnvironmentReading, DEPLOYMENT_REGION_IN_NATIVE_TESTS},
         spacetimedsl::{dsl, prelude::AsAnonymousViewContext, read_only_dsl},
     },
     spacetimedb::test_utils::{TestAuth, TestContext},
@@ -62,10 +63,22 @@ fn a_database_of_its_own_starts_without_the_rows_of_another() {
     });
 }
 
-/// A test datastore of its own, without any row.
+/// A test datastore of its own, without any row, whose environment holds the deployment region
+/// that `environment_test` expects natively, as a publish supplies the environment of the
+/// whole database.
 fn a_fresh_test_context() -> TestContext {
-    TestContext::new()
-        .unwrap_or_else(|error| panic!("The test datastore should initialize! Got:\n{error}"))
+    let test_context = TestContext::new()
+        .unwrap_or_else(|error| panic!("The test datastore should initialize! Got:\n{error}"));
+
+    test_context
+        .set_env("DEPLOYMENT_REGION", DEPLOYMENT_REGION_IN_NATIVE_TESTS)
+        .unwrap_or_else(|error| {
+            panic!(
+                "The test context should take DEPLOYMENT_REGION, which Env declares! Got:\n{error}"
+            )
+        });
+
+    test_context
 }
 
 /// Creates an Entity in a transaction of its own, which commits it.
@@ -92,6 +105,28 @@ fn a_procedure_commits_what_its_dsl_writes_inside_its_transaction() {
     assert!(
         hook_calls > 0,
         "The hooks that my_procedure's DSL calls should have recorded their calls, which its transaction commits"
+    );
+}
+
+#[test]
+fn a_hook_in_a_procedures_transaction_reads_the_procedures_environment() {
+    let test_context = a_fresh_test_context();
+
+    let deployment_region = test_context
+        .procedure_context(TestAuth::internal())
+        .try_with_tx(|ctx| {
+            dsl(ctx)
+                .create_environment_reading(CreateEnvironmentReading {
+                    deployment_region: None,
+                })
+                .map(|reading| reading.get_deployment_region().clone())
+        })
+        .unwrap_or_else(|error| panic!("Should create an EnvironmentReading! Got:\n{error}"));
+
+    assert_eq!(
+        deployment_region,
+        Some(DEPLOYMENT_REGION_IN_NATIVE_TESTS.to_string()),
+        "The before_insert hook should read the procedure's environment in its transaction"
     );
 }
 

@@ -10,6 +10,7 @@ pub mod as_reducer_context;
 pub mod as_view_context;
 pub mod get_auth;
 pub mod get_connection_id;
+pub mod get_environment;
 pub mod get_immutable_database;
 pub mod get_module_identity;
 pub mod get_mutable_database;
@@ -62,6 +63,7 @@ pub mod prelude {
         error::{ReferenceIntegrityViolationError, SpacetimeDSLError},
         get_auth::GetAuth,
         get_connection_id::GetConnectionId,
+        get_environment::GetEnvironment,
         get_immutable_database::GetImmutableDatabase,
         get_module_identity::GetModuleIdentity,
         get_mutable_database::GetMutableDatabase,
@@ -96,6 +98,7 @@ pub(crate) fn get_err(msg: &str, ctx: ContextType) -> SpacetimeDSLError {
 pub trait Context:
     GetAuth
     + GetConnectionId
+    + GetEnvironment
     + GetImmutableDatabase
     + GetModuleIdentity
     + GetMutableDatabase

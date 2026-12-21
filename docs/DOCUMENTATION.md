@@ -93,7 +93,7 @@ use crate::spacetimedsl::prelude::*;
   - `DeletionResult`, `DeletionResultEntry`, `OnDeleteStrategy`, `OnDeleteStrategyFailure` — deletion types
   - `SpacetimeDSLError`, `ReferenceIntegrityViolationError` — error types
   - `err!` — `Err(SpacetimeDSLError::Error(…))` with a message built like `format!`
-  - `GetAuth`, `GetSender`, `GetTimestamp`, `NewUUID`, `GetConnectionId`, `GetModuleIdentity`, `GetRandom`, `GetRandomNumberGenerator`, `GetImmutableDatabase`, `GetMutableDatabase`, `AsReducerContext`, `AsViewContext`, `AsAnonymousViewContext` — traits for the parts of a context
+  - `GetAuth`, `GetSender`, `GetTimestamp`, `NewUUID`, `GetConnectionId`, `GetEnvironment`, `GetModuleIdentity`, `GetRandom`, `GetRandomNumberGenerator`, `GetImmutableDatabase`, `GetMutableDatabase`, `AsReducerContext`, `AsViewContext`, `AsAnonymousViewContext` — traits for the parts of a context
   - `Itertools` — re-exported from `itertools` crate
 - `AnonymousViewContext`, `Identity`, `ProcedureContext`, `ReducerContext`, `ScheduleAt`, `SpacetimeType`, `Table`, `TimeDuration`, `Timestamp`, `ViewContext`, `rand::Rng` — re-exported from `spacetimedb`
 
@@ -448,6 +448,36 @@ log::warn!("Warning");
 log::error!("Error occurred");
 ```
 
+### Typed Environment Variables
+
+**SpacetimeDB**'s [`#[spacetimedb::env]`](https://docs.rs/spacetimedb/2.19.0/spacetimedb/attr.env.html) declares the environment variables of a module, whose values each publish supplies, and generates a trait named after its struct, such as `EnvAccess` for `Env`, with an accessor per variable. A reducer reads them through `ctx.env`, and a hook, which is generic over its context, through `dsl.ctx().env()`, which `GetEnvironment` gives every context:
+
+```rust
+#[derive(spacetimedb::EnvironmentValue)]
+pub enum SignUps {
+    Open,
+    Closed,
+}
+
+#[spacetimedb::env]
+pub struct Env {
+    pub SIGN_UPS: SignUps,
+}
+
+#[spacetimedsl::hook]
+fn before_account_insert(
+    dsl: &DSL<'_, T>,
+    create_request: CreateAccount,
+) -> Result<CreateAccount, SpacetimeDSLError> {
+    match dsl.ctx().env().SIGN_UPS() {
+        SignUps::Open => Ok(create_request),
+        SignUps::Closed => err!("Sign-ups are closed"),
+    }
+}
+```
+
+Where `Env` lives in another module, the hook's module imports its trait, such as `use crate::config::EnvAccess;`.
+
 ### Module Unit Testing
 
 **SpacetimeDB**'s `TestContext` runs a module's code natively, with `cargo test` and without a server, each test context with a database of its own. It comes with **SpacetimeDB**'s feature `test-utils`, at the version that **SpacetimeDSL** requires, as a dev-dependency, so that the module's `wasm32` build doesn't get it:
@@ -504,6 +534,7 @@ mod tests {
 - **Sender:** `TestAuth::internal()` calls as the test context's `identity`, `Identity::ZERO` unless the test sets it, without a connection id. `TestAuth::from_jwt_payload(...)` calls as an authenticated client.
 - **Clock:** `ctx.timestamp`, and with it the `created_at` and `modified_at` columns, comes from `test_context.clock`, which starts at the Unix epoch, and which `set` and `advance` move.
 - **Random numbers:** they start from the seed 0, unless `test_context.rng` sets another.
+- **Environment:** its variables hold what `test_context.set_env(..)` sets, since no publish supplies them.
 - **Logging:** `log` records show nothing, since **SpacetimeDB** installs its logger only on a server.
 - **Procedures:** `procedure_context` needs **SpacetimeDB**'s feature `unstable`, which **SpacetimeDSL**'s dependency on **SpacetimeDB** enables already.
 
@@ -511,7 +542,7 @@ mod tests {
 
 - **Canonical names outside a transaction:** there, `test_context.db`, `view_context(..)` and `anonymous_view_context()` find a table by its canonical name only. Counting the rows of a table whose canonical name differs from its accessor, such as `score2`, canonically `score_2`, or a table with a `name = "..."` of its own, panics with `No such table`, also through `count_of_all_*()`. Index lookups work there, and inside `with_reducer_tx` everything does. **SpacetimeDB**'s issue [#6909](https://github.com/clockworklabs/SpacetimeDB/issues/6909) tracks it.
 
-The rest of `TestContext`, such as `fork()`, `template()` and `set_env(..)`, stands in its source, [`test_utils.rs`](https://github.com/clockworklabs/SpacetimeDB/blob/v2.19.0/crates/bindings/src/test_utils.rs), since docs.rs builds **SpacetimeDB** without `test-utils`.
+The rest of `TestContext`, such as `fork()` and `template()`, and the signatures of what this guide names, stand in its source, [`test_utils.rs`](https://github.com/clockworklabs/SpacetimeDB/blob/v2.19.0/crates/bindings/src/test_utils.rs), since docs.rs builds **SpacetimeDB** without `test-utils`.
 
 ---
 

@@ -15,6 +15,7 @@ pub mod disallow_change_test;
 pub mod disallow_soft_delete_and_cascade_test;
 pub mod disallow_zero_test;
 pub mod entity;
+pub mod environment_test;
 pub mod err_macro_test;
 pub mod hand_written_wrapper_test;
 pub mod hash_index_test;
@@ -103,6 +104,7 @@ test_groups! {
     cache_policy_and_canonical_names_test => cache_policy_and_canonical_names_test::run_tests,
     paired_unique_index_test => paired_unique_index_test::run_tests,
     unique_hash_multi_column_index_test => unique_hash_multi_column_index_test::run_tests,
+    environment_test => environment_test::run_tests,
 }
 
 /// Runs every test group, also after one of them failed, and fails with the messages of all
