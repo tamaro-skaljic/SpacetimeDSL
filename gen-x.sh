@@ -193,6 +193,29 @@ generate_test() {
             exit 1
         fi
 
+        echo "Waiting for the outbox's deliveries..."
+        echo
+        # SpacetimeDB delivers the greetings that tester sent once its transaction committed:
+        # check_greeting_deliveries fails until the test module recorded both outcomes and its
+        # outbox is empty, and the receiver records the greeting that it accepted.
+        delivery_timeout_in_seconds=30
+        deadline=$((SECONDS + delivery_timeout_in_seconds))
+        delivery_check=""
+        received_greetings=""
+        until delivery_check=$(spacetime call --yes --server local spacetimedsl check_greeting_deliveries 2>&1) \
+            && received_greetings=$(spacetime sql --yes --server local spacetimedsl-receiver "SELECT text FROM received_greeting" 2>&1) \
+            && grep -qF '"Hello!"' <<< "$received_greetings"; do
+            if [ "$SECONDS" -ge "$deadline" ]; then
+                echo "$delivery_check" >&2
+                echo "$received_greetings" >&2
+                echo "The greetings of the outbox are still undelivered after $delivery_timeout_in_seconds seconds." >&2
+                exit 1
+            fi
+            sleep 1
+        done
+        echo "$received_greetings"
+        echo
+
         echo "Cleaning up module..."
         echo
         spacetime delete --yes --server local spacetimedsl
@@ -283,6 +306,25 @@ BASH_TEST
             if (-not ($logs | Select-String -SimpleMatch "Test executed successfully" -Quiet)) {
                 throw "The logs of spacetimedsl do not contain 'Test executed successfully'."
             }
+
+            Write-Output "Waiting for the outbox's deliveries..."
+            Write-Output ""
+            # SpacetimeDB delivers the greetings that tester sent once its transaction committed:
+            # check_greeting_deliveries fails until the test module recorded both outcomes and its
+            # outbox is empty, and the receiver records the greeting that it accepted.
+            $deliveryTimeoutInSeconds = 30
+            $deadline = (Get-Date).AddSeconds($deliveryTimeoutInSeconds)
+            while ($true) {
+                $deliveryCheck = spacetime call --yes --server local spacetimedsl check_greeting_deliveries 2>&1 | Out-String
+                $deliveryCheckExitCode = $LASTEXITCODE
+                $receivedGreetings = spacetime sql --yes --server local spacetimedsl-receiver "SELECT text FROM received_greeting" 2>&1 | Out-String
+                if ($deliveryCheckExitCode -eq 0 -and $LASTEXITCODE -eq 0 -and $receivedGreetings.Contains('"Hello!"')) { break }
+                if ((Get-Date) -gt $deadline) {
+                    throw "The greetings of the outbox are still undelivered after $deliveryTimeoutInSeconds seconds.`n$deliveryCheck`n$receivedGreetings"
+                }
+                Start-Sleep -Seconds 1
+            }
+            Write-Output $receivedGreetings
 
             Write-Output "Cleaning up module..."
             Write-Output ""
@@ -563,7 +605,7 @@ generate_usage() {
     cmd_echo "$shell" "Usage: $(script_usage "$shell") {test|unit-test|bindings|format|lint|debug|loc}"
     cmd_echo "$shell"
     cmd_echo "$shell" "Commands:"
-    cmd_echo "$shell" "  test      - Publish the receiver and the 'test' module, test it (fails unless its logs show success), then publish 'blackholio'"
+    cmd_echo "$shell" "  test      - Publish the receiver and the 'test' module, test it (fails unless its logs show success and its outbox's greetings reach the receiver in time), then publish 'blackholio'"
     cmd_echo "$shell" "  unit-test - Run the snapshot and compile tests of the generator, and the runtime groups natively"
     cmd_echo "$shell" "  bindings  - Regenerate the test module's bindings of the receiver module, which its outbox sends to"
     cmd_echo "$shell" "  format    - Format the code and apply clippy fixes"

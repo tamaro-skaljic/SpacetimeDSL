@@ -62,6 +62,29 @@ case "${1:-}" in
             exit 1
         fi
 
+        echo "Waiting for the outbox's deliveries..."
+        echo
+        # SpacetimeDB delivers the greetings that tester sent once its transaction committed:
+        # check_greeting_deliveries fails until the test module recorded both outcomes and its
+        # outbox is empty, and the receiver records the greeting that it accepted.
+        delivery_timeout_in_seconds=30
+        deadline=$((SECONDS + delivery_timeout_in_seconds))
+        delivery_check=""
+        received_greetings=""
+        until delivery_check=$(spacetime call --yes --server local spacetimedsl check_greeting_deliveries 2>&1) \
+            && received_greetings=$(spacetime sql --yes --server local spacetimedsl-receiver "SELECT text FROM received_greeting" 2>&1) \
+            && grep -qF '"Hello!"' <<< "$received_greetings"; do
+            if [ "$SECONDS" -ge "$deadline" ]; then
+                echo "$delivery_check" >&2
+                echo "$received_greetings" >&2
+                echo "The greetings of the outbox are still undelivered after $delivery_timeout_in_seconds seconds." >&2
+                exit 1
+            fi
+            sleep 1
+        done
+        echo "$received_greetings"
+        echo
+
         echo "Cleaning up module..."
         echo
         spacetime delete --yes --server local spacetimedsl
@@ -184,7 +207,7 @@ case "${1:-}" in
         echo "Usage: ./x.sh {test|unit-test|bindings|format|lint|debug|loc}"
         echo
         echo "Commands:"
-        echo "  test      - Publish the receiver and the 'test' module, test it (fails unless its logs show success), then publish 'blackholio'"
+        echo "  test      - Publish the receiver and the 'test' module, test it (fails unless its logs show success and its outbox's greetings reach the receiver in time), then publish 'blackholio'"
         echo "  unit-test - Run the snapshot and compile tests of the generator, and the runtime groups natively"
         echo "  bindings  - Regenerate the test module's bindings of the receiver module, which its outbox sends to"
         echo "  format    - Format the code and apply clippy fixes"

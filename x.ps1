@@ -87,6 +87,25 @@ switch ($Command) {
                 throw "The logs of spacetimedsl do not contain 'Test executed successfully'."
             }
 
+            Write-Output "Waiting for the outbox's deliveries..."
+            Write-Output ""
+            # SpacetimeDB delivers the greetings that tester sent once its transaction committed:
+            # check_greeting_deliveries fails until the test module recorded both outcomes and its
+            # outbox is empty, and the receiver records the greeting that it accepted.
+            $deliveryTimeoutInSeconds = 30
+            $deadline = (Get-Date).AddSeconds($deliveryTimeoutInSeconds)
+            while ($true) {
+                $deliveryCheck = spacetime call --yes --server local spacetimedsl check_greeting_deliveries 2>&1 | Out-String
+                $deliveryCheckExitCode = $LASTEXITCODE
+                $receivedGreetings = spacetime sql --yes --server local spacetimedsl-receiver "SELECT text FROM received_greeting" 2>&1 | Out-String
+                if ($deliveryCheckExitCode -eq 0 -and $LASTEXITCODE -eq 0 -and $receivedGreetings.Contains('"Hello!"')) { break }
+                if ((Get-Date) -gt $deadline) {
+                    throw "The greetings of the outbox are still undelivered after $deliveryTimeoutInSeconds seconds.`n$deliveryCheck`n$receivedGreetings"
+                }
+                Start-Sleep -Seconds 1
+            }
+            Write-Output $receivedGreetings
+
             Write-Output "Cleaning up module..."
             Write-Output ""
             spacetime delete --yes --server local spacetimedsl
@@ -253,7 +272,7 @@ switch ($Command) {
         Write-Output "Usage: .\x.ps1 {test|unit-test|bindings|format|lint|debug|loc}"
         Write-Output ""
         Write-Output "Commands:"
-        Write-Output "  test      - Publish the receiver and the 'test' module, test it (fails unless its logs show success), then publish 'blackholio'"
+        Write-Output "  test      - Publish the receiver and the 'test' module, test it (fails unless its logs show success and its outbox's greetings reach the receiver in time), then publish 'blackholio'"
         Write-Output "  unit-test - Run the snapshot and compile tests of the generator, and the runtime groups natively"
         Write-Output "  bindings  - Regenerate the test module's bindings of the receiver module, which its outbox sends to"
         Write-Output "  format    - Format the code and apply clippy fixes"
