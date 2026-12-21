@@ -46,6 +46,8 @@ fn before_environment_reading_insert(
 pub(crate) fn run_tests<T: WriteContext>(dsl: &DSL<'_, T>) -> Result<(), String> {
     a_hook_reads_the_environment_of_its_context(dsl)?;
 
+    the_view_contexts_of_a_reducer_read_its_environment(dsl)?;
+
     Ok(())
 }
 
@@ -74,6 +76,43 @@ fn a_hook_reads_the_environment_of_its_context<T: WriteContext>(
             expected_deployment_region(),
             reading.get_deployment_region()
         ));
+    }
+
+    Ok(())
+}
+
+/// Each conversion to a view context gives the view context the environment of the context
+/// that it converts, as it gives the database.
+fn the_view_contexts_of_a_reducer_read_its_environment<T: WriteContext>(
+    dsl: &DSL<'_, T>,
+) -> Result<(), String> {
+    let view_context = dsl.ctx().as_view_context()?;
+
+    let deployment_regions = [
+        ("view context", view_context.env().DEPLOYMENT_REGION()),
+        (
+            "anonymous view context",
+            dsl.ctx()
+                .as_anonymous_view_context()?
+                .env()
+                .DEPLOYMENT_REGION(),
+        ),
+        (
+            "anonymous view context of the view context",
+            view_context
+                .as_anonymous_view_context()?
+                .env()
+                .DEPLOYMENT_REGION(),
+        ),
+    ];
+
+    for (conversion, deployment_region) in deployment_regions {
+        if deployment_region != expected_deployment_region() {
+            return Err(format!(
+                "The {conversion} of a reducer should read the deployment region {:?} from the reducer's environment, but it read {deployment_region:?}!",
+                expected_deployment_region()
+            ));
+        }
     }
 
     Ok(())

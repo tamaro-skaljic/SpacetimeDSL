@@ -476,7 +476,7 @@ fn before_account_insert(
 }
 ```
 
-Where `Env` lives in another module, the hook's module imports its trait, such as `use crate::config::EnvAccess;`.
+Where `Env` lives in another module, the hook's module imports its trait, such as `use crate::config::EnvAccess;`. The view contexts that `as_view_context()` and `as_anonymous_view_context()` give read the environment of the context that they convert, so a view that a reducer calls reads the reducer's.
 
 ### Module Unit Testing
 
