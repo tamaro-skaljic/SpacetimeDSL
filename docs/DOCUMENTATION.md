@@ -551,6 +551,32 @@ An outbox refuses what its rows can't do, each with a diagnostic that names the 
 - `hook(before(insert))` and `hook(after(insert))`, whose place `before(send)` and `after(send)` take, and the hooks of an update, a deletion and a soft deletion, while any other table refuses the send hooks;
 - `#[foreign_key]` and `#[referenced_by]` on its columns, and a `#[foreign_key]` of another table that references it, since **SpacetimeDB** deletes a delivered row outside **SpacetimeDSL**: a `before(send)` hook checks a row that a message refers to.
 
+### File Storage
+
+**SpacetimeDB** stores files beside a module's tables: a module creates, copies and deletes them through `ctx.files()`, and clients upload and download them over HTTP, as [**SpacetimeDB**'s guide](https://spacetimedb.com/docs/file-storage/) says. A `FileId` names a file and grants nothing, while a `FileRef` is the capability to read it, whose `Display` prints its read secret.
+
+`#[spacetimedsl::dsl]` tables take both as columns, also as primary keys, unique and index columns, and foreign keys:
+
+```rust
+#[spacetimedsl::dsl(plural_accessor = documents, method(update = true, delete = true))]
+#[spacetimedb::table(accessor = document, public)]
+pub struct Document {
+    #[primary_key]
+    #[create_wrapper]
+    file: FileId,
+
+    #[unique]
+    download: FileRef,
+
+    pub title: String,
+}
+```
+
+- **The wrapper of a `FileRef`,** which `#[create_wrapper]` gives a `FileRef` primary key, has no `Default`, since a `FileRef` has none.
+- **A foreign key to a `FileRef` key** checks every value, since no `FileRef` references no row.
+
+Prefer `FileId` for keys: a `FileRef` orders by its secret, so a btree range over a `FileRef` column doesn't follow the files' ids, and it carries its read capability wherever the key goes, such as into the foreign keys of other tables.
+
 ### Module Unit Testing
 
 **SpacetimeDB**'s `TestContext` runs a module's code natively, with `cargo test` and without a server, each test context with a database of its own. It comes with **SpacetimeDB**'s feature `test-utils`, at the version that **SpacetimeDSL** requires, as a dev-dependency, so that the module's `wasm32` build doesn't get it:

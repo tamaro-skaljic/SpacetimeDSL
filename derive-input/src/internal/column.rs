@@ -197,6 +197,9 @@ pub enum ColumnTypeKind {
     // The project spells the acronym `UUID`, as in `NewUUID` and `UUIDVersion`.
     #[allow(clippy::upper_case_acronyms)]
     UUID,
+    /// A read capability of a file, which has no `Default`, and whose `Display` prints its
+    /// secret.
+    FileRef,
     Other,
 }
 
@@ -207,7 +210,8 @@ impl ColumnTypeKind {
     ///   `alloc`), such as `std::string::String` or `core::option::Option<_>`;
     /// - `u8`–`u128`, `i8`–`i128`, `f32`, `f64` and `bool` bare or as `core::primitive::X` /
     ///   `std::primitive::X`, which name the same primitive;
-    /// - `Timestamp` and `Uuid` bare or as `spacetimedb::X`.
+    /// - `Timestamp` and `Uuid` bare or as `spacetimedb::X`;
+    /// - `FileRef` bare, as `spacetimedb::FileRef` or as `spacetimedb::files::FileRef`.
     ///
     /// Every rooted path may start with `::`. Anything else, such as a user's own
     /// `my_crate::String`, is `Other`.
@@ -228,10 +232,15 @@ impl ColumnTypeKind {
         let is_primitive_path =
             segments.len() == 3 && matches!(root, "std" | "core") && segments[1] == "primitive";
         let is_spacetimedb_path = segments.len() == 2 && root == "spacetimedb";
+        let is_spacetimedb_files_path =
+            segments.len() == 3 && root == "spacetimedb" && segments[1] == "files";
 
         match last_segment.as_str() {
             "Uuid" if is_bare || is_spacetimedb_path => ColumnTypeKind::UUID,
             "Timestamp" if is_bare || is_spacetimedb_path => ColumnTypeKind::Timestamp,
+            "FileRef" if is_bare || is_spacetimedb_path || is_spacetimedb_files_path => {
+                ColumnTypeKind::FileRef
+            }
             "u8" | "u16" | "u32" | "u64" | "u128" if is_bare || is_primitive_path => {
                 ColumnTypeKind::UnsignedInteger
             }

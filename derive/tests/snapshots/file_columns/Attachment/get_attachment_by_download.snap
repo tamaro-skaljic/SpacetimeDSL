@@ -1,0 +1,49 @@
+---
+source: derive/src/characterization_tests.rs
+---
+impl<T: crate::spacetimedsl::WriteContext> crate::spacetimedsl::DSL<'_, T> {
+    #[allow(clippy::needless_lifetimes, clippy::too_many_arguments)]
+    /**
+
+Try to get a `Attachment` from the `attachment` table whose value matches the value from the unique single-column btree index on the `download` column.*/
+    pub fn get_attachment_by_download<'a>(
+        &'a self,
+        download: &FileRef,
+    ) -> Result<Attachment, crate::spacetimedsl::error::SpacetimeDSLError> {
+        use crate::spacetimedsl::Wrapper;
+        use ::spacetimedb::{CtxDbRead, CtxDbWrite, Table as _};
+        match self.db().attachment().download().find(download) {
+            Some(attachment) => Ok(attachment),
+            None => {
+                return Err(crate::spacetimedsl::error::SpacetimeDSLError::NotFoundError {
+                    table_name: "attachment".into(),
+                    column_names_and_row_values: format!("{{ download : {} }}", download)
+                        .into(),
+                });
+            }
+        }
+    }
+}
+impl<T: crate::spacetimedsl::ReadContext> crate::spacetimedsl::ReadOnlyDSL<'_, T> {
+    #[allow(clippy::needless_lifetimes, clippy::too_many_arguments)]
+    /**
+
+Try to get a `Attachment` from the `attachment` table whose value matches the value from the unique single-column btree index on the `download` column.*/
+    pub fn get_attachment_by_download<'a>(
+        &'a self,
+        download: &FileRef,
+    ) -> Result<Attachment, crate::spacetimedsl::error::SpacetimeDSLError> {
+        use crate::spacetimedsl::Wrapper;
+        use ::spacetimedb::{CtxDbRead, CtxDbWrite, Table as _};
+        match self.db().attachment().download().find(download) {
+            Some(attachment) => Ok(attachment),
+            None => {
+                return Err(crate::spacetimedsl::error::SpacetimeDSLError::NotFoundError {
+                    table_name: "attachment".into(),
+                    column_names_and_row_values: format!("{{ download : {} }}", download)
+                        .into(),
+                });
+            }
+        }
+    }
+}

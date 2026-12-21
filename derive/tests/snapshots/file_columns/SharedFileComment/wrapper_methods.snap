@@ -1,0 +1,33 @@
+---
+source: derive/src/characterization_tests.rs
+---
+impl SharedFileDownload {
+    /**Get all `SharedFileComment` rows whose `download` column references this `SharedFileDownload`.
+
+Use it like `shared_file_download.get_shared_file_comments(&dsl)`.*/
+    pub fn get_shared_file_comments<'a, T: 'a + crate::spacetimedsl::ReadContext>(
+        &self,
+        dsl: impl Into<crate::spacetimedsl::ReadOnlyDSL<'a, T>>,
+    ) -> Vec<SharedFileComment> {
+        dsl.into().get_shared_file_comments_by_download(self).collect()
+    }
+}
+impl SharedFileCommentId {
+    /**Get the row of the `shared_file` table which the `download` column of the `SharedFileComment` row with this `SharedFileCommentId` references.
+
+Use it like `shared_file_comment_id.get_shared_file(&dsl)`.*/
+    pub fn get_shared_file<'a, T: 'a + crate::spacetimedsl::ReadContext>(
+        &self,
+        dsl: impl Into<crate::spacetimedsl::ReadOnlyDSL<'a, T>>,
+    ) -> Result<
+        <self::shared_file__TableHandle as ::spacetimedb::Table>::Row,
+        crate::spacetimedsl::error::SpacetimeDSLError,
+    > {
+        let dsl = dsl.into();
+        let shared_file_comment = dsl.get_shared_file_comment_by_id(self)?;
+        self::SharedFileTable::get_by_primary_key(
+            &dsl,
+            shared_file_comment.get_download(),
+        )
+    }
+}

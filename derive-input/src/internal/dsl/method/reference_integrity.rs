@@ -87,6 +87,7 @@ fn reference_integrity_checks(
             ColumnTypeKind::String
             | ColumnTypeKind::Bool
             | ColumnTypeKind::Timestamp
+            | ColumnTypeKind::FileRef
             | ColumnTypeKind::Other
             | ColumnTypeKind::SignedInteger
             | ColumnTypeKind::Float => quote! {
@@ -109,6 +110,7 @@ pub fn documented_value_referencing_no_row(kind: ColumnTypeKind) -> Option<&'sta
         ColumnTypeKind::String
         | ColumnTypeKind::Bool
         | ColumnTypeKind::Timestamp
+        | ColumnTypeKind::FileRef
         | ColumnTypeKind::Other
         | ColumnTypeKind::SignedInteger
         | ColumnTypeKind::Float => None,

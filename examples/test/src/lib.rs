@@ -17,6 +17,7 @@ pub mod disallow_zero_test;
 pub mod entity;
 pub mod environment_test;
 pub mod err_macro_test;
+pub mod file_storage_test;
 pub mod hand_written_wrapper_test;
 pub mod hash_index_test;
 pub mod hook_trait_name_test;
@@ -122,6 +123,7 @@ test_groups! {
     unique_hash_multi_column_index_test => unique_hash_multi_column_index_test::run_tests,
     environment_test => environment_test::run_tests,
     outbox_test => outbox_test::run_tests,
+    file_storage_test => file_storage_test::run_tests,
 }
 
 /// Runs every test group, also after one of them failed, and fails with the messages of all

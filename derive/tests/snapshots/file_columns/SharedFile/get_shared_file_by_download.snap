@@ -1,0 +1,53 @@
+---
+source: derive/src/characterization_tests.rs
+---
+impl<T: crate::spacetimedsl::WriteContext> crate::spacetimedsl::DSL<'_, T> {
+    #[allow(clippy::needless_lifetimes, clippy::too_many_arguments)]
+    /**
+
+Try to get a `SharedFile` from the `shared_file` table whose value matches the value from the unique single-column btree index on the `download` column.*/
+    pub fn get_shared_file_by_download<'a>(
+        &'a self,
+        download: impl Into<SharedFileDownload> + Clone,
+    ) -> Result<SharedFile, crate::spacetimedsl::error::SpacetimeDSLError> {
+        use crate::spacetimedsl::Wrapper;
+        use ::spacetimedb::{CtxDbRead, CtxDbWrite, Table as _};
+        match self.db().shared_file().download().find(download.clone().into().value()) {
+            Some(shared_file) => Ok(shared_file),
+            None => {
+                return Err(crate::spacetimedsl::error::SpacetimeDSLError::NotFoundError {
+                    table_name: "shared_file".into(),
+                    column_names_and_row_values: format!(
+                        "{{ download : {} }}", download.clone().into().value()
+                    )
+                        .into(),
+                });
+            }
+        }
+    }
+}
+impl<T: crate::spacetimedsl::ReadContext> crate::spacetimedsl::ReadOnlyDSL<'_, T> {
+    #[allow(clippy::needless_lifetimes, clippy::too_many_arguments)]
+    /**
+
+Try to get a `SharedFile` from the `shared_file` table whose value matches the value from the unique single-column btree index on the `download` column.*/
+    pub fn get_shared_file_by_download<'a>(
+        &'a self,
+        download: impl Into<SharedFileDownload> + Clone,
+    ) -> Result<SharedFile, crate::spacetimedsl::error::SpacetimeDSLError> {
+        use crate::spacetimedsl::Wrapper;
+        use ::spacetimedb::{CtxDbRead, CtxDbWrite, Table as _};
+        match self.db().shared_file().download().find(download.clone().into().value()) {
+            Some(shared_file) => Ok(shared_file),
+            None => {
+                return Err(crate::spacetimedsl::error::SpacetimeDSLError::NotFoundError {
+                    table_name: "shared_file".into(),
+                    column_names_and_row_values: format!(
+                        "{{ download : {} }}", download.clone().into().value()
+                    )
+                        .into(),
+                });
+            }
+        }
+    }
+}

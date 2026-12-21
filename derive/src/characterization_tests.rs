@@ -199,6 +199,11 @@ fn outbox() {
 }
 
 #[test]
+fn file_columns() {
+    snapshot_fixture("file_columns");
+}
+
+#[test]
 fn methods_disabled() {
     snapshot_fixture("methods_disabled");
 }
