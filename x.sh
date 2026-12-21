@@ -17,11 +17,30 @@ case "${1:-}" in
         done
         echo
 
+        echo "Building the receiver module..."
+        echo
+        pushd examples/test-receiver > /dev/null
+        trap 'spacetime delete --yes --server local spacetimedsl-receiver > /dev/null 2>&1 || true' EXIT
+        receiver_publish=$(spacetime publish --yes --server local spacetimedsl-receiver 2>&1) || {
+            echo "$receiver_publish" >&2
+            echo "'spacetime publish --yes --server local spacetimedsl-receiver' failed." >&2
+            exit 1
+        }
+        echo "$receiver_publish"
+        # The publish names the receiver's identity, which the outbox of the test module sends to.
+        receiver_identity=$(grep -o -E 'identity: [0-9a-f]{64}' <<< "$receiver_publish" | tail -n 1 | cut -d ' ' -f 2)
+        if [ -z "$receiver_identity" ]; then
+            echo "The publish of spacetimedsl-receiver names no identity." >&2
+            exit 1
+        fi
+        popd > /dev/null
+        echo
+
         echo "Building module..."
         echo
         pushd examples/test > /dev/null
-        trap 'spacetime delete --yes --server local spacetimedsl > /dev/null 2>&1 || true' EXIT
-        spacetime publish --yes --server local spacetimedsl
+        trap 'spacetime delete --yes --server local spacetimedsl > /dev/null 2>&1 || true; spacetime delete --yes --server local spacetimedsl-receiver > /dev/null 2>&1 || true' EXIT
+        TEST_RECEIVER_IDENTITY="$receiver_identity" spacetime publish --yes --server local spacetimedsl
         echo
 
         echo "Testing module..."
@@ -46,6 +65,7 @@ case "${1:-}" in
         echo "Cleaning up module..."
         echo
         spacetime delete --yes --server local spacetimedsl
+        spacetime delete --yes --server local spacetimedsl-receiver
         trap - EXIT
         popd > /dev/null
 
@@ -164,7 +184,7 @@ case "${1:-}" in
         echo "Usage: ./x.sh {test|unit-test|bindings|format|lint|debug|loc}"
         echo
         echo "Commands:"
-        echo "  test      - Publish and test the 'test' module (fails unless its logs show success), then publish 'blackholio'"
+        echo "  test      - Publish the receiver and the 'test' module, test it (fails unless its logs show success), then publish 'blackholio'"
         echo "  unit-test - Run the snapshot and compile tests of the generator, and the runtime groups natively"
         echo "  bindings  - Regenerate the test module's bindings of the receiver module, which its outbox sends to"
         echo "  format    - Format the code and apply clippy fixes"

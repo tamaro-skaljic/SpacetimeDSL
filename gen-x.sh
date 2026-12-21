@@ -148,11 +148,30 @@ generate_test() {
         done
         echo
 
+        echo "Building the receiver module..."
+        echo
+        pushd examples/test-receiver > /dev/null
+        trap 'spacetime delete --yes --server local spacetimedsl-receiver > /dev/null 2>&1 || true' EXIT
+        receiver_publish=$(spacetime publish --yes --server local spacetimedsl-receiver 2>&1) || {
+            echo "$receiver_publish" >&2
+            echo "'spacetime publish --yes --server local spacetimedsl-receiver' failed." >&2
+            exit 1
+        }
+        echo "$receiver_publish"
+        # The publish names the receiver's identity, which the outbox of the test module sends to.
+        receiver_identity=$(grep -o -E 'identity: [0-9a-f]{64}' <<< "$receiver_publish" | tail -n 1 | cut -d ' ' -f 2)
+        if [ -z "$receiver_identity" ]; then
+            echo "The publish of spacetimedsl-receiver names no identity." >&2
+            exit 1
+        fi
+        popd > /dev/null
+        echo
+
         echo "Building module..."
         echo
         pushd examples/test > /dev/null
-        trap 'spacetime delete --yes --server local spacetimedsl > /dev/null 2>&1 || true' EXIT
-        spacetime publish --yes --server local spacetimedsl
+        trap 'spacetime delete --yes --server local spacetimedsl > /dev/null 2>&1 || true; spacetime delete --yes --server local spacetimedsl-receiver > /dev/null 2>&1 || true' EXIT
+        TEST_RECEIVER_IDENTITY="$receiver_identity" spacetime publish --yes --server local spacetimedsl
         echo
 
         echo "Testing module..."
@@ -177,6 +196,7 @@ generate_test() {
         echo "Cleaning up module..."
         echo
         spacetime delete --yes --server local spacetimedsl
+        spacetime delete --yes --server local spacetimedsl-receiver
         trap - EXIT
         popd > /dev/null
 
@@ -212,11 +232,37 @@ BASH_TEST
         }
         Write-Output ""
 
+        Push-Location examples\test-receiver
+        try {
+            Write-Output "Building the receiver module..."
+            Write-Output ""
+            $receiverPublish = spacetime publish --yes --server local spacetimedsl-receiver 2>&1 | Out-String
+            if ($LASTEXITCODE -ne 0) { throw "'spacetime publish --yes --server local spacetimedsl-receiver' failed with exit code $LASTEXITCODE.`n$receiverPublish" }
+            Write-Output $receiverPublish
+            # The publish names the receiver's identity, which the outbox of the test module sends to.
+            $receiverIdentityMatch = [regex]::Matches($receiverPublish, 'identity: ([0-9a-f]{64})') | Select-Object -Last 1
+            if (-not $receiverIdentityMatch) {
+                throw "The publish of spacetimedsl-receiver names no identity."
+            }
+            $receiverIdentity = $receiverIdentityMatch.Groups[1].Value
+        } catch {
+            spacetime delete --yes --server local spacetimedsl-receiver *> $null
+            throw
+        } finally {
+            Pop-Location
+        }
+
         Push-Location examples\test
         try {
             Write-Output "Building module..."
             Write-Output ""
-            spacetime publish --yes --server local spacetimedsl
+            $previousTestReceiverIdentity = $env:TEST_RECEIVER_IDENTITY
+            $env:TEST_RECEIVER_IDENTITY = $receiverIdentity
+            try {
+                spacetime publish --yes --server local spacetimedsl
+            } finally {
+                $env:TEST_RECEIVER_IDENTITY = $previousTestReceiverIdentity
+            }
             if ($LASTEXITCODE -ne 0) { throw "'spacetime publish --yes --server local spacetimedsl' failed with exit code $LASTEXITCODE." }
             Write-Output ""
 
@@ -242,8 +288,11 @@ BASH_TEST
             Write-Output ""
             spacetime delete --yes --server local spacetimedsl
             if ($LASTEXITCODE -ne 0) { throw "'spacetime delete --yes --server local spacetimedsl' failed with exit code $LASTEXITCODE." }
+            spacetime delete --yes --server local spacetimedsl-receiver
+            if ($LASTEXITCODE -ne 0) { throw "'spacetime delete --yes --server local spacetimedsl-receiver' failed with exit code $LASTEXITCODE." }
         } catch {
             spacetime delete --yes --server local spacetimedsl *> $null
+            spacetime delete --yes --server local spacetimedsl-receiver *> $null
             throw
         } finally {
             Pop-Location
@@ -514,7 +563,7 @@ generate_usage() {
     cmd_echo "$shell" "Usage: $(script_usage "$shell") {test|unit-test|bindings|format|lint|debug|loc}"
     cmd_echo "$shell"
     cmd_echo "$shell" "Commands:"
-    cmd_echo "$shell" "  test      - Publish and test the 'test' module (fails unless its logs show success), then publish 'blackholio'"
+    cmd_echo "$shell" "  test      - Publish the receiver and the 'test' module, test it (fails unless its logs show success), then publish 'blackholio'"
     cmd_echo "$shell" "  unit-test - Run the snapshot and compile tests of the generator, and the runtime groups natively"
     cmd_echo "$shell" "  bindings  - Regenerate the test module's bindings of the receiver module, which its outbox sends to"
     cmd_echo "$shell" "  format    - Format the code and apply clippy fixes"
