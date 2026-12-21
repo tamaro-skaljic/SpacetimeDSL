@@ -77,6 +77,7 @@ pub fn try_parse(
             &dsl_data,
             outbox,
             &table_args.accessor.unraw(),
+            &column_args,
         )?,
         None => dsl::outbox::reject_send_hooks(&dsl_data)?,
     }

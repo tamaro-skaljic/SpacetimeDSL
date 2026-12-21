@@ -86,10 +86,12 @@ pub fn for_table(
     }
 }
 
-/// `AcceptedTable` for the table's handle, which removals the table performs, and which tables
-/// its `#[referenced_by]` attributes name, for its table type.
+/// `AcceptedTable` for the table's handle, which removals the table performs, which tables its
+/// `#[referenced_by]` attributes name, and whether it isn't an outbox, for its table type, where
+/// an outbox states every fact that a foreign key to it checks, apart from that one.
 fn facts(context: &MethodGenerationContext) -> TokenStream {
     let MethodGenerationContext {
+        spacetimedb_table,
         spacetimedsl_table,
         table_accessor,
         ..
@@ -122,12 +124,40 @@ fn facts(context: &MethodGenerationContext) -> TokenStream {
                 }
             });
 
+    let outbox_facts = match spacetimedb_table.outbox {
+        None => {
+            let is_not_an_outbox = runtime::is_not_an_outbox_trait();
+
+            quote! {
+                impl #is_not_an_outbox for #table_type {}
+            }
+        }
+        // A foreign key to an outbox fails the check that it isn't an outbox. An outbox also
+        // states that it performs every removal and that every table references it, so that this
+        // check stays the only one that fails, rather than one that asks for a delete method or a
+        // `#[referenced_by]`, which an outbox refuses.
+        Some(_) => {
+            let performed_removal_facts = Removal::ALL
+                .into_iter()
+                .map(|removal| removal_fact(removal, true));
+            let referenced_by_every_table = runtime::referenced_by_trait(&quote! { Referencing });
+
+            quote! {
+                #(impl #performed_removal_facts for #table_type {})*
+
+                impl<Referencing> #referenced_by_every_table for #table_type {}
+            }
+        }
+    };
+
     quote! {
         impl #accepted_table for #table_handle {}
 
         #(#removal_facts)*
 
         #(#referenced_by_facts)*
+
+        #outbox_facts
     }
 }
 
@@ -165,6 +195,14 @@ fn checks_of_referenced_tables(
                 &runtime::accepted_table_trait(),
                 &spacetimedb::table_handle_type(&foreign_key.path, referenced_table),
                 words::referenced_table_is_accepted(referenced_table),
+            ));
+
+            checks.push(check(
+                span,
+                &format_ident!("{}IsNotAnOutbox", naming::table_type_name(referenced_table)),
+                &runtime::is_not_an_outbox_trait(),
+                &referenced_table_type,
+                words::referenced_table_is_not_an_outbox(referenced_table),
             ));
 
             checks.push(check(
@@ -402,6 +440,18 @@ mod words {
                 "fix the `#[spacetimedsl::dsl]` of the `{referenced_table}` table first, or add one"
             ),
             note: None,
+        }
+    }
+
+    pub fn referenced_table_is_not_an_outbox(referenced_table: &Ident) -> Words {
+        Words {
+            message: format!(
+                "the `{referenced_table}` table is an outbox, which no foreign key can reference"
+            ),
+            label: format!(
+                "SpacetimeDB deletes the rows of the `{referenced_table}` table once it delivered them, outside SpacetimeDSL"
+            ),
+            note: Some("remove this `#[foreign_key]`".to_string()),
         }
     }
 

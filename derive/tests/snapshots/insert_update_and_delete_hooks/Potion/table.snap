@@ -8,6 +8,7 @@ pub struct PotionTable;
 impl crate::spacetimedsl::internal::AcceptedTable for potion__TableHandle {}
 impl crate::spacetimedsl::internal::HasDeleteMethod for PotionTable {}
 impl crate::spacetimedsl::internal::IsNotSoftDeletable for PotionTable {}
+impl crate::spacetimedsl::internal::IsNotAnOutbox for PotionTable {}
 #[derive(
     Clone,
     Debug,

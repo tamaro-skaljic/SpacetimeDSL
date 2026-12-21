@@ -535,7 +535,8 @@ An outbox refuses what its rows can't do, each with a diagnostic that names the 
 
 - `method(...)` other than `update = false, delete = false`, written out, and `soft_delete`;
 - `singleton`;
-- `hook(before(insert))` and `hook(after(insert))`, whose place `before(send)` and `after(send)` take, while any other table refuses the send hooks.
+- `hook(before(insert))` and `hook(after(insert))`, whose place `before(send)` and `after(send)` take, while any other table refuses the send hooks;
+- `#[foreign_key]` and `#[referenced_by]` on its columns, and a `#[foreign_key]` of another table that references it, since **SpacetimeDB** deletes a delivered row outside **SpacetimeDSL**: a `before(send)` hook checks a row that a message refers to.
 
 ### Module Unit Testing
 

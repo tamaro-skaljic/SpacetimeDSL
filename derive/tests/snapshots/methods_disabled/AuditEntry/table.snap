@@ -8,6 +8,7 @@ pub struct AuditEntryTable;
 impl crate::spacetimedsl::internal::AcceptedTable for audit_entry__TableHandle {}
 impl crate::spacetimedsl::internal::HasNoDeleteMethod for AuditEntryTable {}
 impl crate::spacetimedsl::internal::IsNotSoftDeletable for AuditEntryTable {}
+impl crate::spacetimedsl::internal::IsNotAnOutbox for AuditEntryTable {}
 #[derive(
     Clone,
     Debug,

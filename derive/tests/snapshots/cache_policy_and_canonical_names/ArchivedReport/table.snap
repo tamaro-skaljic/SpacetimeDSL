@@ -8,6 +8,7 @@ pub struct ArchivedReportTable;
 impl crate::spacetimedsl::internal::AcceptedTable for archived_report__TableHandle {}
 impl crate::spacetimedsl::internal::HasDeleteMethod for ArchivedReportTable {}
 impl crate::spacetimedsl::internal::IsNotSoftDeletable for ArchivedReportTable {}
+impl crate::spacetimedsl::internal::IsNotAnOutbox for ArchivedReportTable {}
 #[derive(
     Clone,
     Debug,

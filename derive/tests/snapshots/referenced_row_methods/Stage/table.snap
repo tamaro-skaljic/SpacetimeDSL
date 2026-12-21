@@ -21,6 +21,7 @@ impl crate::spacetimedsl::internal::AcceptedTable for stage__TableHandle {}
 impl crate::spacetimedsl::internal::HasNoDeleteMethod for StageTable {}
 impl crate::spacetimedsl::internal::IsNotSoftDeletable for StageTable {}
 impl crate::spacetimedsl::internal::ReferencedBy<self::StageTable> for StageTable {}
+impl crate::spacetimedsl::internal::IsNotAnOutbox for StageTable {}
 const _: () = {
     const _: () = {
         #[diagnostic::on_unimplemented(
@@ -34,6 +35,20 @@ const _: () = {
         impl<T: crate::spacetimedsl::internal::AcceptedTable> StageTableIsAccepted
         for T {}
         const _: () = <self::stage__TableHandle as StageTableIsAccepted>::HOLDS;
+    };
+    const _: () = {
+        #[diagnostic::on_unimplemented(
+            message = "the `stage` table is an outbox, which no foreign key can reference",
+            label = "SpacetimeDB deletes the rows of the `stage` table once it delivered them, outside SpacetimeDSL",
+            note = "remove this `#[foreign_key]`"
+        )]
+        trait StageTableIsNotAnOutbox {
+            const HOLDS: () = ();
+        }
+        #[diagnostic::do_not_recommend]
+        impl<T: crate::spacetimedsl::internal::IsNotAnOutbox> StageTableIsNotAnOutbox
+        for T {}
+        const _: () = <self::StageTable as StageTableIsNotAnOutbox>::HOLDS;
     };
     const _: () = {
         #[diagnostic::on_unimplemented(

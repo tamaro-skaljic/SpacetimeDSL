@@ -15,6 +15,7 @@ impl crate::spacetimedsl::internal::AcceptedTable for currency__TableHandle {}
 impl crate::spacetimedsl::internal::HasNoDeleteMethod for CurrencyTable {}
 impl crate::spacetimedsl::internal::IsNotSoftDeletable for CurrencyTable {}
 impl crate::spacetimedsl::internal::ReferencedBy<self::PriceTable> for CurrencyTable {}
+impl crate::spacetimedsl::internal::IsNotAnOutbox for CurrencyTable {}
 const _: () = {
     const _: () = {
         #[diagnostic::on_unimplemented(

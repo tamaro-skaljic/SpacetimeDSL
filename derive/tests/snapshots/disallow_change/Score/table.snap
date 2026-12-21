@@ -8,6 +8,7 @@ pub struct ScoreTable;
 impl crate::spacetimedsl::internal::AcceptedTable for score__TableHandle {}
 impl crate::spacetimedsl::internal::HasDeleteMethod for ScoreTable {}
 impl crate::spacetimedsl::internal::IsNotSoftDeletable for ScoreTable {}
+impl crate::spacetimedsl::internal::IsNotAnOutbox for ScoreTable {}
 #[derive(
     Clone,
     Debug,

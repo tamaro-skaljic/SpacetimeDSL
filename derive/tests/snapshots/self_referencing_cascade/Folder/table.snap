@@ -21,6 +21,7 @@ impl crate::spacetimedsl::internal::AcceptedTable for folder__TableHandle {}
 impl crate::spacetimedsl::internal::HasDeleteMethod for FolderTable {}
 impl crate::spacetimedsl::internal::IsSoftDeletable for FolderTable {}
 impl crate::spacetimedsl::internal::ReferencedBy<self::FolderTable> for FolderTable {}
+impl crate::spacetimedsl::internal::IsNotAnOutbox for FolderTable {}
 const _: () = {
     const _: () = {
         #[diagnostic::on_unimplemented(
@@ -34,6 +35,20 @@ const _: () = {
         impl<T: crate::spacetimedsl::internal::AcceptedTable> FolderTableIsAccepted
         for T {}
         const _: () = <self::folder__TableHandle as FolderTableIsAccepted>::HOLDS;
+    };
+    const _: () = {
+        #[diagnostic::on_unimplemented(
+            message = "the `folder` table is an outbox, which no foreign key can reference",
+            label = "SpacetimeDB deletes the rows of the `folder` table once it delivered them, outside SpacetimeDSL",
+            note = "remove this `#[foreign_key]`"
+        )]
+        trait FolderTableIsNotAnOutbox {
+            const HOLDS: () = ();
+        }
+        #[diagnostic::do_not_recommend]
+        impl<T: crate::spacetimedsl::internal::IsNotAnOutbox> FolderTableIsNotAnOutbox
+        for T {}
+        const _: () = <self::FolderTable as FolderTableIsNotAnOutbox>::HOLDS;
     };
     const _: () = {
         #[diagnostic::on_unimplemented(

@@ -352,6 +352,13 @@ pub fn is_not_soft_deletable_trait() -> TokenStream {
     }
 }
 
+/// `internal::IsNotAnOutbox`, the fact the table type of every table but an outbox states.
+pub fn is_not_an_outbox_trait() -> TokenStream {
+    quote! {
+        crate::spacetimedsl::internal::IsNotAnOutbox
+    }
+}
+
 /// `internal::ReferencedBy<#referencing_table_type>`, the fact the table type of a table states
 /// for each table its `#[referenced_by]` attributes name.
 pub fn referenced_by_trait(referencing_table_type: &impl ToTokens) -> TokenStream {

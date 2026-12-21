@@ -8,6 +8,10 @@ pub struct ShipmentRequestTable;
 impl crate::spacetimedsl::internal::AcceptedTable for shipment_request__TableHandle {}
 impl crate::spacetimedsl::internal::HasNoDeleteMethod for ShipmentRequestTable {}
 impl crate::spacetimedsl::internal::IsNotSoftDeletable for ShipmentRequestTable {}
+impl crate::spacetimedsl::internal::HasDeleteMethod for ShipmentRequestTable {}
+impl crate::spacetimedsl::internal::IsSoftDeletable for ShipmentRequestTable {}
+impl<Referencing> crate::spacetimedsl::internal::ReferencedBy<Referencing>
+for ShipmentRequestTable {}
 #[derive(
     Clone,
     Debug,

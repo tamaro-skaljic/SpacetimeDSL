@@ -8,6 +8,7 @@ pub struct SubscriberTable;
 impl crate::spacetimedsl::internal::AcceptedTable for subscriber__TableHandle {}
 impl crate::spacetimedsl::internal::HasDeleteMethod for SubscriberTable {}
 impl crate::spacetimedsl::internal::IsNotSoftDeletable for SubscriberTable {}
+impl crate::spacetimedsl::internal::IsNotAnOutbox for SubscriberTable {}
 #[derive(
     Clone,
     Debug,

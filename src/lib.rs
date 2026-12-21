@@ -255,6 +255,12 @@ macro_rules! spacetimedsl {
                 /// Implemented by the table type of a table which is not soft-deletable.
                 pub trait IsNotSoftDeletable {}
 
+                /// Implemented by the table type of every table but an outbox, whose rows
+                /// SpacetimeDB deletes once it delivered them, so that no foreign key references
+                /// one. An outbox implements every other fact of a table type instead, so that a
+                /// foreign key to it fails this check alone.
+                pub trait IsNotAnOutbox {}
+
                 /// Implemented by the table type of a table for the table type of each table its
                 /// `#[referenced_by]` attributes name.
                 pub trait ReferencedBy<Referencing> {}

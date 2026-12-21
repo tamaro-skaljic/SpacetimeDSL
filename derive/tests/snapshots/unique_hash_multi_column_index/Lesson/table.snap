@@ -8,6 +8,7 @@ pub struct LessonTable;
 impl crate::spacetimedsl::internal::AcceptedTable for lesson__TableHandle {}
 impl crate::spacetimedsl::internal::HasDeleteMethod for LessonTable {}
 impl crate::spacetimedsl::internal::IsNotSoftDeletable for LessonTable {}
+impl crate::spacetimedsl::internal::IsNotAnOutbox for LessonTable {}
 #[derive(
     Clone,
     Debug,

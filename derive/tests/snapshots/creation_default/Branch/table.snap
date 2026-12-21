@@ -15,6 +15,7 @@ impl crate::spacetimedsl::internal::AcceptedTable for branch__TableHandle {}
 impl crate::spacetimedsl::internal::HasNoDeleteMethod for BranchTable {}
 impl crate::spacetimedsl::internal::IsNotSoftDeletable for BranchTable {}
 impl crate::spacetimedsl::internal::ReferencedBy<self::LoanTable> for BranchTable {}
+impl crate::spacetimedsl::internal::IsNotAnOutbox for BranchTable {}
 const _: () = {
     const _: () = {
         #[diagnostic::on_unimplemented(

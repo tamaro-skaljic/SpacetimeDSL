@@ -1,0 +1,5 @@
+error: The `greeting` table is an outbox, which takes no foreign key: remove `#[foreign_key(...)]`, and check the row that a message refers to in a `before(send)` hook
+  --> tests/ui/foreign_key_on_outbox.rs:37:9
+   |
+37 |         #[foreign_key(path = crate::note, table = note, column = id)]
+   |         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^

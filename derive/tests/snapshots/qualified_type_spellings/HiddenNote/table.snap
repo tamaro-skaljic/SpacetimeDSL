@@ -8,6 +8,7 @@ pub struct HiddenNoteTable;
 impl crate::spacetimedsl::internal::AcceptedTable for hidden_note__TableHandle {}
 impl crate::spacetimedsl::internal::HasDeleteMethod for HiddenNoteTable {}
 impl crate::spacetimedsl::internal::IsSoftDeletable for HiddenNoteTable {}
+impl crate::spacetimedsl::internal::IsNotAnOutbox for HiddenNoteTable {}
 #[derive(
     Clone,
     Debug,

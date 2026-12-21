@@ -17,6 +17,7 @@ impl crate::spacetimedsl::internal::HasNoDeleteMethod for SeasonTable {}
 impl crate::spacetimedsl::internal::IsNotSoftDeletable for SeasonTable {}
 impl crate::spacetimedsl::internal::ReferencedBy<self::ServerTable> for SeasonTable {}
 impl crate::spacetimedsl::internal::ReferencedBy<self::TournamentTable> for SeasonTable {}
+impl crate::spacetimedsl::internal::IsNotAnOutbox for SeasonTable {}
 const _: () = {
     const _: () = {
         #[diagnostic::on_unimplemented(

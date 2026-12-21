@@ -16,6 +16,7 @@ pub struct CityTable;
 impl crate::spacetimedsl::internal::AcceptedTable for city__TableHandle {}
 impl crate::spacetimedsl::internal::HasDeleteMethod for CityTable {}
 impl crate::spacetimedsl::internal::IsNotSoftDeletable for CityTable {}
+impl crate::spacetimedsl::internal::IsNotAnOutbox for CityTable {}
 const _: () = {
     const _: () = {
         #[diagnostic::on_unimplemented(
@@ -29,6 +30,20 @@ const _: () = {
         impl<T: crate::spacetimedsl::internal::AcceptedTable> CountryTableIsAccepted
         for T {}
         const _: () = <self::country__TableHandle as CountryTableIsAccepted>::HOLDS;
+    };
+    const _: () = {
+        #[diagnostic::on_unimplemented(
+            message = "the `country` table is an outbox, which no foreign key can reference",
+            label = "SpacetimeDB deletes the rows of the `country` table once it delivered them, outside SpacetimeDSL",
+            note = "remove this `#[foreign_key]`"
+        )]
+        trait CountryTableIsNotAnOutbox {
+            const HOLDS: () = ();
+        }
+        #[diagnostic::do_not_recommend]
+        impl<T: crate::spacetimedsl::internal::IsNotAnOutbox> CountryTableIsNotAnOutbox
+        for T {}
+        const _: () = <self::CountryTable as CountryTableIsNotAnOutbox>::HOLDS;
     };
     const _: () = {
         #[diagnostic::on_unimplemented(

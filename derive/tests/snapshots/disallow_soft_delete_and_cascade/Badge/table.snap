@@ -16,6 +16,7 @@ pub struct BadgeTable;
 impl crate::spacetimedsl::internal::AcceptedTable for badge__TableHandle {}
 impl crate::spacetimedsl::internal::HasDeleteMethod for BadgeTable {}
 impl crate::spacetimedsl::internal::IsNotSoftDeletable for BadgeTable {}
+impl crate::spacetimedsl::internal::IsNotAnOutbox for BadgeTable {}
 const _: () = {
     const _: () = {
         #[diagnostic::on_unimplemented(
@@ -29,6 +30,20 @@ const _: () = {
         impl<T: crate::spacetimedsl::internal::AcceptedTable> MemberTableIsAccepted
         for T {}
         const _: () = <self::member__TableHandle as MemberTableIsAccepted>::HOLDS;
+    };
+    const _: () = {
+        #[diagnostic::on_unimplemented(
+            message = "the `member` table is an outbox, which no foreign key can reference",
+            label = "SpacetimeDB deletes the rows of the `member` table once it delivered them, outside SpacetimeDSL",
+            note = "remove this `#[foreign_key]`"
+        )]
+        trait MemberTableIsNotAnOutbox {
+            const HOLDS: () = ();
+        }
+        #[diagnostic::do_not_recommend]
+        impl<T: crate::spacetimedsl::internal::IsNotAnOutbox> MemberTableIsNotAnOutbox
+        for T {}
+        const _: () = <self::MemberTable as MemberTableIsNotAnOutbox>::HOLDS;
     };
     const _: () = {
         #[diagnostic::on_unimplemented(

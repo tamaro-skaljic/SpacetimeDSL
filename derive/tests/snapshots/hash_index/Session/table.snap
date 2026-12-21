@@ -8,6 +8,7 @@ pub struct SessionTable;
 impl crate::spacetimedsl::internal::AcceptedTable for session__TableHandle {}
 impl crate::spacetimedsl::internal::HasDeleteMethod for SessionTable {}
 impl crate::spacetimedsl::internal::IsNotSoftDeletable for SessionTable {}
+impl crate::spacetimedsl::internal::IsNotAnOutbox for SessionTable {}
 #[derive(
     Clone,
     Debug,

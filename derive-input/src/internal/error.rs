@@ -448,6 +448,31 @@ pub fn soft_deletable_outbox(
     )
 }
 
+pub fn foreign_key_on_outbox(
+    foreign_key_attribute: &impl ToTokens,
+    table_accessor: &Ident,
+) -> Error {
+    Error::new_spanned(
+        foreign_key_attribute,
+        format!(
+            "The `{table_accessor}` table is an outbox, which takes no foreign key: remove `#[foreign_key(...)]`, and check the row that a message refers to in a `before(send)` hook"
+        ),
+    )
+}
+
+pub fn referenced_by_on_outbox(
+    referenced_by_attribute: &impl ToTokens,
+    table_accessor: &Ident,
+    referencing_table_accessor: &Ident,
+) -> Error {
+    Error::new_spanned(
+        referenced_by_attribute,
+        format!(
+            "The `{table_accessor}` table is an outbox, whose rows SpacetimeDB deletes once it delivered them, outside SpacetimeDSL, so no foreign key can reference it: remove `#[referenced_by(...)]`, and the `#[foreign_key]` of the `{referencing_table_accessor}` table that references it"
+        ),
+    )
+}
+
 pub fn insert_hook_on_outbox(hook: Span, timing: &str, table_accessor: &Ident) -> Error {
     Error::new(
         hook,

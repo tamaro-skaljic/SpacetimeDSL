@@ -3,20 +3,28 @@
 
 use {
     crate::{
-        api::dsl::hook::{HookKind, Operation, Timing},
-        internal::{DSLData, error},
+        api::dsl::{
+            hook::{HookKind, Operation, Timing},
+            reference::ReferencingTable,
+        },
+        internal::{
+            DSLData,
+            dsl::{foreign_key, referenced_by},
+            error,
+        },
     },
-    spacetime_bindings_macro_input::table::OutboxArg,
+    spacetime_bindings_macro_input::table::{ColumnArgs, OutboxArg},
     syn::Ident,
 };
 
 /// Refuses on an outbox, in this order: `singleton`, any method but
-/// `method(update = false, delete = false)`, `soft_delete`, and the insert hooks, whose place the
-/// send hooks take.
+/// `method(update = false, delete = false)`, `soft_delete`, the insert hooks, whose place the
+/// send hooks take, and the foreign keys of its columns, from and to it.
 pub(crate) fn reject_what_an_outbox_cant_support(
     dsl_data: &DSLData,
     outbox: &OutboxArg,
     table_accessor: &Ident,
+    column_args: &ColumnArgs<'_>,
 ) -> syn::Result<()> {
     if let Some(singleton) = dsl_data.singleton_span {
         return Err(error::singleton_outbox(singleton, table_accessor));
@@ -43,6 +51,24 @@ pub(crate) fn reject_what_an_outbox_cant_support(
                 timing_word(kind),
                 table_accessor,
             ));
+        }
+    }
+
+    for field in &column_args.fields {
+        for attr in field.original_attrs {
+            if attr.meta.path() == foreign_key {
+                return Err(error::foreign_key_on_outbox(attr, table_accessor));
+            }
+
+            if attr.meta.path() == referenced_by {
+                let referencing_table = ReferencingTable::try_parse_attribute(attr)?;
+
+                return Err(error::referenced_by_on_outbox(
+                    attr,
+                    table_accessor,
+                    &referencing_table.table_accessor,
+                ));
+            }
         }
     }
 

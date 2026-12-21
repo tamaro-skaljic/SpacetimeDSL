@@ -16,6 +16,7 @@ impl crate::spacetimedsl::internal::HasDeleteMethod for ParentRecordTable {}
 impl crate::spacetimedsl::internal::IsNotSoftDeletable for ParentRecordTable {}
 impl crate::spacetimedsl::internal::ReferencedBy<self::ChildMarkerTable>
 for ParentRecordTable {}
+impl crate::spacetimedsl::internal::IsNotAnOutbox for ParentRecordTable {}
 const _: () = {
     const _: () = {
         #[diagnostic::on_unimplemented(

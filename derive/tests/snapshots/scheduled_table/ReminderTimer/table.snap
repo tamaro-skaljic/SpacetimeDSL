@@ -8,6 +8,7 @@ pub struct ReminderTimerTable;
 impl crate::spacetimedsl::internal::AcceptedTable for reminder_timer__TableHandle {}
 impl crate::spacetimedsl::internal::HasDeleteMethod for ReminderTimerTable {}
 impl crate::spacetimedsl::internal::IsNotSoftDeletable for ReminderTimerTable {}
+impl crate::spacetimedsl::internal::IsNotAnOutbox for ReminderTimerTable {}
 #[derive(
     Clone,
     Debug,
