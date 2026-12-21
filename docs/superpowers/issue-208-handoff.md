@@ -4,7 +4,7 @@ Where [#208](https://github.com/tamaro-skaljic/SpacetimeDSL/issues/208) stands, 
 
 ## Next
 
-- **The spec on file storage:** [#211](https://github.com/tamaro-skaljic/SpacetimeDSL/issues/211). The maintainer answered the [outboxes report](reports/2026-12-21-outboxes.md), so its brainstorm starts, from [its section below](#file-storage).
+- **The spec on migrations:** [#213](https://github.com/tamaro-skaljic/SpacetimeDSL/issues/213). Its brainstorm starts once the maintainer has read the [file storage report](reports/2026-12-21-file-storage.md). It starts from [its section below](#migrations).
 - **The branch:** `upgrade-spacetimedb-to-2.19.0`, from `main`'s `8edf7a4`. Every spec lands on it. One release, 0.30.0, and one pull request into `main`, whose title names every spec, follow the last spec.
 
 ## The Specs Done
@@ -18,13 +18,13 @@ Each spec has its design in [`specs/`](specs/), its record in [`plans/`](plans/)
 5. [Module unit testing](specs/2026-12-19-module-unit-testing-design.md), [#209](https://github.com/tamaro-skaljic/SpacetimeDSL/issues/209): `806cdcb` to `1dfc890`, and `150595b`.
 6. [Typed environment variables](specs/2026-12-21-typed-environment-variables-design.md), [#212](https://github.com/tamaro-skaljic/SpacetimeDSL/issues/212): `3615100` to `20d5c9c`.
 7. [Outboxes](specs/2026-12-21-outboxes-design.md), [#210](https://github.com/tamaro-skaljic/SpacetimeDSL/issues/210): `bd6b945` to `4fc889a`.
+8. [File storage](specs/2026-12-21-file-storage-design.md), [#211](https://github.com/tamaro-skaljic/SpacetimeDSL/issues/211): `1212a87` to `d9d6b2a`.
 
 ## The Remaining Specs
 
 They come in this order:
 
-1. [File storage](#file-storage), [#211](https://github.com/tamaro-skaljic/SpacetimeDSL/issues/211). The first spec covered its tiered storage.
-2. [Migrations](#migrations), [#213](https://github.com/tamaro-skaljic/SpacetimeDSL/issues/213).
+1. [Migrations](#migrations), [#213](https://github.com/tamaro-skaljic/SpacetimeDSL/issues/213).
 
 Each one gets the floor:
 
@@ -34,22 +34,7 @@ Each one gets the floor:
 
 Each spec documents its feature in the SpacetimeDB reference of [`docs/DOCUMENTATION.md`](../DOCUMENTATION.md).
 
-No release comes before the last spec, so nothing refuses a `FileRef` key column in the meantime. Until its spec, it passes the parser and fails inside the expansion.
-
 The first spec decided that `spacetimedsl_derive-input` leaves out the table arguments that SpacetimeDSL doesn't read, such as `cache_policy` and canonical names, until a crate needs one.
-
-### File Storage
-
-- **The floor:** `#[dsl]` tables take `FileId` and `FileRef` columns, `FileRef` key columns work, hooks reach `ctx.files()`, and no message prints a read secret.
-- **Above the floor, for later:** [#214](https://github.com/tamaro-skaljic/SpacetimeDSL/issues/214), which keeps rows and their files in step.
-- **Found in 2.19.0:**
-  - On `ReducerContext`, `ctx.files()` creates, copies, deletes and resolves files. On the view contexts, it only resolves them.
-  - A `FileId` grants nothing, while a `FileRef` is a read capability. Both are indexable.
-  - The lifecycle reducers `allow_file_upload` and `allow_file_delete` decide uploads and deletions over HTTP.
-  - SpacetimeDSL requires a wrapper on primary keys, foreign keys and `#[auto_gen]` columns. A created wrapper implements `Default`, which `FileRef` lacks, as `Uuid` does. A `#[unique]` or indexed `FileRef` column needs no wrapper and works.
-  - SpacetimeDSL's error messages print lookup values through `Display`, and the `Display` of a `FileRef` prints its read secret, while its `Debug` hides it.
-  - In every native build, the file syscalls are stubs that fail, and `id`, `reference` and `metadata` panic, so only a server tests files.
-  - The [design of the file storage spec](specs/2026-12-21-file-storage-design.md) holds the rest, with its spike.
 
 ### Migrations
 
@@ -66,6 +51,7 @@ The first spec decided that `spacetimedsl_derive-input` leaves out the table arg
   - `dsl(ctx)` needs `T: WriteContext`, which requires `spacetimedb::CtxDbWrite`. `MigrationContext` doesn't implement it, and the orphan rule keeps SpacetimeDSL from adding it.
   - There are two ways out: a pull request to SpacetimeDB, or a trait of SpacetimeDSL's own in place of `CtxDbWrite`.
   - `TestContext` runs no migration.
+  - `GetFiles`, which the file storage spec made a supertrait of `WriteContext`, gives a `Files` that only a `ReducerContext` builds, so a `MigrationContext` can't implement it: this spec decides how its `dsl(ctx)` relates to `WriteContext` (round 15, `1 a`).
 
 ## SpacetimeDB's Side
 
