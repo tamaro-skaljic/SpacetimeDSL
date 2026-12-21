@@ -83,6 +83,7 @@ The first spec decided that `spacetimedsl_derive-input` leaves out the table arg
   - SpacetimeDSL works around both through `read_only_database_and_environment_of`, in [`src/as_view_context.rs`](../../src/as_view_context.rs).
   - The fix is [#6911](https://github.com/clockworklabs/SpacetimeDB/pull/6911). Its end-to-end test is this repository's branch `e2e-spacetimedb-view-contexts-of-a-reducer`.
     - That branch takes `spacetimedb` from the fork's branch `view-contexts-of-a-reducer-on-2.19.0`, drops the workaround, and runs `./x.sh native-test`.
+    - It starts from `150595b`, so it shows the fix's database part only. Rebuilding it from a later head, so that `environment_test` shows the environment part too, was declined after the typed environment variables spec. The fix's own test in SpacetimeDB shows that part without SpacetimeDSL, and a rebuild means a force-push of a branch that #6911 links.
     - It isn't meant to be merged. It stays while #6911 is open.
   - Once a SpacetimeDB release carries the fix, three things follow: require that release, remove `read_only_database_and_environment_of`, and delete the end-to-end branch.
 - **[#6909](https://github.com/clockworklabs/SpacetimeDB/issues/6909):** outside a transaction, `TestContext.db`, `view_context()` and `anonymous_view_context()` find tables only by their canonical name.
