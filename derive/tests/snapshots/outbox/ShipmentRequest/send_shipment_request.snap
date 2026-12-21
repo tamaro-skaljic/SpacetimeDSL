@@ -3,13 +3,20 @@ source: derive/src/characterization_tests.rs
 ---
 impl<T: crate::spacetimedsl::WriteContext> crate::spacetimedsl::DSL<'_, T> {
     #[allow(clippy::needless_lifetimes, clippy::too_many_arguments)]
-    ///Send a row through the `shipment_request` outbox, which **SpacetimeDB** delivers once the transaction commits.
+    /**Send a row through the `shipment_request` outbox, which **SpacetimeDB** delivers once the transaction commits.
+
+# Disallowed values
+
+Fails with a *Disallowed Value Error* if a column holds what its `#[disallow]` forbids:
+
+- `order_id`: `0`*/
     pub fn send_shipment_request<'a>(
         &'a self,
         shipment_request: SendShipmentRequest,
     ) -> Result<ShipmentRequest, crate::spacetimedsl::error::SpacetimeDSLError> {
         use crate::spacetimedsl::Wrapper;
         use ::spacetimedb::{CtxDbRead, CtxDbWrite, Table as _};
+        use crate::spacetimedsl::itertools::Itertools;
         use self::BeforeShipmentRequestSendHook;
         let shipment_request = crate::spacetimedsl::DSLMethodHooks::before_shipment_request_send(
             self,
@@ -18,10 +25,59 @@ impl<T: crate::spacetimedsl::WriteContext> crate::spacetimedsl::DSL<'_, T> {
         let id = u64::default();
         let warehouse = shipment_request.warehouse;
         let order_id = shipment_request.order_id;
+        let line = shipment_request.line;
         let shipment_request = ShipmentRequest {
             id,
             warehouse,
             order_id,
+            line,
+        };
+        if shipment_request.order_id == 0 {
+            return Err(
+                crate::spacetimedsl::error::SpacetimeDSLError::Error(
+                    "Disallowed Value Error while trying to send a row through the `shipment_request` table because `order_id` is `0`, which `#[disallow(zero)]` forbids!"
+                        .to_string(),
+                ),
+            );
+        }
+        let mut the_same_or_another_shipment_request: Option<ShipmentRequest> = None;
+        the_same_or_another_shipment_request = match self
+            .db()
+            .shipment_request()
+            .order_and_line()
+            .filter((shipment_request.order_id, shipment_request.line))
+            .at_most_one()
+        {
+            Ok(shipment_request) => shipment_request,
+            Err(_) => {
+                return Err(crate::spacetimedsl::error::SpacetimeDSLError::UniqueConstraintViolation {
+                    table_name: "shipment_request".into(),
+                    action: crate::spacetimedsl::error::Action::Send,
+                    error_from: crate::spacetimedsl::error::ErrorFrom::SpacetimeDSL,
+                    one_or_multiple: crate::spacetimedsl::error::OneOrMultiple::Multiple,
+                    column_names_and_row_values: format!(
+                        "{{ order_id : {}, line : {} }}", shipment_request.order_id,
+                        shipment_request.line
+                    )
+                        .into(),
+                });
+            }
+        };
+        match &the_same_or_another_shipment_request {
+            Some(the_same_or_another_shipment_request) => {
+                return Err(crate::spacetimedsl::error::SpacetimeDSLError::UniqueConstraintViolation {
+                    table_name: "shipment_request".into(),
+                    action: crate::spacetimedsl::error::Action::Send,
+                    error_from: crate::spacetimedsl::error::ErrorFrom::SpacetimeDSL,
+                    one_or_multiple: crate::spacetimedsl::error::OneOrMultiple::Multiple,
+                    column_names_and_row_values: format!(
+                        "{{ order_id : {}, line : {} }}", shipment_request.order_id,
+                        shipment_request.line
+                    )
+                        .into(),
+                });
+            }
+            _ => {}
         };
         let unique_column_values = (shipment_request.id.clone(),);
         match self.db().shipment_request().try_insert(shipment_request) {

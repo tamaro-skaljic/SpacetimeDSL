@@ -78,6 +78,34 @@ pub struct OneTimeGreeting {
     text: String,
 }
 
+/// A request to the receiver module to ship one line of an order, which the outbox holds once per
+/// order line, until it's delivered.
+#[spacetimedsl::dsl(
+    plural_accessor = shipment_requests,
+    method(update = false, delete = false),
+    unique_index(accessor = order_and_line)
+)]
+#[spacetimedb::table(
+    accessor = shipment_request,
+    outbox(test_receiver::request_shipment),
+    index(accessor = order_and_line, btree(columns = [order_id, line]))
+)]
+pub struct ShipmentRequest {
+    #[primary_key]
+    #[auto_inc]
+    #[create_wrapper]
+    id: u64,
+
+    #[target]
+    warehouse: test_receiver::Identity,
+
+    #[disallow(zero)]
+    order_id: u64,
+
+    #[param(name = line_number)]
+    line: u32,
+}
+
 /// How the receiver answered a greeting.
 #[derive(SpacetimeType, Clone, Debug, PartialEq)]
 pub enum GreetingDeliveryOutcome {
@@ -182,6 +210,10 @@ pub(crate) fn run_tests<T: WriteContext>(dsl: &DSL<'_, T>) -> Result<(), String>
     a_greeting_that_its_before_send_hook_refuses_stays_out_of_the_outbox(dsl)?;
 
     a_second_one_time_greeting_with_the_same_text_is_refused_with_send(dsl)?;
+
+    a_shipment_request_for_no_order_is_refused_with_send(dsl)?;
+
+    a_second_shipment_request_for_the_same_order_line_is_refused_with_send(dsl)?;
 
     Ok(())
 }
@@ -299,6 +331,64 @@ fn a_second_one_time_greeting_with_the_same_text_is_refused_with_send<T: WriteCo
     if !error.to_string().starts_with(expected_start) {
         return Err(format!(
             "A unique-constraint violation of send_one_time_greeting should say send!\n\nExpected the start:\n{expected_start}\n\nActual:\n{error}"
+        ));
+    }
+
+    Ok(())
+}
+
+/// A shipment request for no order, which `#[disallow(zero)]` refuses on the outbox, is refused
+/// with a message that says send.
+fn a_shipment_request_for_no_order_is_refused_with_send<T: WriteContext>(
+    dsl: &DSL<'_, T>,
+) -> Result<(), String> {
+    let result = dsl.send_shipment_request(SendShipmentRequest {
+        warehouse: receiver(dsl)?,
+        order_id: 0,
+        line: 1,
+    });
+
+    let expected = "Disallowed Value Error while trying to send a row through the `shipment_request` table because `order_id` is `0`, which `#[disallow(zero)]` forbids!";
+
+    match result {
+        Err(error) if error.to_string() == expected => Ok(()),
+        other => Err(format!(
+            "A shipment request for no order should be refused with a message that says send!\n\nExpected:\n{expected}\n\nActual:\n{other:?}"
+        )),
+    }
+}
+
+/// A second shipment request for the same order line breaks the unique multi-column index of the
+/// outbox, whose check SpacetimeDSL runs on `send_shipment_request` as on a create, and whose
+/// error says send.
+fn a_second_shipment_request_for_the_same_order_line_is_refused_with_send<T: WriteContext>(
+    dsl: &DSL<'_, T>,
+) -> Result<(), String> {
+    let first_line_of_the_first_order = || -> Result<SendShipmentRequest, String> {
+        Ok(SendShipmentRequest {
+            warehouse: receiver(dsl)?,
+            order_id: 1,
+            line: 1,
+        })
+    };
+
+    dsl.send_shipment_request(first_line_of_the_first_order()?)
+        .map_err(|error| format!("Should send a shipment request! Got:\n{error}"))?;
+
+    let error = match dsl.send_shipment_request(first_line_of_the_first_order()?) {
+        Ok(request) => {
+            return Err(format!(
+                "Sending a second shipment request for the same order line should fail! Got:\n{request:?}"
+            ));
+        }
+        Err(error) => error,
+    };
+
+    let expected_start = "Unique Constraint Violation Error while trying to send a row through the `shipment_request` table";
+
+    if !error.to_string().starts_with(expected_start) {
+        return Err(format!(
+            "The unique multi-column index of the shipment_request outbox should refuse a second request for the same order line with a message that says send!\n\nExpected the start:\n{expected_start}\n\nActual:\n{error}"
         ));
     }
 

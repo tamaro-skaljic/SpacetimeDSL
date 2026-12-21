@@ -1,0 +1,105 @@
+---
+source: derive/src/characterization_tests.rs
+---
+impl<T: crate::spacetimedsl::WriteContext> crate::spacetimedsl::DSL<'_, T> {
+    #[allow(clippy::needless_lifetimes, clippy::too_many_arguments)]
+    /**Warning: The unique multi-column index feature of SpacetimeDSL is experimental.
+- It will be removed if unique multi-column indices are implemented in SpacetimeDB.
+- SpacetimeDSL is only able to enforce referential integrity if you never use the (mutating) `insert`, `update` and `delete` methods of `spacetimedb::ReducerContext` yourself.
+
+Try to get a `ShipmentRequest` from the `shipment_request` table whose values match the values from the unique multi-column btree index `order_and_line` on the columns `order_id` and `line`.*/
+    pub fn get_shipment_request_by_order_and_line<'a>(
+        &'a self,
+        order_id: &u64,
+        line: &u32,
+    ) -> Result<ShipmentRequest, crate::spacetimedsl::error::SpacetimeDSLError> {
+        use crate::spacetimedsl::Wrapper;
+        use ::spacetimedb::{CtxDbRead, CtxDbWrite, Table as _};
+        use crate::spacetimedsl::itertools::Itertools;
+        let mut the_same_or_another_shipment_request: Option<ShipmentRequest> = None;
+        the_same_or_another_shipment_request = match self
+            .db()
+            .shipment_request()
+            .order_and_line()
+            .filter((order_id, line))
+            .at_most_one()
+        {
+            Ok(shipment_request) => shipment_request,
+            Err(_) => {
+                return Err(crate::spacetimedsl::error::SpacetimeDSLError::UniqueConstraintViolation {
+                    table_name: "shipment_request".into(),
+                    action: crate::spacetimedsl::error::Action::Get,
+                    error_from: crate::spacetimedsl::error::ErrorFrom::SpacetimeDSL,
+                    one_or_multiple: crate::spacetimedsl::error::OneOrMultiple::Multiple,
+                    column_names_and_row_values: format!(
+                        "{{ order_id : {}, line : {} }}", order_id, line
+                    )
+                        .into(),
+                });
+            }
+        };
+        match the_same_or_another_shipment_request {
+            Some(shipment_request) => Ok(shipment_request),
+            None => {
+                return Err(crate::spacetimedsl::error::SpacetimeDSLError::NotFoundError {
+                    table_name: "shipment_request".into(),
+                    column_names_and_row_values: format!(
+                        "{{ order_id : {}, line : {} }}", order_id, line
+                    )
+                        .into(),
+                });
+            }
+        }
+    }
+}
+impl<T: crate::spacetimedsl::ReadContext> crate::spacetimedsl::ReadOnlyDSL<'_, T> {
+    #[allow(clippy::needless_lifetimes, clippy::too_many_arguments)]
+    /**Warning: The unique multi-column index feature of SpacetimeDSL is experimental.
+- It will be removed if unique multi-column indices are implemented in SpacetimeDB.
+- SpacetimeDSL is only able to enforce referential integrity if you never use the (mutating) `insert`, `update` and `delete` methods of `spacetimedb::ReducerContext` yourself.
+
+Try to get a `ShipmentRequest` from the `shipment_request` table whose values match the values from the unique multi-column btree index `order_and_line` on the columns `order_id` and `line`.*/
+    pub fn get_shipment_request_by_order_and_line<'a>(
+        &'a self,
+        order_id: &u64,
+        line: &u32,
+    ) -> Result<ShipmentRequest, crate::spacetimedsl::error::SpacetimeDSLError> {
+        use crate::spacetimedsl::Wrapper;
+        use ::spacetimedb::{CtxDbRead, CtxDbWrite, Table as _};
+        use crate::spacetimedsl::itertools::Itertools;
+        let mut the_same_or_another_shipment_request: Option<ShipmentRequest> = None;
+        the_same_or_another_shipment_request = match self
+            .db()
+            .shipment_request()
+            .order_and_line()
+            .filter((order_id, line))
+            .at_most_one()
+        {
+            Ok(shipment_request) => shipment_request,
+            Err(_) => {
+                return Err(crate::spacetimedsl::error::SpacetimeDSLError::UniqueConstraintViolation {
+                    table_name: "shipment_request".into(),
+                    action: crate::spacetimedsl::error::Action::Get,
+                    error_from: crate::spacetimedsl::error::ErrorFrom::SpacetimeDSL,
+                    one_or_multiple: crate::spacetimedsl::error::OneOrMultiple::Multiple,
+                    column_names_and_row_values: format!(
+                        "{{ order_id : {}, line : {} }}", order_id, line
+                    )
+                        .into(),
+                });
+            }
+        };
+        match the_same_or_another_shipment_request {
+            Some(shipment_request) => Ok(shipment_request),
+            None => {
+                return Err(crate::spacetimedsl::error::SpacetimeDSLError::NotFoundError {
+                    table_name: "shipment_request".into(),
+                    column_names_and_row_values: format!(
+                        "{{ order_id : {}, line : {} }}", order_id, line
+                    )
+                        .into(),
+                });
+            }
+        }
+    }
+}

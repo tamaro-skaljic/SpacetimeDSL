@@ -87,11 +87,17 @@ impl ShipmentRequest {
         use crate::spacetimedsl::Wrapper;
         &self.order_id
     }
+    ///
+    pub fn get_line(&self) -> &u32 {
+        use crate::spacetimedsl::Wrapper;
+        &self.line
+    }
 }
 ///
 pub struct SendShipmentRequest {
     pub warehouse: warehouse::Identity,
     pub order_id: u64,
+    pub line: u32,
 }
 pub trait BeforeShipmentRequestSendHook<T: crate::spacetimedsl::WriteContext> {
     fn before_shipment_request_send(
@@ -111,4 +117,5 @@ pub trait AfterShipmentRequestSendHook<T: crate::spacetimedsl::WriteContext> {
 // get_all_shipment_requests
 // get_by_primary_key
 // get_shipment_request_by_id
+// get_shipment_request_by_order_and_line
 // send_shipment_request

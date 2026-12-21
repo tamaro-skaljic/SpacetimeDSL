@@ -1,4 +1,4 @@
-//! The module that the outbox of the test module sends to.
+//! The module that the outboxes of the test module send to.
 //!
 //! `./x.sh bindings` writes its bindings into the test module, which its outbox compiles
 //! against, and `./x.sh test` publishes it before the test module.
@@ -28,4 +28,26 @@ pub fn receive_greeting(ctx: &ReducerContext, text: String) -> Result<(), String
         .insert(ReceivedGreeting { id: 0, text });
 
     Ok(())
+}
+
+/// A shipment that `request_shipment` accepted, one row per call.
+#[spacetimedb::table(accessor = requested_shipment, public)]
+pub struct RequestedShipment {
+    #[primary_key]
+    #[auto_inc]
+    id: u64,
+
+    order_id: u64,
+
+    line_number: u32,
+}
+
+/// Records a request to ship one line of an order.
+#[spacetimedb::reducer]
+pub fn request_shipment(ctx: &ReducerContext, order_id: u64, line_number: u32) {
+    ctx.db.requested_shipment().insert(RequestedShipment {
+        id: 0,
+        order_id,
+        line_number,
+    });
 }

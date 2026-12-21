@@ -102,6 +102,118 @@ impl spacetimedb::rt::RemoteReducer for receive_greeting {
     type Args = ReceiveGreetingArgs;
 }
 
+#[derive(__lib::ser::Serialize, __lib::de::Deserialize, Clone, PartialEq, Debug)]
+#[sats(crate = __lib)]
+pub struct RequestShipmentArgs {
+    pub order_id: ::core::primitive::u64,
+    pub line_number: ::core::primitive::u32,
+}
+
+#[doc(hidden)]
+macro_rules! __spacetimedb_typecheck_outbox_request_shipment_order_id_reject_duplicate {
+    ($module:ident;) => {};
+    ($module:ident; ($index:literal, $field:ident : $ty:ty as order_id), $($rest:tt)*) => {
+        compile_error!(concat!(
+            "outbox has multiple columns matching remote reducer parameter `",
+            stringify!(order_id),
+            "`"
+        ));
+    };
+    ($module:ident; ($index:literal, $field:ident : $ty:ty as $other:ident), $($rest:tt)*) => {
+        $module::__spacetimedb_typecheck_outbox_request_shipment_order_id_reject_duplicate!($module; $($rest)*);
+    };
+}
+
+#[doc(hidden)]
+pub(crate) use __spacetimedb_typecheck_outbox_request_shipment_order_id_reject_duplicate;
+
+#[doc(hidden)]
+macro_rules! __spacetimedb_typecheck_outbox_request_shipment_order_id {
+    ($module:ident;) => {{
+        compile_error!(concat!(
+            "outbox has no column matching remote reducer parameter `",
+            stringify!(order_id),
+            "`"
+        ));
+        0u16
+    }};
+    ($module:ident; ($index:literal, $field:ident : $ty:ty as order_id), $($rest:tt)*) => {{
+        let _ = |x: $ty| { let _: ::core::primitive::u64 = x; };
+        $module::__spacetimedb_typecheck_outbox_request_shipment_order_id_reject_duplicate!($module; $($rest)*);
+        $index
+    }};
+    ($module:ident; ($index:literal, $field:ident : $ty:ty as $other:ident), $($rest:tt)*) => {
+        $module::__spacetimedb_typecheck_outbox_request_shipment_order_id!($module; $($rest)*)
+    };
+}
+
+#[doc(hidden)]
+pub(crate) use __spacetimedb_typecheck_outbox_request_shipment_order_id;
+
+#[doc(hidden)]
+macro_rules! __spacetimedb_typecheck_outbox_request_shipment_line_number_reject_duplicate {
+    ($module:ident;) => {};
+    ($module:ident; ($index:literal, $field:ident : $ty:ty as line_number), $($rest:tt)*) => {
+        compile_error!(concat!(
+            "outbox has multiple columns matching remote reducer parameter `",
+            stringify!(line_number),
+            "`"
+        ));
+    };
+    ($module:ident; ($index:literal, $field:ident : $ty:ty as $other:ident), $($rest:tt)*) => {
+        $module::__spacetimedb_typecheck_outbox_request_shipment_line_number_reject_duplicate!($module; $($rest)*);
+    };
+}
+
+#[doc(hidden)]
+pub(crate) use __spacetimedb_typecheck_outbox_request_shipment_line_number_reject_duplicate;
+
+#[doc(hidden)]
+macro_rules! __spacetimedb_typecheck_outbox_request_shipment_line_number {
+    ($module:ident;) => {{
+        compile_error!(concat!(
+            "outbox has no column matching remote reducer parameter `",
+            stringify!(line_number),
+            "`"
+        ));
+        0u16
+    }};
+    ($module:ident; ($index:literal, $field:ident : $ty:ty as line_number), $($rest:tt)*) => {{
+        let _ = |x: $ty| { let _: ::core::primitive::u32 = x; };
+        $module::__spacetimedb_typecheck_outbox_request_shipment_line_number_reject_duplicate!($module; $($rest)*);
+        $index
+    }};
+    ($module:ident; ($index:literal, $field:ident : $ty:ty as $other:ident), $($rest:tt)*) => {
+        $module::__spacetimedb_typecheck_outbox_request_shipment_line_number!($module; $($rest)*)
+    };
+}
+
+#[doc(hidden)]
+pub(crate) use __spacetimedb_typecheck_outbox_request_shipment_line_number;
+
+#[doc(hidden)]
+macro_rules! __spacetimedb_typecheck_outbox_request_shipment {
+    ($module:path, { $($columns:tt)* }) => {{
+        #[allow(unused_imports)]
+        use $module as __outbox_receiver;
+        &[__outbox_receiver::__spacetimedb_typecheck_outbox_request_shipment_order_id!(__outbox_receiver; $($columns)*),
+            __outbox_receiver::__spacetimedb_typecheck_outbox_request_shipment_line_number!(__outbox_receiver; $($columns)*)]
+    }};
+}
+
+#[doc(hidden)]
+pub(crate) use __spacetimedb_typecheck_outbox_request_shipment;
+
+#[allow(non_camel_case_types)]
+pub struct request_shipment;
+
+impl spacetimedb::rt::RemoteReducer for request_shipment {
+    const NAME: &'static str = "request_shipment";
+    const SIGNATURE_HASH: &'static str =
+        "2cf2e9e68d3dd34fd14943db4bc6473bc2f5272c7cfcb03f428b575738497f15";
+    type Args = RequestShipmentArgs;
+}
+
 #[doc(hidden)]
 macro_rules! __spacetimedb_outbox {
     (receive_greeting, $module:ident $(, name = $name:literal)?) => {
@@ -124,6 +236,30 @@ macro_rules! __spacetimedb_outbox {
             #[target]
             pub target: $module::Identity,
             pub text: ::std::string::String,
+        }
+    };
+    (request_shipment, $module:ident $(, name = $name:literal)?) => {
+        #[::spacetimedb::generated_outbox_table(accessor = request_shipment_outbox $(, name = $name)?, outbox($module::request_shipment))]
+        pub struct RequestShipmentOutbox {
+            #[primary_key]
+            #[auto_inc]
+            pub msg_id: u64,
+            #[target]
+            pub target: $module::Identity,
+            pub order_id: ::core::primitive::u64,
+            pub line_number: ::core::primitive::u32,
+        }
+    };
+    (request_shipment, $module:ident, accessor = $accessor:ident $(, name = $name:literal)?) => {
+        #[::spacetimedb::generated_outbox_table(accessor = $accessor $(, name = $name)?, outbox($module::request_shipment))]
+        pub struct RequestShipmentOutbox {
+            #[primary_key]
+            #[auto_inc]
+            pub msg_id: u64,
+            #[target]
+            pub target: $module::Identity,
+            pub order_id: ::core::primitive::u64,
+            pub line_number: ::core::primitive::u32,
         }
     };
     ($reducer:ident, $module:ident) => {
