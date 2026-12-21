@@ -1,0 +1,16 @@
+error: The `greeting` table is an outbox, whose rows are messages that SpacetimeDB sends, so it can't be a singleton: remove `singleton`
+  --> tests/ui/singleton_outbox.rs:11:9
+   |
+11 |         singleton,
+   |         ^^^^^^^^^
+
+error: outbox tables must have a `#[primary_key] #[auto_inc]` column of type `u64`
+  --> tests/ui/singleton_outbox.rs:10:5
+   |
+10 | /     #[spacetimedsl::dsl(
+11 | |         singleton,
+12 | |         method(update = false, delete = false),
+13 | |     )]
+   | |______^
+   |
+   = note: this error originates in the attribute macro `spacetimedsl::dsl` (in Nightly builds, run with -Z macro-backtrace for more info)

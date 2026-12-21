@@ -24,6 +24,8 @@ pub mod method;
 
 pub mod one_or_multiple;
 
+pub mod outbox;
+
 pub mod singleton;
 
 pub mod auto_gen;

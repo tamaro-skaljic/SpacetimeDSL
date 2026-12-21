@@ -407,6 +407,56 @@ pub fn after_soft_delete_hook_on_table_not_soft_deletable(hook: Span) -> Error {
     )
 }
 
+pub fn send_hook_on_table_that_is_no_outbox(hook: Span, timing: &str) -> Error {
+    Error::new(
+        hook,
+        format!(
+            "Only an outbox has a `{timing}_send` hook, since only its insert sends: write `{timing}(insert)`, or make the table an outbox with `outbox(...)` on `#[spacetimedb::table]`"
+        ),
+    )
+}
+
+// An outbox
+
+pub fn singleton_outbox(singleton: Span, table_accessor: &Ident) -> Error {
+    Error::new(
+        singleton,
+        format!(
+            "The `{table_accessor}` table is an outbox, whose rows are messages that SpacetimeDB sends, so it can't be a singleton: remove `singleton`"
+        ),
+    )
+}
+
+pub fn outbox_with_methods_beyond_insert(span: Span, table_accessor: &Ident) -> Error {
+    Error::new(
+        span,
+        format!(
+            "The `{table_accessor}` table is an outbox, whose rows SpacetimeDB only inserts: write `#[dsl(method(update = false, delete = false))]`"
+        ),
+    )
+}
+
+pub fn soft_deletable_outbox(
+    soft_delete_method_path: &impl ToTokens,
+    table_accessor: &Ident,
+) -> Error {
+    Error::new_spanned(
+        soft_delete_method_path,
+        format!(
+            "The `{table_accessor}` table is an outbox, whose rows SpacetimeDB only inserts, so it can't be soft-deletable: remove `soft_delete` from `#[dsl(method(...))]`"
+        ),
+    )
+}
+
+pub fn insert_hook_on_outbox(hook: Span, timing: &str, table_accessor: &Ident) -> Error {
+    Error::new(
+        hook,
+        format!(
+            "The `{table_accessor}` table is an outbox, whose insert is `send_{table_accessor}`: write `{timing}(send)` in place of `{timing}(insert)`"
+        ),
+    )
+}
+
 // `#[primary_key]`, `#[index]` and `#[unique]`
 
 pub fn missing_primary_key(struct_name: &Ident) -> Error {

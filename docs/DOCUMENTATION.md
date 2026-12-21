@@ -531,6 +531,12 @@ pub fn ship_order(ctx: &ReducerContext, order_id: u64, warehouse: Identity) -> R
 - A reducer with `#[spacetimedb::reducer(on_result(<accessor>))]` gets each delivered row with the receiver's `Result<(), String>`, and reaches the DSL through `dsl(ctx)`, as any reducer does.
 - `spacetimedb::outbox!(receiver::reducer)` declares an outbox without a struct, which `#[spacetimedsl::dsl]` can't stand on: declare the table as above to use the DSL.
 
+An outbox refuses what its rows can't do, each with a diagnostic that names the fix:
+
+- `method(...)` other than `update = false, delete = false`, written out, and `soft_delete`;
+- `singleton`;
+- `hook(before(insert))` and `hook(after(insert))`, whose place `before(send)` and `after(send)` take, while any other table refuses the send hooks.
+
 ### Module Unit Testing
 
 **SpacetimeDB**'s `TestContext` runs a module's code natively, with `cargo test` and without a server, each test context with a database of its own. It comes with **SpacetimeDB**'s feature `test-utils`, at the version that **SpacetimeDSL** requires, as a dev-dependency, so that the module's `wasm32` build doesn't get it:

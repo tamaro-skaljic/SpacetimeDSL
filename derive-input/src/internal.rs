@@ -24,9 +24,10 @@ use {
         table::{IndexType, TableArgs},
         util::check_duplicate,
     },
-    std::collections::{BTreeMap, BTreeSet},
+    std::collections::BTreeMap,
     syn::{
         Ident, LitStr,
+        ext::IdentExt,
         meta::{ParseNestedMeta, parser},
         parse::Parser,
         spanned::Spanned,
@@ -70,6 +71,15 @@ pub fn try_parse(
     }
 
     reject_unknown_single_column_or_repeated_unique_indices(&dsl_data.unique_indices, &table_args)?;
+
+    match &table_args.outbox {
+        Some(outbox) => dsl::outbox::reject_what_an_outbox_cant_support(
+            &dsl_data,
+            outbox,
+            &table_args.accessor.unraw(),
+        )?,
+        None => dsl::outbox::reject_send_hooks(&dsl_data)?,
+    }
 
     table::try_parse(input, dsl_data, &table_args, &column_args)
 }
@@ -240,7 +250,7 @@ fn try_parse_dsl(args: &proc_macro2::TokenStream) -> syn::Result<DSLData> {
 
 /// Every `#[dsl(...)]` argument as written, with the spans the diagnostics point at.
 struct ParsedDSLArguments {
-    is_singleton: bool,
+    singleton: Option<Span>,
     singleton_with_default: Option<Span>,
     plural_accessor: Option<AccessorArgument>,
     table_selector: Option<Ident>,
@@ -250,6 +260,7 @@ struct ParsedDSLArguments {
     update_method: Option<bool>,
     delete_method: Option<bool>,
     soft_delete_method: Option<SoftDeleteMethodArgument>,
+    method: Option<Span>,
 }
 
 /// Parses every `#[dsl(...)]` argument. It rejects only what cannot be parsed: an unknown
@@ -259,7 +270,7 @@ fn parse_dsl_arguments(args: &proc_macro2::TokenStream) -> syn::Result<ParsedDSL
     let mut plural_accessor_argument: Option<AccessorArgument> = None;
     let mut plural_name_argument: Option<AccessorArgument> = None;
     let mut table_selector: Option<Ident> = None;
-    let mut is_singleton: Option<()> = None;
+    let mut is_singleton: Option<Span> = None;
     let mut singleton_with_default: Option<Span> = None;
 
     let mut unique_indices = vec![];
@@ -270,7 +281,7 @@ fn parse_dsl_arguments(args: &proc_macro2::TokenStream) -> syn::Result<ParsedDSL
     let mut after_hooks = None;
     let mut declared_hook_spans = BTreeMap::new();
 
-    let mut methods = None;
+    let mut methods: Option<Span> = None;
     let mut update_method = None;
     let mut delete_method = None;
     let mut soft_delete_method: Option<SoftDeleteMethodArgument> = None;
@@ -290,7 +301,7 @@ fn parse_dsl_arguments(args: &proc_macro2::TokenStream) -> syn::Result<ParsedDSL
         match_meta!(match meta {
             singleton => {
                 check_duplicate(&is_singleton, &meta)?;
-                is_singleton = Some(());
+                is_singleton = Some(meta.path.span());
 
                 // `#[dsl(singleton)]` carries no list, `#[dsl(singleton(with_default))]` does.
                 if meta.input.peek(syn::token::Paren) {
@@ -341,7 +352,7 @@ fn parse_dsl_arguments(args: &proc_macro2::TokenStream) -> syn::Result<ParsedDSL
             }
             method => {
                 check_duplicate(&methods, &meta)?;
-                methods = Some(());
+                methods = Some(meta.path.span());
 
                 use dsl::soft_delete;
 
@@ -371,7 +382,7 @@ fn parse_dsl_arguments(args: &proc_macro2::TokenStream) -> syn::Result<ParsedDSL
     .parse2(args.clone())?;
 
     Ok(ParsedDSLArguments {
-        is_singleton: is_singleton.is_some(),
+        singleton: is_singleton,
         singleton_with_default,
         plural_accessor: accessor::try_to_take_either(
             plural_accessor_argument,
@@ -384,6 +395,7 @@ fn parse_dsl_arguments(args: &proc_macro2::TokenStream) -> syn::Result<ParsedDSL
         update_method,
         delete_method,
         soft_delete_method,
+        method: methods,
     })
 }
 
@@ -415,7 +427,7 @@ fn parse_hooks_of_timing(
 /// the diagnostic an input breaking several rules gets.
 fn validate(parsed: ParsedDSLArguments, args: &proc_macro2::TokenStream) -> syn::Result<DSLData> {
     let ParsedDSLArguments {
-        is_singleton,
+        singleton: singleton_span,
         singleton_with_default,
         plural_accessor: plural_accessor_argument,
         table_selector,
@@ -425,7 +437,10 @@ fn validate(parsed: ParsedDSLArguments, args: &proc_macro2::TokenStream) -> syn:
         update_method,
         delete_method,
         soft_delete_method,
+        method: method_span,
     } = parsed;
+
+    let is_singleton = singleton_span.is_some();
 
     let declared_hook_span = |kind| declared_hook_spans.get(&kind).copied();
 
@@ -508,10 +523,12 @@ fn validate(parsed: ParsedDSLArguments, args: &proc_macro2::TokenStream) -> syn:
         table_selector,
         unique_indices,
         unique_index_string_literals,
-        declared_hooks: declared_hook_spans.into_keys().collect(),
+        declared_hook_spans,
         update_method,
         delete_method,
         soft_delete_method,
+        singleton_span,
+        method_span,
         deprecation_warnings,
     })
 }
@@ -524,10 +541,15 @@ pub struct DSLData {
     /// `unique_index(accessor = "...")`: strings, which `try_parse` refuses once it knows the
     /// table's indices.
     unique_index_string_literals: Vec<LitStr>,
-    declared_hooks: BTreeSet<HookKind>,
+    /// Every declared hook, with the span the diagnostics point at.
+    declared_hook_spans: BTreeMap<HookKind, Span>,
     update_method: Option<bool>,
     delete_method: Option<bool>,
     soft_delete_method: Option<SoftDeleteMethodArgument>,
+    /// The span of `singleton`, which an outbox refuses.
+    singleton_span: Option<Span>,
+    /// The span of `method`, where an outbox's refusal of its methods points.
+    method_span: Option<Span>,
     deprecation_warnings: proc_macro2::TokenStream,
 }
 
