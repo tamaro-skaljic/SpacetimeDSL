@@ -4,8 +4,8 @@ Where [#208](https://github.com/tamaro-skaljic/SpacetimeDSL/issues/208) stands, 
 
 ## Next
 
-- **The spec on migrations:** [#213](https://github.com/tamaro-skaljic/SpacetimeDSL/issues/213). Its brainstorm starts once the maintainer has read the [file storage report](reports/2026-12-21-file-storage.md). It starts from [its section below](#migrations).
-- **The branch:** `upgrade-spacetimedb-to-2.19.0`, from `main`'s `8edf7a4`. Every spec lands on it. One release, 0.30.0, and one pull request into `main`, whose title names every spec, follow the last spec.
+- **The release:** every spec is done. Once the maintainer has read the [migrations report](reports/2026-12-21-migrations.md), the branch gets 0.30.0 and one pull request into `main`, whose title names every spec.
+- **The branch:** `upgrade-spacetimedb-to-2.19.0`, from `main`'s `8edf7a4`. Every spec landed on it.
 
 ## The Specs Done
 
@@ -19,14 +19,11 @@ Each spec has its design in [`specs/`](specs/), its record in [`plans/`](plans/)
 6. [Typed environment variables](specs/2026-12-21-typed-environment-variables-design.md), [#212](https://github.com/tamaro-skaljic/SpacetimeDSL/issues/212): `3615100` to `20d5c9c`.
 7. [Outboxes](specs/2026-12-21-outboxes-design.md), [#210](https://github.com/tamaro-skaljic/SpacetimeDSL/issues/210): `bd6b945` to `4fc889a`.
 8. [File storage](specs/2026-12-21-file-storage-design.md), [#211](https://github.com/tamaro-skaljic/SpacetimeDSL/issues/211): `1212a87` to `d9d6b2a`.
+9. [Migrations](specs/2026-12-21-migrations-design.md), [#213](https://github.com/tamaro-skaljic/SpacetimeDSL/issues/213): `1c0cc69` to `8172442`.
 
-## The Remaining Specs
+## The Floor of Each Spec
 
-They come in this order:
-
-1. [Migrations](#migrations), [#213](https://github.com/tamaro-skaljic/SpacetimeDSL/issues/213).
-
-Each one gets the floor:
+None remains. Each spec got the floor:
 
 - SpacetimeDSL accepts what SpacetimeDB accepts.
 - The generated code compiles and works.
