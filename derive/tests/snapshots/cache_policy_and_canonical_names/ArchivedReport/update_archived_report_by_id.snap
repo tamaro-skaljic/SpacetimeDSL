@@ -30,8 +30,10 @@ Try to update a `ArchivedReport` row of the `archived_report` table whose value 
                     error_from: crate::spacetimedsl::error::ErrorFrom::SpacetimeDSL,
                     one_or_multiple: crate::spacetimedsl::error::OneOrMultiple::Multiple,
                     column_names_and_row_values: format!(
-                        "{{ author : {}, title : {} }}", & archived_report.author, &
-                        archived_report.title
+                        "{{ author : {}, title : {} }}", crate
+                        ::spacetimedsl::written_message_value!(& archived_report.author),
+                        crate ::spacetimedsl::written_message_value!(& archived_report
+                        .title)
                     )
                         .into(),
                 });
@@ -46,8 +48,10 @@ Try to update a `ArchivedReport` row of the `archived_report` table whose value 
                         error_from: crate::spacetimedsl::error::ErrorFrom::SpacetimeDSL,
                         one_or_multiple: crate::spacetimedsl::error::OneOrMultiple::Multiple,
                         column_names_and_row_values: format!(
-                            "{{ author : {}, title : {} }}", & archived_report.author, &
-                            archived_report.title
+                            "{{ author : {}, title : {} }}", crate
+                            ::spacetimedsl::written_message_value!(& archived_report
+                            .author), crate ::spacetimedsl::written_message_value!(&
+                            archived_report.title)
                         )
                             .into(),
                     });

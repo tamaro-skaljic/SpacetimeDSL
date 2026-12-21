@@ -1,12 +1,25 @@
-error[E0277]: `Option<spacetimedb::Timestamp>` doesn't implement `std::fmt::Display`
+error[E0599]: the method `written` exists for reference `&spacetimedsl::error::message_value::MessageValue<'_, Option<spacetimedb::Timestamp>>`, but its trait bounds were not satisfied
   --> tests/ui/wrapper_optional_unique_index.rs:22:5
    |
 22 |     #[spacetimedsl::dsl(plural_accessor = reminders, method(update = true))]
-   |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ `Option<spacetimedb::Timestamp>` cannot be formatted with the default formatter
+   |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ method cannot be called due to unsatisfied trait bounds
    |
-   = help: the trait `std::fmt::Display` is not implemented for `Option<spacetimedb::Timestamp>`
-   = note: in format strings you may be able to use `{:?}` (or {:#?} for pretty-print) instead
-   = note: this error originates in the macro `$crate::__export::format_args` which comes from the expansion of the attribute macro `spacetimedsl::dsl` (in Nightly builds, run with -Z macro-backtrace for more info)
+  ::: $WORKSPACE/src/error/message_value.rs
+   |
+   | pub struct MessageValue<'value, T: ?Sized>(pub &'value T);
+   | ------------------------------------------ doesn't satisfy `_: WrittenThroughDebug`
+   |
+  ::: $RUST/core/src/option.rs
+   |
+   | pub enum Option<T> {
+   | ------------------ doesn't satisfy `Option<spacetimedb::Timestamp>: Borrow<FileRef>` or `Option<spacetimedb::Timestamp>: std::fmt::Display`
+   |
+   = note: the following trait bounds were not satisfied:
+           `Option<spacetimedb::Timestamp>: Borrow<FileRef>`
+           which is required by `spacetimedsl::error::message_value::MessageValue<'_, Option<spacetimedb::Timestamp>>: spacetimedsl::error::message_value::WrittenThroughDebug`
+           `Option<spacetimedb::Timestamp>: std::fmt::Display`
+           which is required by `&spacetimedsl::error::message_value::MessageValue<'_, Option<spacetimedb::Timestamp>>: spacetimedsl::error::message_value::WrittenThroughDisplay`
+   = note: this error originates in the macro `crate::spacetimedsl::written_message_value` which comes from the expansion of the attribute macro `spacetimedsl::dsl` (in Nightly builds, run with -Z macro-backtrace for more info)
 
 error[E0277]: the trait bound `ReminderAcknowledgedAt: From<&impl Into<Option<ReminderAcknowledgedAt>>>` is not satisfied
   --> tests/ui/wrapper_optional_unique_index.rs:32:13
@@ -53,19 +66,6 @@ note: required by a bound in `UniqueColumn::<Tbl, <Col as spacetimedb::table::Co
    |                                   ^^^^^^^^^^^^^^^ required by this bound in `UniqueColumn::<Tbl, <Col as Column>::ColType, Col>::find`
    = note: this error originates in the attribute macro `spacetimedsl::dsl` (in Nightly builds, run with -Z macro-backtrace for more info)
 
-error[E0277]: `Option<spacetimedb::Timestamp>` doesn't implement `std::fmt::Display`
-  --> tests/ui/wrapper_optional_unique_index.rs:32:13
-   |
-22 |     #[spacetimedsl::dsl(plural_accessor = reminders, method(update = true))]
-   |     ------------------------------------------------------------------------ in this attribute macro expansion
-...
-32 |         pub acknowledged_at: Option<Timestamp>,
-   |             ^^^^^^^^^^^^^^^ `Option<spacetimedb::Timestamp>` cannot be formatted with the default formatter
-   |
-   = help: the trait `std::fmt::Display` is not implemented for `Option<spacetimedb::Timestamp>`
-   = note: in format strings you may be able to use `{:?}` (or {:#?} for pretty-print) instead
-   = note: this error originates in the macro `$crate::__export::format_args` which comes from the expansion of the attribute macro `spacetimedsl::dsl` (in Nightly builds, run with -Z macro-backtrace for more info)
-
 error[E0277]: `&'a Option<spacetimedb::Timestamp>` cannot appear as an argument to an index filtering operation
   --> tests/ui/wrapper_optional_unique_index.rs:22:5
    |
@@ -94,13 +94,20 @@ note: required by a bound in `UniqueColumnReadOnly::<Tbl, <Col as spacetimedb::t
    |                                   ^^^^^^^^^^^^^^^ required by this bound in `UniqueColumnReadOnly::<Tbl, <Col as Column>::ColType, Col>::find`
    = note: this error originates in the attribute macro `spacetimedsl::dsl` (in Nightly builds, run with -Z macro-backtrace for more info)
 
-error[E0277]: `Option<spacetimedb::Timestamp>` doesn't implement `std::fmt::Display`
+error[E0599]: the method `written` exists for reference `&spacetimedsl::error::message_value::MessageValue<'_, &Option<spacetimedb::Timestamp>>`, but its trait bounds were not satisfied
   --> tests/ui/wrapper_optional_unique_index.rs:22:5
    |
 22 |     #[spacetimedsl::dsl(plural_accessor = reminders, method(update = true))]
-   |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ `Option<spacetimedb::Timestamp>` cannot be formatted with the default formatter
+   |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ method cannot be called due to unsatisfied trait bounds
    |
-   = help: the trait `std::fmt::Display` is not implemented for `Option<spacetimedb::Timestamp>`
-   = note: in format strings you may be able to use `{:?}` (or {:#?} for pretty-print) instead
-   = note: required for `&Option<spacetimedb::Timestamp>` to implement `std::fmt::Display`
-   = note: this error originates in the macro `$crate::__export::format_args` which comes from the expansion of the attribute macro `spacetimedsl::dsl` (in Nightly builds, run with -Z macro-backtrace for more info)
+  ::: $WORKSPACE/src/error/message_value.rs
+   |
+   | pub struct MessageValue<'value, T: ?Sized>(pub &'value T);
+   | ------------------------------------------ doesn't satisfy `_: WrittenThroughDebug`
+   |
+   = note: the following trait bounds were not satisfied:
+           `&Option<spacetimedb::Timestamp>: Borrow<FileRef>`
+           which is required by `spacetimedsl::error::message_value::MessageValue<'_, &Option<spacetimedb::Timestamp>>: spacetimedsl::error::message_value::WrittenThroughDebug`
+           `&Option<spacetimedb::Timestamp>: std::fmt::Display`
+           which is required by `&spacetimedsl::error::message_value::MessageValue<'_, &Option<spacetimedb::Timestamp>>: spacetimedsl::error::message_value::WrittenThroughDisplay`
+   = note: this error originates in the macro `crate::spacetimedsl::written_message_value` which comes from the expansion of the attribute macro `spacetimedsl::dsl` (in Nightly builds, run with -Z macro-backtrace for more info)

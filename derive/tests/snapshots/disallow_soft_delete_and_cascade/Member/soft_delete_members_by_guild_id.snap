@@ -51,7 +51,9 @@ Runs the `on_soft_delete` strategies which the foreign keys of these tables decl
                         table_name: "member".into(),
                         column_name: "id".into(),
                         strategy: crate::spacetimedsl::delete::OnDeleteStrategy::SoftDelete,
-                        row_value: format!("{}", MemberId::new(row_to_delete.id.clone()))
+                        row_value: crate::spacetimedsl::written_message_value!(
+                            row_to_delete.id
+                        )
                             .into(),
                         child_entries: vec![],
                     },
@@ -120,7 +122,9 @@ Runs the `on_soft_delete` strategies which the foreign keys of these tables decl
                     crate::spacetimedsl::error::SpacetimeDSLError::Error(
                         format!(
                             "Disallowed Value Error while trying to soft delete the row `{}` in the `member` table because `experience` is `0`, which `#[disallow(zero)]` forbids!",
-                            format!("{{ id : {} }}", new_row.id)
+                            crate
+                            ::spacetimedsl::written_message_value!(format!("{{ id : {} }}",
+                            crate ::spacetimedsl::written_message_value!(new_row.id)))
                         ),
                     ),
                 );
@@ -130,8 +134,12 @@ Runs the `on_soft_delete` strategies which the foreign keys of these tables decl
                     crate::spacetimedsl::error::SpacetimeDSLError::Error(
                         format!(
                             "Disallowed Value Error while trying to soft delete the row `{}` in the `member` table because `experience` would decrease from `{}` to `{}`, which `#[disallow(decreasing)]` forbids!",
-                            format!("{{ id : {} }}", new_row.id), old_row.experience,
-                            new_row.experience
+                            crate
+                            ::spacetimedsl::written_message_value!(format!("{{ id : {} }}",
+                            crate ::spacetimedsl::written_message_value!(new_row.id))),
+                            crate ::spacetimedsl::written_message_value!(old_row
+                            .experience), crate
+                            ::spacetimedsl::written_message_value!(new_row.experience)
                         ),
                     ),
                 );

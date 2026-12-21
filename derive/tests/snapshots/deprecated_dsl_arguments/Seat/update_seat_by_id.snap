@@ -30,7 +30,9 @@ Try to update a `Seat` row of the `seat` table whose value matches the value fro
                     error_from: crate::spacetimedsl::error::ErrorFrom::SpacetimeDSL,
                     one_or_multiple: crate::spacetimedsl::error::OneOrMultiple::Multiple,
                     column_names_and_row_values: format!(
-                        "{{ row_id : {}, number : {} }}", seat.row_id, seat.number
+                        "{{ row_id : {}, number : {} }}", crate
+                        ::spacetimedsl::written_message_value!(seat.row_id), crate
+                        ::spacetimedsl::written_message_value!(seat.number)
                     )
                         .into(),
                 });
@@ -45,7 +47,9 @@ Try to update a `Seat` row of the `seat` table whose value matches the value fro
                         error_from: crate::spacetimedsl::error::ErrorFrom::SpacetimeDSL,
                         one_or_multiple: crate::spacetimedsl::error::OneOrMultiple::Multiple,
                         column_names_and_row_values: format!(
-                            "{{ row_id : {}, number : {} }}", seat.row_id, seat.number
+                            "{{ row_id : {}, number : {} }}", crate
+                            ::spacetimedsl::written_message_value!(seat.row_id), crate
+                            ::spacetimedsl::written_message_value!(seat.number)
                         )
                             .into(),
                     });

@@ -574,6 +574,7 @@ pub struct Document {
 
 - **The wrapper of a `FileRef`,** which `#[create_wrapper]` gives a `FileRef` primary key, has no `Default`, since a `FileRef` has none.
 - **A foreign key to a `FileRef` key** checks every value, since no `FileRef` references no row.
+- **Messages** name a `FileRef` through its `Debug`, `FileRef { id: FileId(…), .. }`, which hides its read secret, however its type is spelled, such as through an alias. A [deletion result](#deletionresult) names a row by its raw key, so a hand-written wrapper of a `FileRef` key doesn't print the secret into it either.
 
 Prefer `FileId` for keys: a `FileRef` orders by its secret, so a btree range over a `FileRef` column doesn't follow the files' ids, and it carries its read capability wherever the key goes, such as into the foreign keys of other tables.
 
@@ -2508,7 +2509,11 @@ impl<T: spacetimedsl::WriteContext> crate::spacetimedsl::DSL<'_, T> {
             Some(config) => Ok(config),
             None => Err(SpacetimeDSLError::NotFoundError {
                 table_name: "config".into(),
-                column_names_and_row_values: format!("{{ id : {} }}", id).into(),
+                column_names_and_row_values: format!(
+                    "{{ id : {} }}",
+                    crate::spacetimedsl::written_message_value!(id.value())
+                )
+                .into(),
             }),
         }
     }

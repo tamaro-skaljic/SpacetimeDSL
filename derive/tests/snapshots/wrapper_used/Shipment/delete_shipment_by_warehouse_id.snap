@@ -23,7 +23,8 @@ Try to delete a `Shipment` row in the `shipment` table whose value matches the v
                 return Err(crate::spacetimedsl::error::SpacetimeDSLError::NotFoundError {
                     table_name: "shipment".into(),
                     column_names_and_row_values: format!(
-                        "{{ warehouse_id : {} }}", & warehouse_id
+                        "{{ warehouse_id : {} }}", crate
+                        ::spacetimedsl::written_message_value!(& warehouse_id)
                     )
                         .into(),
                 });
@@ -34,7 +35,8 @@ Try to delete a `Shipment` row in the `shipment` table whose value matches the v
             table_name: "shipment".into(),
             column_name: "id".into(),
             strategy: crate::spacetimedsl::delete::OnDeleteStrategy::Delete,
-            row_value: format!("{}", OrderId::new(row_to_delete.id.clone())).into(),
+            row_value: crate::spacetimedsl::written_message_value!(row_to_delete.id)
+                .into(),
             child_entries: vec![],
         };
         match self.db().shipment().id().delete(&row_to_delete.id) {

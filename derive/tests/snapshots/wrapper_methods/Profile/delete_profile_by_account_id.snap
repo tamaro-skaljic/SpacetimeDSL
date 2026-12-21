@@ -23,7 +23,8 @@ Try to delete a `Profile` row in the `profile` table whose value matches the val
                 return Err(crate::spacetimedsl::error::SpacetimeDSLError::NotFoundError {
                     table_name: "profile".into(),
                     column_names_and_row_values: format!(
-                        "{{ account_id : {} }}", & account_id
+                        "{{ account_id : {} }}", crate
+                        ::spacetimedsl::written_message_value!(& account_id)
                     )
                         .into(),
                 });
@@ -34,7 +35,9 @@ Try to delete a `Profile` row in the `profile` table whose value matches the val
             table_name: "profile".into(),
             column_name: "account_id".into(),
             strategy: crate::spacetimedsl::delete::OnDeleteStrategy::Delete,
-            row_value: format!("{}", AccountId::new(row_to_delete.account_id.clone()))
+            row_value: crate::spacetimedsl::written_message_value!(
+                row_to_delete.account_id
+            )
                 .into(),
             child_entries: vec![],
         };

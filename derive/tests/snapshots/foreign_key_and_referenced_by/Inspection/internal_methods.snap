@@ -44,7 +44,7 @@ for InspectionTable {
                                 table_name: "inspection".into(),
                                 column_name: "warehouse_id".into(),
                                 strategy: crate::spacetimedsl::delete::OnDeleteStrategy::SetZero,
-                                row_value: format!("{}", InspectionId::new(id.clone()))
+                                row_value: crate::spacetimedsl::written_message_value!(id)
                                     .into(),
                                 child_entries: child_entries,
                             });
@@ -126,7 +126,7 @@ for InspectionTable {
                                     table_name: "inspection".into(),
                                     column_name: "warehouse_id".into(),
                                     strategy: crate::spacetimedsl::delete::OnDeleteStrategy::SetZero,
-                                    row_value: format!("{}", InspectionId::new(id.clone()))
+                                    row_value: crate::spacetimedsl::written_message_value!(id)
                                         .into(),
                                     child_entries: child_entries,
                                 });

@@ -22,7 +22,10 @@ Try to delete a `Issue` row in the `issue` table whose value matches the unique 
             None => {
                 return Err(crate::spacetimedsl::error::SpacetimeDSLError::NotFoundError {
                     table_name: "issue".into(),
-                    column_names_and_row_values: format!("{{ number : {} }}", & number)
+                    column_names_and_row_values: format!(
+                        "{{ number : {} }}", crate
+                        ::spacetimedsl::written_message_value!(& number)
+                    )
                         .into(),
                 });
             }
@@ -32,7 +35,8 @@ Try to delete a `Issue` row in the `issue` table whose value matches the unique 
             table_name: "issue".into(),
             column_name: "id".into(),
             strategy: crate::spacetimedsl::delete::OnDeleteStrategy::Delete,
-            row_value: format!("{}", IssueId::new(row_to_delete.id.clone())).into(),
+            row_value: crate::spacetimedsl::written_message_value!(row_to_delete.id)
+                .into(),
             child_entries: vec![],
         };
         match self.db().issue().id().delete(&row_to_delete.id) {

@@ -17,7 +17,7 @@ use {
         internal::column::InternalColumn,
     },
     proc_macro2::TokenStream,
-    quote::{ToTokens, format_ident},
+    quote::format_ident,
     syn::Ident,
 };
 
@@ -115,19 +115,4 @@ impl TableContributions {
             self.struct_doc_comment.as_str(),
         ]);
     }
-}
-
-/// The wrapper type of the primary key column, which `internal/dsl/column.rs` guarantees
-/// exists: it rejects a `#[primary_key]` column that carries neither `#[create_wrapper]`
-/// nor `#[use_wrapper(...)]`. The one exception, a singleton's injected `id: u8`, never
-/// reaches a caller of this.
-pub fn primary_key_wrapper_type(primary_key_column: &InternalColumn) -> TokenStream {
-    primary_key_column
-        .spacetimedsl_column_wrapper_type
-        .as_ref()
-        .expect(
-            "A primary key column must be accompanied by `#[create_wrapper]` or `#[use_wrapper(crate::path::to::MyIdType)]`",
-        )
-        .wrapper_path()
-        .to_token_stream()
 }

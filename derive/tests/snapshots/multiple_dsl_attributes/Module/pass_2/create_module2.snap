@@ -31,8 +31,9 @@ impl<T: crate::spacetimedsl::WriteContext> crate::spacetimedsl::DSL<'_, T> {
                     error_from: crate::spacetimedsl::error::ErrorFrom::SpacetimeDSL,
                     one_or_multiple: crate::spacetimedsl::error::OneOrMultiple::Multiple,
                     column_names_and_row_values: format!(
-                        "{{ name : {}, database_id : {} }}", & module2.name, module2
-                        .database_id
+                        "{{ name : {}, database_id : {} }}", crate
+                        ::spacetimedsl::written_message_value!(& module2.name), crate
+                        ::spacetimedsl::written_message_value!(module2.database_id)
                     )
                         .into(),
                 });
@@ -46,8 +47,9 @@ impl<T: crate::spacetimedsl::WriteContext> crate::spacetimedsl::DSL<'_, T> {
                     error_from: crate::spacetimedsl::error::ErrorFrom::SpacetimeDSL,
                     one_or_multiple: crate::spacetimedsl::error::OneOrMultiple::Multiple,
                     column_names_and_row_values: format!(
-                        "{{ name : {}, database_id : {} }}", & module2.name, module2
-                        .database_id
+                        "{{ name : {}, database_id : {} }}", crate
+                        ::spacetimedsl::written_message_value!(& module2.name), crate
+                        ::spacetimedsl::written_message_value!(module2.database_id)
                     )
                         .into(),
                 });
@@ -66,7 +68,9 @@ impl<T: crate::spacetimedsl::WriteContext> crate::spacetimedsl::DSL<'_, T> {
                             error_from: crate::spacetimedsl::error::ErrorFrom::SpacetimeDB,
                             one_or_multiple: crate::spacetimedsl::error::OneOrMultiple::One,
                             column_names_and_row_values: format!(
-                                "{{ id : {} }}", unique_column_values.0
+                                "{{ id : {} }}", crate
+                                ::spacetimedsl::written_message_value!(unique_column_values
+                                .0)
                             )
                                 .into(),
                         })

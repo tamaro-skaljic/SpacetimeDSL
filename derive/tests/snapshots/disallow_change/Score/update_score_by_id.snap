@@ -34,7 +34,9 @@ Fails with a *Disallowed Value Error* if a column holds what its `#[disallow]` f
                     return Err(crate::spacetimedsl::error::SpacetimeDSLError::NotFoundError {
                         table_name: "score".into(),
                         column_names_and_row_values: format!(
-                            "{{ id : {} }}", score.get_id().value()
+                            "{{ id : {} }}", crate
+                            ::spacetimedsl::written_message_value!(score.get_id()
+                            .value())
                         )
                             .into(),
                     });
@@ -51,7 +53,9 @@ Fails with a *Disallowed Value Error* if a column holds what its `#[disallow]` f
                 crate::spacetimedsl::error::SpacetimeDSLError::Error(
                     format!(
                         "Disallowed Value Error while trying to update the row `{}` in the `score` table because `points` is `0`, which `#[disallow(zero)]` forbids!",
-                        format!("{{ id : {} }}", score.id)
+                        crate
+                        ::spacetimedsl::written_message_value!(format!("{{ id : {} }}",
+                        crate ::spacetimedsl::written_message_value!(score.id)))
                     ),
                 ),
             );
@@ -61,8 +65,11 @@ Fails with a *Disallowed Value Error* if a column holds what its `#[disallow]` f
                 crate::spacetimedsl::error::SpacetimeDSLError::Error(
                     format!(
                         "Disallowed Value Error while trying to update the row `{}` in the `score` table because `points` would decrease from `{}` to `{}`, which `#[disallow(decreasing)]` forbids!",
-                        format!("{{ id : {} }}", score.id), stored_row.points, score
-                        .points
+                        crate
+                        ::spacetimedsl::written_message_value!(format!("{{ id : {} }}",
+                        crate ::spacetimedsl::written_message_value!(score.id))), crate
+                        ::spacetimedsl::written_message_value!(stored_row.points), crate
+                        ::spacetimedsl::written_message_value!(score.points)
                     ),
                 ),
             );
@@ -72,8 +79,12 @@ Fails with a *Disallowed Value Error* if a column holds what its `#[disallow]` f
                 crate::spacetimedsl::error::SpacetimeDSLError::Error(
                     format!(
                         "Disallowed Value Error while trying to update the row `{}` in the `score` table because `remaining_attempts` would increase from `{}` to `{}`, which `#[disallow(increasing)]` forbids!",
-                        format!("{{ id : {} }}", score.id), stored_row
-                        .remaining_attempts, score.remaining_attempts
+                        crate
+                        ::spacetimedsl::written_message_value!(format!("{{ id : {} }}",
+                        crate ::spacetimedsl::written_message_value!(score.id))), crate
+                        ::spacetimedsl::written_message_value!(stored_row
+                        .remaining_attempts), crate
+                        ::spacetimedsl::written_message_value!(score.remaining_attempts)
                     ),
                 ),
             );
@@ -88,8 +99,11 @@ Fails with a *Disallowed Value Error* if a column holds what its `#[disallow]` f
                 crate::spacetimedsl::error::SpacetimeDSLError::Error(
                     format!(
                         "Disallowed Value Error while trying to update the row `{}` in the `score` table because `rating` would decrease from `{}` to `{}`, which `#[disallow(decreasing)]` forbids!",
-                        format!("{{ id : {} }}", score.id), stored_row.rating, score
-                        .rating
+                        crate
+                        ::spacetimedsl::written_message_value!(format!("{{ id : {} }}",
+                        crate ::spacetimedsl::written_message_value!(score.id))), crate
+                        ::spacetimedsl::written_message_value!(stored_row.rating), crate
+                        ::spacetimedsl::written_message_value!(score.rating)
                     ),
                 ),
             );

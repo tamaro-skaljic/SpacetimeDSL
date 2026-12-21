@@ -32,7 +32,9 @@ Try to get a `ShipmentRequest` from the `shipment_request` table whose values ma
                     error_from: crate::spacetimedsl::error::ErrorFrom::SpacetimeDSL,
                     one_or_multiple: crate::spacetimedsl::error::OneOrMultiple::Multiple,
                     column_names_and_row_values: format!(
-                        "{{ order_id : {}, line : {} }}", order_id, line
+                        "{{ order_id : {}, line : {} }}", crate
+                        ::spacetimedsl::written_message_value!(order_id), crate
+                        ::spacetimedsl::written_message_value!(line)
                     )
                         .into(),
                 });
@@ -44,7 +46,9 @@ Try to get a `ShipmentRequest` from the `shipment_request` table whose values ma
                 return Err(crate::spacetimedsl::error::SpacetimeDSLError::NotFoundError {
                     table_name: "shipment_request".into(),
                     column_names_and_row_values: format!(
-                        "{{ order_id : {}, line : {} }}", order_id, line
+                        "{{ order_id : {}, line : {} }}", crate
+                        ::spacetimedsl::written_message_value!(order_id), crate
+                        ::spacetimedsl::written_message_value!(line)
                     )
                         .into(),
                 });
@@ -83,7 +87,9 @@ Try to get a `ShipmentRequest` from the `shipment_request` table whose values ma
                     error_from: crate::spacetimedsl::error::ErrorFrom::SpacetimeDSL,
                     one_or_multiple: crate::spacetimedsl::error::OneOrMultiple::Multiple,
                     column_names_and_row_values: format!(
-                        "{{ order_id : {}, line : {} }}", order_id, line
+                        "{{ order_id : {}, line : {} }}", crate
+                        ::spacetimedsl::written_message_value!(order_id), crate
+                        ::spacetimedsl::written_message_value!(line)
                     )
                         .into(),
                 });
@@ -95,7 +101,9 @@ Try to get a `ShipmentRequest` from the `shipment_request` table whose values ma
                 return Err(crate::spacetimedsl::error::SpacetimeDSLError::NotFoundError {
                     table_name: "shipment_request".into(),
                     column_names_and_row_values: format!(
-                        "{{ order_id : {}, line : {} }}", order_id, line
+                        "{{ order_id : {}, line : {} }}", crate
+                        ::spacetimedsl::written_message_value!(order_id), crate
+                        ::spacetimedsl::written_message_value!(line)
                     )
                         .into(),
                 });

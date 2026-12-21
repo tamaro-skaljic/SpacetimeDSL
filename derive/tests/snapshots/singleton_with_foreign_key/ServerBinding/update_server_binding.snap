@@ -56,7 +56,8 @@ Fails with `ReferenceIntegrityViolation` unless each of these columns references
                                 table_name: "server_binding".into(),
                                 create_or_update: crate::spacetimedsl::error::CreateOrUpdate::Update,
                                 column_names_and_row_values: format!(
-                                    "{{ region_id : {} }}", region_id
+                                    "{{ region_id : {} }}", crate
+                                    ::spacetimedsl::written_message_value!(region_id)
                                 )
                                     .into(),
                             }),

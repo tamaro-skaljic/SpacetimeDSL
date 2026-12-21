@@ -45,8 +45,8 @@ Runs the `on_delete` strategies which the foreign keys of these tables declare:
                         table_name: "country".into(),
                         column_name: "code".into(),
                         strategy: crate::spacetimedsl::delete::OnDeleteStrategy::Delete,
-                        row_value: format!(
-                            "{}", CountryCode::new(row_to_delete.code.clone())
+                        row_value: crate::spacetimedsl::written_message_value!(
+                            row_to_delete.code
                         )
                             .into(),
                         child_entries: vec![],

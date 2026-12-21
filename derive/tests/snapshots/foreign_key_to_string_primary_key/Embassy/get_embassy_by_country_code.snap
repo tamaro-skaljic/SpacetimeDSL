@@ -18,7 +18,8 @@ Try to get a `Embassy` from the `embassy` table whose value matches the value fr
                 return Err(crate::spacetimedsl::error::SpacetimeDSLError::NotFoundError {
                     table_name: "embassy".into(),
                     column_names_and_row_values: format!(
-                        "{{ country_code : {} }}", country_code.to_string()
+                        "{{ country_code : {} }}", crate
+                        ::spacetimedsl::written_message_value!(country_code.to_string())
                     )
                         .into(),
                 });
@@ -43,7 +44,8 @@ Try to get a `Embassy` from the `embassy` table whose value matches the value fr
                 return Err(crate::spacetimedsl::error::SpacetimeDSLError::NotFoundError {
                     table_name: "embassy".into(),
                     column_names_and_row_values: format!(
-                        "{{ country_code : {} }}", country_code.to_string()
+                        "{{ country_code : {} }}", crate
+                        ::spacetimedsl::written_message_value!(country_code.to_string())
                     )
                         .into(),
                 });

@@ -18,7 +18,9 @@ Try to get a `Circle` from the `circle` table whose value matches the value from
                 return Err(crate::spacetimedsl::error::SpacetimeDSLError::NotFoundError {
                     table_name: "circle".into(),
                     column_names_and_row_values: format!(
-                        "{{ entity_id : {} }}", entity_id.clone().into().value()
+                        "{{ entity_id : {} }}", crate
+                        ::spacetimedsl::written_message_value!(entity_id.clone().into()
+                        .value())
                     )
                         .into(),
                 });
@@ -43,7 +45,9 @@ Try to get a `Circle` from the `circle` table whose value matches the value from
                 return Err(crate::spacetimedsl::error::SpacetimeDSLError::NotFoundError {
                     table_name: "circle".into(),
                     column_names_and_row_values: format!(
-                        "{{ entity_id : {} }}", entity_id.clone().into().value()
+                        "{{ entity_id : {} }}", crate
+                        ::spacetimedsl::written_message_value!(entity_id.clone().into()
+                        .value())
                     )
                         .into(),
                 });

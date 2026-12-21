@@ -40,7 +40,9 @@ Fails with `ReferenceIntegrityViolation` unless each of these columns references
                         return Err(crate::spacetimedsl::error::SpacetimeDSLError::NotFoundError {
                             table_name: "member".into(),
                             column_names_and_row_values: format!(
-                                "{{ id : {} }}", member.get_id().value()
+                                "{{ id : {} }}", crate
+                                ::spacetimedsl::written_message_value!(member.get_id()
+                                .value())
                             )
                                 .into(),
                         });
@@ -66,7 +68,8 @@ Fails with `ReferenceIntegrityViolation` unless each of these columns references
                                 table_name: "member".into(),
                                 create_or_update: crate::spacetimedsl::error::CreateOrUpdate::Update,
                                 column_names_and_row_values: format!(
-                                    "{{ guild_id : {} }}", guild_id
+                                    "{{ guild_id : {} }}", crate
+                                    ::spacetimedsl::written_message_value!(guild_id)
                                 )
                                     .into(),
                             }),
@@ -87,7 +90,9 @@ Fails with `ReferenceIntegrityViolation` unless each of these columns references
                     return Err(crate::spacetimedsl::error::SpacetimeDSLError::NotFoundError {
                         table_name: "member".into(),
                         column_names_and_row_values: format!(
-                            "{{ id : {} }}", member.get_id().value()
+                            "{{ id : {} }}", crate
+                            ::spacetimedsl::written_message_value!(member.get_id()
+                            .value())
                         )
                             .into(),
                     });
@@ -112,7 +117,9 @@ Fails with `ReferenceIntegrityViolation` unless each of these columns references
                     return Err(crate::spacetimedsl::error::SpacetimeDSLError::NotFoundError {
                         table_name: "member".into(),
                         column_names_and_row_values: format!(
-                            "{{ id : {} }}", member.get_id().value()
+                            "{{ id : {} }}", crate
+                            ::spacetimedsl::written_message_value!(member.get_id()
+                            .value())
                         )
                             .into(),
                     });
@@ -129,7 +136,9 @@ Fails with `ReferenceIntegrityViolation` unless each of these columns references
                 crate::spacetimedsl::error::SpacetimeDSLError::Error(
                     format!(
                         "Disallowed Value Error while trying to update the row `{}` in the `member` table because `experience` is `0`, which `#[disallow(zero)]` forbids!",
-                        format!("{{ id : {} }}", member.id)
+                        crate
+                        ::spacetimedsl::written_message_value!(format!("{{ id : {} }}",
+                        crate ::spacetimedsl::written_message_value!(member.id)))
                     ),
                 ),
             );
@@ -139,8 +148,11 @@ Fails with `ReferenceIntegrityViolation` unless each of these columns references
                 crate::spacetimedsl::error::SpacetimeDSLError::Error(
                     format!(
                         "Disallowed Value Error while trying to update the row `{}` in the `member` table because `experience` would decrease from `{}` to `{}`, which `#[disallow(decreasing)]` forbids!",
-                        format!("{{ id : {} }}", member.id), stored_row.experience,
-                        member.experience
+                        crate
+                        ::spacetimedsl::written_message_value!(format!("{{ id : {} }}",
+                        crate ::spacetimedsl::written_message_value!(member.id))), crate
+                        ::spacetimedsl::written_message_value!(stored_row.experience),
+                        crate ::spacetimedsl::written_message_value!(member.experience)
                     ),
                 ),
             );

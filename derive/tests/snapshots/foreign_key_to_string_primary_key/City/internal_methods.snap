@@ -41,7 +41,8 @@ for CityTable {
                                 table_name: "city".into(),
                                 column_name: "country_code".into(),
                                 strategy: crate::spacetimedsl::delete::OnDeleteStrategy::Delete,
-                                row_value: format!("{}", CityId::new(id.clone())).into(),
+                                row_value: crate::spacetimedsl::written_message_value!(id)
+                                    .into(),
                                 child_entries: child_entries,
                             });
                         dsl.db().city().id().delete(&row.id);
@@ -121,7 +122,8 @@ for CityTable {
                                     table_name: "city".into(),
                                     column_name: "country_code".into(),
                                     strategy: crate::spacetimedsl::delete::OnDeleteStrategy::Delete,
-                                    row_value: format!("{}", CityId::new(id.clone())).into(),
+                                    row_value: crate::spacetimedsl::written_message_value!(id)
+                                        .into(),
                                     child_entries: child_entries,
                                 });
                             dsl.db().city().id().delete(&row.id);

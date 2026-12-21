@@ -23,7 +23,8 @@ Try to delete a `Mailbox` row in the `mailbox` table whose value matches the val
                 return Err(crate::spacetimedsl::error::SpacetimeDSLError::NotFoundError {
                     table_name: "mailbox".into(),
                     column_names_and_row_values: format!(
-                        "{{ owner_id : {} }}", & owner_id
+                        "{{ owner_id : {} }}", crate
+                        ::spacetimedsl::written_message_value!(& owner_id)
                     )
                         .into(),
                 });
@@ -34,7 +35,8 @@ Try to delete a `Mailbox` row in the `mailbox` table whose value matches the val
             table_name: "mailbox".into(),
             column_name: "id".into(),
             strategy: crate::spacetimedsl::delete::OnDeleteStrategy::Delete,
-            row_value: format!("{}", MailboxId::new(row_to_delete.id.clone())).into(),
+            row_value: crate::spacetimedsl::written_message_value!(row_to_delete.id)
+                .into(),
             child_entries: vec![],
         };
         match self.db().mailbox().id().delete(&row_to_delete.id) {

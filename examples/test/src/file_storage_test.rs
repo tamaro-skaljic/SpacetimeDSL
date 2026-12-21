@@ -3,11 +3,13 @@
 //! preview.
 //!
 //! Its rows hold made-up `FileRef`s, which need no file, so the group runs natively as on a
-//! server.
+//! server. The messages that name a `FileRef` show it without its read secret, also where it's
+//! spelled through an alias, or wrapped by hand.
 
 use {
     crate::spacetimedsl::prelude::*,
     spacetimedb::{FileId, FileRef},
+    std::fmt,
 };
 
 /// A file that the module shares through its download, which a `FileRef` grants.
@@ -62,6 +64,75 @@ pub struct Attachment {
     preview: FileRef,
 }
 
+/// The download of a mirror, spelled through an alias of `FileRef`.
+pub type MirrorDownload = spacetimedb::FileRef;
+
+/// A mirror of a shared file, whose download is spelled through an alias.
+#[spacetimedsl::dsl(plural_accessor = mirrors, method(update = false, delete = true))]
+#[spacetimedb::table(accessor = mirror)]
+pub struct Mirror {
+    #[primary_key]
+    #[auto_inc]
+    #[create_wrapper]
+    id: u64,
+
+    #[unique]
+    download: MirrorDownload,
+}
+
+/// A bookmark of a page of a file, once per download and page.
+#[spacetimedsl::dsl(
+    plural_accessor = bookmarks,
+    method(update = false, delete = true),
+    unique_index(accessor = download_and_page)
+)]
+#[spacetimedb::table(
+    accessor = bookmark,
+    index(accessor = download_and_page, btree(columns = [download, page]))
+)]
+pub struct Bookmark {
+    #[primary_key]
+    #[auto_inc]
+    #[create_wrapper]
+    id: u64,
+
+    download: FileRef,
+
+    page: u32,
+}
+
+/// The download of an archive, wrapped by hand, whose `Display` prints the download as a URL
+/// does, read secret included.
+#[derive(SpacetimeType, Clone, Debug, PartialEq, PartialOrd)]
+pub struct FileArchiveDownload {
+    download: FileRef,
+}
+
+impl Wrapper<FileRef> for FileArchiveDownload {
+    fn new(download: FileRef) -> FileArchiveDownload {
+        FileArchiveDownload { download }
+    }
+
+    fn value(&self) -> FileRef {
+        self.download
+    }
+}
+
+impl fmt::Display for FileArchiveDownload {
+    fn fmt(&self, formatter: &mut fmt::Formatter<'_>) -> fmt::Result {
+        write!(formatter, "{}", self.download)
+    }
+}
+
+/// An archive of a file, named by its download, which a hand-written wrapper wraps.
+#[spacetimedsl::dsl(plural_accessor = file_archives, method(update = false, delete = true))]
+#[spacetimedb::table(accessor = file_archive)]
+pub struct FileArchive {
+    #[primary_key]
+    #[use_wrapper(FileArchiveDownload)]
+    download: FileRef,
+}
+
 pub(crate) fn run_tests<T: WriteContext>(dsl: &DSL<'_, T>) -> Result<(), String> {
     a_shared_file_is_found_by_its_download(dsl)?;
 
@@ -69,7 +140,132 @@ pub(crate) fn run_tests<T: WriteContext>(dsl: &DSL<'_, T>) -> Result<(), String>
 
     an_attachment_is_found_by_its_file_its_download_and_its_preview(dsl)?;
 
+    the_messages_of_a_file_ref_hide_its_read_secret(dsl)?;
+
     Ok(())
+}
+
+/// A made-up `FileRef`, whose read secret, `5ec2e7`, a message shouldn't show.
+fn a_file_ref(id: u128) -> FileRef {
+    FileRef::new(FileId(id), 0x5ec2e7)
+}
+
+/// Fails unless `message` names `file_ref` as its `Debug` does, without its read secret, which
+/// its `Display` prints.
+fn names_without_its_read_secret(message: &str, file_ref: &FileRef) -> Result<(), String> {
+    if message.contains(&file_ref.to_string()) || !message.contains(&format!("{file_ref:?}")) {
+        return Err(format!(
+            "The message should name {file_ref:?} without its read secret! Got:\n{message}"
+        ));
+    }
+
+    Ok(())
+}
+
+/// Fails with the message of `result`'s error, or because it has none.
+fn the_message_of<R: fmt::Debug>(
+    result: Result<R, SpacetimeDSLError>,
+    what: &str,
+) -> Result<String, String> {
+    match result {
+        Ok(found) => Err(format!("{what} should fail! Got:\n{found:?}")),
+        Err(error) => Ok(error.to_string()),
+    }
+}
+
+fn the_messages_of_a_file_ref_hide_its_read_secret<T: WriteContext>(
+    dsl: &DSL<'_, T>,
+) -> Result<(), String> {
+    let missing = a_file_ref(10);
+
+    names_without_its_read_secret(
+        &the_message_of(
+            dsl.get_shared_file_by_download(&SharedFileDownload::new(missing)),
+            "Finding a shared file by a download that no row holds",
+        )?,
+        &missing,
+    )?;
+
+    names_without_its_read_secret(
+        &the_message_of(
+            dsl.get_attachment_by_download(&missing),
+            "Finding an attachment by a download that no row holds",
+        )?,
+        &missing,
+    )?;
+
+    names_without_its_read_secret(
+        &the_message_of(
+            dsl.get_mirror_by_download(&missing),
+            "Finding a mirror by a download that no row holds",
+        )?,
+        &missing,
+    )?;
+
+    names_without_its_read_secret(
+        &the_message_of(
+            dsl.create_shared_file_comment(CreateSharedFileComment {
+                download: SharedFileDownload::new(missing),
+                text: "On nothing".to_string(),
+            }),
+            "Commenting on a download that no shared file holds",
+        )?,
+        &missing,
+    )?;
+
+    let attached = a_file_ref(11);
+
+    dsl.create_attachment(CreateAttachment {
+        file: FileId(11),
+        download: attached,
+        preview: a_file_ref(12),
+    })
+    .map_err(|error| format!("Should attach a file! Got:\n{error}"))?;
+
+    names_without_its_read_secret(
+        &the_message_of(
+            dsl.create_attachment(CreateAttachment {
+                file: FileId(13),
+                download: attached,
+                preview: a_file_ref(14),
+            }),
+            "Attaching a second file with the download of the first",
+        )?,
+        &attached,
+    )?;
+
+    let bookmarked = a_file_ref(15);
+
+    dsl.create_bookmark(CreateBookmark {
+        download: bookmarked,
+        page: 1,
+    })
+    .map_err(|error| format!("Should bookmark a page! Got:\n{error}"))?;
+
+    names_without_its_read_secret(
+        &the_message_of(
+            dsl.create_bookmark(CreateBookmark {
+                download: bookmarked,
+                page: 1,
+            }),
+            "Bookmarking the same page of the same download twice",
+        )?,
+        &bookmarked,
+    )?;
+
+    let archived = a_file_ref(16);
+
+    let archive = dsl
+        .create_file_archive(CreateFileArchive {
+            download: FileArchiveDownload::new(archived),
+        })
+        .map_err(|error| format!("Should archive a file! Got:\n{error}"))?;
+
+    let deletion = dsl
+        .delete_file_archive_by_download(archive.get_download())
+        .map_err(|error| format!("Should delete the archive! Got:\n{error}"))?;
+
+    names_without_its_read_secret(&deletion.to_string(), &archived)
 }
 
 fn a_shared_file_is_found_by_its_download<T: WriteContext>(dsl: &DSL<'_, T>) -> Result<(), String> {

@@ -35,7 +35,9 @@ Try to delete a `Lesson` row in the `lesson` table whose values match the values
                     error_from: crate::spacetimedsl::error::ErrorFrom::SpacetimeDSL,
                     one_or_multiple: crate::spacetimedsl::error::OneOrMultiple::Multiple,
                     column_names_and_row_values: format!(
-                        "{{ teacher_id : {}, period : {} }}", teacher_id, period
+                        "{{ teacher_id : {}, period : {} }}", crate
+                        ::spacetimedsl::written_message_value!(teacher_id), crate
+                        ::spacetimedsl::written_message_value!(period)
                     )
                         .into(),
                 });
@@ -47,7 +49,9 @@ Try to delete a `Lesson` row in the `lesson` table whose values match the values
                 return Err(crate::spacetimedsl::error::SpacetimeDSLError::NotFoundError {
                     table_name: "lesson".into(),
                     column_names_and_row_values: format!(
-                        "{{ teacher_id : {}, period : {} }}", teacher_id, period
+                        "{{ teacher_id : {}, period : {} }}", crate
+                        ::spacetimedsl::written_message_value!(teacher_id), crate
+                        ::spacetimedsl::written_message_value!(period)
                     )
                         .into(),
                 });
@@ -58,7 +62,8 @@ Try to delete a `Lesson` row in the `lesson` table whose values match the values
             table_name: "lesson".into(),
             column_name: "id".into(),
             strategy: crate::spacetimedsl::delete::OnDeleteStrategy::Delete,
-            row_value: format!("{}", LessonId::new(row_to_delete.id.clone())).into(),
+            row_value: crate::spacetimedsl::written_message_value!(row_to_delete.id)
+                .into(),
             child_entries: vec![],
         };
         match self.db().lesson().id().delete(&row_to_delete.id) {

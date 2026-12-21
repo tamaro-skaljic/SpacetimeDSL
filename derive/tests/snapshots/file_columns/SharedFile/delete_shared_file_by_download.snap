@@ -29,7 +29,8 @@ Runs the `on_delete` strategies which the foreign keys of these tables declare:
                 return Err(crate::spacetimedsl::error::SpacetimeDSLError::NotFoundError {
                     table_name: "shared_file".into(),
                     column_names_and_row_values: format!(
-                        "{{ download : {} }}", & download
+                        "{{ download : {} }}", crate
+                        ::spacetimedsl::written_message_value!(& download)
                     )
                         .into(),
                 });
@@ -40,8 +41,8 @@ Runs the `on_delete` strategies which the foreign keys of these tables declare:
             table_name: "shared_file".into(),
             column_name: "download".into(),
             strategy: crate::spacetimedsl::delete::OnDeleteStrategy::Delete,
-            row_value: format!(
-                "{}", SharedFileDownload::new(row_to_delete.download.clone())
+            row_value: crate::spacetimedsl::written_message_value!(
+                row_to_delete.download
             )
                 .into(),
             child_entries: vec![],

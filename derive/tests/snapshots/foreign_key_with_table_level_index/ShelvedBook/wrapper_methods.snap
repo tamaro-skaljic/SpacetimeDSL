@@ -28,7 +28,10 @@ Use it like `shelved_book_id.get_shelf(&dsl)`.*/
         if shelved_book.shelf_id == 0 {
             return Err(crate::spacetimedsl::error::SpacetimeDSLError::NotFoundError {
                 table_name: "shelf".into(),
-                column_names_and_row_values: format!("{{ id : {} }}", 0).into(),
+                column_names_and_row_values: format!(
+                    "{{ id : {} }}", crate ::spacetimedsl::written_message_value!(0)
+                )
+                    .into(),
             });
         }
         self::ShelfTable::get_by_primary_key(&dsl, shelved_book.get_shelf_id())

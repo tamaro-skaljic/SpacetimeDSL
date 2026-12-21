@@ -43,7 +43,8 @@ for EmbassyTable {
                                     table_name: "embassy".into(),
                                     column_name: "country_code".into(),
                                     strategy: crate::spacetimedsl::delete::OnDeleteStrategy::Error,
-                                    row_value: format!("{}", EmbassyId::new(id.clone())).into(),
+                                    row_value: crate::spacetimedsl::written_message_value!(id)
+                                        .into(),
                                     child_entries: child_entries,
                                 });
                         }
@@ -124,7 +125,8 @@ for EmbassyTable {
                                         table_name: "embassy".into(),
                                         column_name: "country_code".into(),
                                         strategy: crate::spacetimedsl::delete::OnDeleteStrategy::Error,
-                                        row_value: format!("{}", EmbassyId::new(id.clone())).into(),
+                                        row_value: crate::spacetimedsl::written_message_value!(id)
+                                            .into(),
                                         child_entries: child_entries,
                                     });
                             }

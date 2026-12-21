@@ -427,3 +427,12 @@ pub fn spacetimedsl_derive() -> TokenStream {
         crate::spacetimedsl::SpacetimeDSL
     }
 }
+
+/// `value`, written as a message of the runtime writes the values that it names: a `FileRef`
+/// through its `Debug`, which hides its read secret, and every other value through its
+/// `Display`, which the compiler picks by the value's type.
+pub fn written_message_value(value: &impl ToTokens) -> TokenStream {
+    quote! {
+        crate::spacetimedsl::written_message_value!(#value)
+    }
+}

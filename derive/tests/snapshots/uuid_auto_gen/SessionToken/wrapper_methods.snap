@@ -29,7 +29,8 @@ Use it like `session_token_id.get_account(&dsl)`.*/
             return Err(crate::spacetimedsl::error::SpacetimeDSLError::NotFoundError {
                 table_name: "account".into(),
                 column_names_and_row_values: format!(
-                    "{{ id : {} }}", ::spacetimedb::Uuid::NIL
+                    "{{ id : {} }}", crate
+                    ::spacetimedsl::written_message_value!(::spacetimedb::Uuid::NIL)
                 )
                     .into(),
             });

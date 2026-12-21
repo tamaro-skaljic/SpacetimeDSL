@@ -31,7 +31,9 @@ impl<T: crate::spacetimedsl::WriteContext> crate::spacetimedsl::DSL<'_, T> {
                     error_from: crate::spacetimedsl::error::ErrorFrom::SpacetimeDSL,
                     one_or_multiple: crate::spacetimedsl::error::OneOrMultiple::Multiple,
                     column_names_and_row_values: format!(
-                        "{{ row_id : {}, number : {} }}", seat.row_id, seat.number
+                        "{{ row_id : {}, number : {} }}", crate
+                        ::spacetimedsl::written_message_value!(seat.row_id), crate
+                        ::spacetimedsl::written_message_value!(seat.number)
                     )
                         .into(),
                 });
@@ -45,7 +47,9 @@ impl<T: crate::spacetimedsl::WriteContext> crate::spacetimedsl::DSL<'_, T> {
                     error_from: crate::spacetimedsl::error::ErrorFrom::SpacetimeDSL,
                     one_or_multiple: crate::spacetimedsl::error::OneOrMultiple::Multiple,
                     column_names_and_row_values: format!(
-                        "{{ row_id : {}, number : {} }}", seat.row_id, seat.number
+                        "{{ row_id : {}, number : {} }}", crate
+                        ::spacetimedsl::written_message_value!(seat.row_id), crate
+                        ::spacetimedsl::written_message_value!(seat.number)
                     )
                         .into(),
                 });
@@ -64,7 +68,9 @@ impl<T: crate::spacetimedsl::WriteContext> crate::spacetimedsl::DSL<'_, T> {
                             error_from: crate::spacetimedsl::error::ErrorFrom::SpacetimeDB,
                             one_or_multiple: crate::spacetimedsl::error::OneOrMultiple::One,
                             column_names_and_row_values: format!(
-                                "{{ id : {} }}", unique_column_values.0
+                                "{{ id : {} }}", crate
+                                ::spacetimedsl::written_message_value!(unique_column_values
+                                .0)
                             )
                                 .into(),
                         })

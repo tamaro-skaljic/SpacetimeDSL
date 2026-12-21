@@ -28,7 +28,10 @@ Use it like `guest_id.get_guild(&dsl)`.*/
         if guest.guild_id == 0 {
             return Err(crate::spacetimedsl::error::SpacetimeDSLError::NotFoundError {
                 table_name: "guild".into(),
-                column_names_and_row_values: format!("{{ id : {} }}", 0).into(),
+                column_names_and_row_values: format!(
+                    "{{ id : {} }}", crate ::spacetimedsl::written_message_value!(0)
+                )
+                    .into(),
             });
         }
         self::GuildTable::get_by_primary_key(&dsl, guest.get_guild_id())

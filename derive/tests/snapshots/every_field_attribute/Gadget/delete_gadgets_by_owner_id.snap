@@ -38,7 +38,9 @@ impl<T: crate::spacetimedsl::WriteContext> crate::spacetimedsl::DSL<'_, T> {
                         table_name: "gadget".into(),
                         column_name: "id".into(),
                         strategy: crate::spacetimedsl::delete::OnDeleteStrategy::Delete,
-                        row_value: format!("{}", GadgetId::new(row_to_delete.id.clone()))
+                        row_value: crate::spacetimedsl::written_message_value!(
+                            row_to_delete.id
+                        )
                             .into(),
                         child_entries: vec![],
                     },

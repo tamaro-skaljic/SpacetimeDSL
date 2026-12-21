@@ -38,8 +38,9 @@ Fails with `ReferenceIntegrityViolation` unless each column references a row:
                             table_name: "tournament".into(),
                             create_or_update: crate::spacetimedsl::error::CreateOrUpdate::Create,
                             column_names_and_row_values: format!(
-                                "{{ opening_season_id : {} }}", tournament
-                                .get_opening_season_id().value()
+                                "{{ opening_season_id : {} }}", crate
+                                ::spacetimedsl::written_message_value!(tournament
+                                .get_opening_season_id().value())
                             )
                                 .into(),
                         }),
@@ -59,8 +60,9 @@ Fails with `ReferenceIntegrityViolation` unless each column references a row:
                             table_name: "tournament".into(),
                             create_or_update: crate::spacetimedsl::error::CreateOrUpdate::Create,
                             column_names_and_row_values: format!(
-                                "{{ closing_season_id : {} }}", tournament
-                                .get_closing_season_id().value()
+                                "{{ closing_season_id : {} }}", crate
+                                ::spacetimedsl::written_message_value!(tournament
+                                .get_closing_season_id().value())
                             )
                                 .into(),
                         }),
@@ -80,7 +82,9 @@ Fails with `ReferenceIntegrityViolation` unless each column references a row:
                             error_from: crate::spacetimedsl::error::ErrorFrom::SpacetimeDB,
                             one_or_multiple: crate::spacetimedsl::error::OneOrMultiple::One,
                             column_names_and_row_values: format!(
-                                "{{ id : {} }}", unique_column_values.0
+                                "{{ id : {} }}", crate
+                                ::spacetimedsl::written_message_value!(unique_column_values
+                                .0)
                             )
                                 .into(),
                         })

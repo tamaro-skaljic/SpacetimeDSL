@@ -184,7 +184,8 @@ impl crate::spacetimedsl::internal::References<self::GuildTable, u64> for Member
                                 table_name: "member".into(),
                                 column_name: "guild_id".into(),
                                 strategy: crate::spacetimedsl::delete::OnDeleteStrategy::SetZero,
-                                row_value: format!("{}", MemberId::new(id.clone())).into(),
+                                row_value: crate::spacetimedsl::written_message_value!(id)
+                                    .into(),
                                 child_entries: child_entries,
                             });
                         let row = match crate::spacetimedsl::DSLMethodHooks::before_member_update(
@@ -206,7 +207,9 @@ impl crate::spacetimedsl::internal::References<self::GuildTable, u64> for Member
                                     crate::spacetimedsl::error::SpacetimeDSLError::Error(
                                         format!(
                                             "Disallowed Value Error while trying to update the row `{}` in the `member` table because `experience` is `0`, which `#[disallow(zero)]` forbids!",
-                                            format!("{{ id : {} }}", row.id)
+                                            crate
+                                            ::spacetimedsl::written_message_value!(format!("{{ id : {} }}",
+                                            crate ::spacetimedsl::written_message_value!(row.id)))
                                         ),
                                     ),
                                 ),
@@ -220,8 +223,12 @@ impl crate::spacetimedsl::internal::References<self::GuildTable, u64> for Member
                                     crate::spacetimedsl::error::SpacetimeDSLError::Error(
                                         format!(
                                             "Disallowed Value Error while trying to update the row `{}` in the `member` table because `experience` would decrease from `{}` to `{}`, which `#[disallow(decreasing)]` forbids!",
-                                            format!("{{ id : {} }}", row.id), old_row.experience, row
-                                            .experience
+                                            crate
+                                            ::spacetimedsl::written_message_value!(format!("{{ id : {} }}",
+                                            crate ::spacetimedsl::written_message_value!(row.id))),
+                                            crate ::spacetimedsl::written_message_value!(old_row
+                                            .experience), crate
+                                            ::spacetimedsl::written_message_value!(row.experience)
                                         ),
                                     ),
                                 ),
@@ -308,7 +315,8 @@ impl crate::spacetimedsl::internal::References<self::GuildTable, u64> for Member
                                     table_name: "member".into(),
                                     column_name: "guild_id".into(),
                                     strategy: crate::spacetimedsl::delete::OnDeleteStrategy::SetZero,
-                                    row_value: format!("{}", MemberId::new(id.clone())).into(),
+                                    row_value: crate::spacetimedsl::written_message_value!(id)
+                                        .into(),
                                     child_entries: child_entries,
                                 });
                             let row = match crate::spacetimedsl::DSLMethodHooks::before_member_update(
@@ -330,7 +338,9 @@ impl crate::spacetimedsl::internal::References<self::GuildTable, u64> for Member
                                         crate::spacetimedsl::error::SpacetimeDSLError::Error(
                                             format!(
                                                 "Disallowed Value Error while trying to update the row `{}` in the `member` table because `experience` is `0`, which `#[disallow(zero)]` forbids!",
-                                                format!("{{ id : {} }}", row.id)
+                                                crate
+                                                ::spacetimedsl::written_message_value!(format!("{{ id : {} }}",
+                                                crate ::spacetimedsl::written_message_value!(row.id)))
                                             ),
                                         ),
                                     ),
@@ -344,8 +354,12 @@ impl crate::spacetimedsl::internal::References<self::GuildTable, u64> for Member
                                         crate::spacetimedsl::error::SpacetimeDSLError::Error(
                                             format!(
                                                 "Disallowed Value Error while trying to update the row `{}` in the `member` table because `experience` would decrease from `{}` to `{}`, which `#[disallow(decreasing)]` forbids!",
-                                                format!("{{ id : {} }}", row.id), old_row.experience, row
-                                                .experience
+                                                crate
+                                                ::spacetimedsl::written_message_value!(format!("{{ id : {} }}",
+                                                crate ::spacetimedsl::written_message_value!(row.id))),
+                                                crate ::spacetimedsl::written_message_value!(old_row
+                                                .experience), crate
+                                                ::spacetimedsl::written_message_value!(row.experience)
                                             ),
                                         ),
                                     ),
@@ -475,7 +489,8 @@ impl crate::spacetimedsl::internal::References<self::GuildTable, u64> for Member
                                             table_name: "member".into(),
                                             column_name: "guild_id".into(),
                                             strategy: crate::spacetimedsl::delete::OnDeleteStrategy::SoftDelete,
-                                            row_value: format!("{}", MemberId::new(id.clone())).into(),
+                                            row_value: crate::spacetimedsl::written_message_value!(id)
+                                                .into(),
                                             child_entries: child_entries,
                                         });
                                 }
@@ -531,7 +546,9 @@ impl crate::spacetimedsl::internal::References<self::GuildTable, u64> for Member
                                     crate::spacetimedsl::error::SpacetimeDSLError::Error(
                                         format!(
                                             "Disallowed Value Error while trying to soft delete the row `{}` in the `member` table because `experience` is `0`, which `#[disallow(zero)]` forbids!",
-                                            format!("{{ id : {} }}", row.id)
+                                            crate
+                                            ::spacetimedsl::written_message_value!(format!("{{ id : {} }}",
+                                            crate ::spacetimedsl::written_message_value!(row.id)))
                                         ),
                                     ),
                                 ),
@@ -545,8 +562,12 @@ impl crate::spacetimedsl::internal::References<self::GuildTable, u64> for Member
                                     crate::spacetimedsl::error::SpacetimeDSLError::Error(
                                         format!(
                                             "Disallowed Value Error while trying to soft delete the row `{}` in the `member` table because `experience` would decrease from `{}` to `{}`, which `#[disallow(decreasing)]` forbids!",
-                                            format!("{{ id : {} }}", row.id), old_row.experience, row
-                                            .experience
+                                            crate
+                                            ::spacetimedsl::written_message_value!(format!("{{ id : {} }}",
+                                            crate ::spacetimedsl::written_message_value!(row.id))),
+                                            crate ::spacetimedsl::written_message_value!(old_row
+                                            .experience), crate
+                                            ::spacetimedsl::written_message_value!(row.experience)
                                         ),
                                     ),
                                 ),
@@ -598,7 +619,8 @@ impl crate::spacetimedsl::internal::References<self::GuildTable, u64> for Member
                                             table_name: "member".into(),
                                             column_name: "guild_id".into(),
                                             strategy: crate::spacetimedsl::delete::OnDeleteStrategy::SoftDelete,
-                                            row_value: format!("{}", MemberId::new(id.clone())).into(),
+                                            row_value: crate::spacetimedsl::written_message_value!(id)
+                                                .into(),
                                             child_entries: child_entries,
                                         });
                                 }
@@ -666,7 +688,8 @@ impl crate::spacetimedsl::internal::References<self::GuildTable, u64> for Member
                                             table_name: "member".into(),
                                             column_name: "guild_id".into(),
                                             strategy: crate::spacetimedsl::delete::OnDeleteStrategy::SoftDelete,
-                                            row_value: format!("{}", MemberId::new(id.clone())).into(),
+                                            row_value: crate::spacetimedsl::written_message_value!(id)
+                                                .into(),
                                             child_entries: child_entries,
                                         });
                                 }
@@ -711,7 +734,8 @@ impl crate::spacetimedsl::internal::References<self::GuildTable, u64> for Member
                                     table_name: "member".into(),
                                     column_name: "guild_id".into(),
                                     strategy: crate::spacetimedsl::delete::OnDeleteStrategy::SoftDelete,
-                                    row_value: format!("{}", MemberId::new(id.clone())).into(),
+                                    row_value: crate::spacetimedsl::written_message_value!(id)
+                                        .into(),
                                     child_entries: child_entries,
                                 });
                         }
@@ -862,7 +886,8 @@ impl crate::spacetimedsl::internal::References<self::GuildTable, u64> for Member
                                             table_name: "member".into(),
                                             column_name: "guild_id".into(),
                                             strategy: crate::spacetimedsl::delete::OnDeleteStrategy::SoftDelete,
-                                            row_value: format!("{}", MemberId::new(id.clone())).into(),
+                                            row_value: crate::spacetimedsl::written_message_value!(id)
+                                                .into(),
                                             child_entries: child_entries,
                                         });
                                 }
@@ -918,7 +943,9 @@ impl crate::spacetimedsl::internal::References<self::GuildTable, u64> for Member
                                     crate::spacetimedsl::error::SpacetimeDSLError::Error(
                                         format!(
                                             "Disallowed Value Error while trying to soft delete the row `{}` in the `member` table because `experience` is `0`, which `#[disallow(zero)]` forbids!",
-                                            format!("{{ id : {} }}", row.id)
+                                            crate
+                                            ::spacetimedsl::written_message_value!(format!("{{ id : {} }}",
+                                            crate ::spacetimedsl::written_message_value!(row.id)))
                                         ),
                                     ),
                                 ),
@@ -932,8 +959,12 @@ impl crate::spacetimedsl::internal::References<self::GuildTable, u64> for Member
                                     crate::spacetimedsl::error::SpacetimeDSLError::Error(
                                         format!(
                                             "Disallowed Value Error while trying to soft delete the row `{}` in the `member` table because `experience` would decrease from `{}` to `{}`, which `#[disallow(decreasing)]` forbids!",
-                                            format!("{{ id : {} }}", row.id), old_row.experience, row
-                                            .experience
+                                            crate
+                                            ::spacetimedsl::written_message_value!(format!("{{ id : {} }}",
+                                            crate ::spacetimedsl::written_message_value!(row.id))),
+                                            crate ::spacetimedsl::written_message_value!(old_row
+                                            .experience), crate
+                                            ::spacetimedsl::written_message_value!(row.experience)
                                         ),
                                     ),
                                 ),
@@ -994,7 +1025,8 @@ impl crate::spacetimedsl::internal::References<self::GuildTable, u64> for Member
                                             table_name: "member".into(),
                                             column_name: "guild_id".into(),
                                             strategy: crate::spacetimedsl::delete::OnDeleteStrategy::SoftDelete,
-                                            row_value: format!("{}", MemberId::new(id.clone())).into(),
+                                            row_value: crate::spacetimedsl::written_message_value!(id)
+                                                .into(),
                                             child_entries: child_entries,
                                         });
                                 }
@@ -1071,7 +1103,8 @@ impl crate::spacetimedsl::internal::References<self::GuildTable, u64> for Member
                                             table_name: "member".into(),
                                             column_name: "guild_id".into(),
                                             strategy: crate::spacetimedsl::delete::OnDeleteStrategy::SoftDelete,
-                                            row_value: format!("{}", MemberId::new(id.clone())).into(),
+                                            row_value: crate::spacetimedsl::written_message_value!(id)
+                                                .into(),
                                             child_entries: child_entries,
                                         });
                                 }
@@ -1125,7 +1158,8 @@ impl crate::spacetimedsl::internal::References<self::GuildTable, u64> for Member
                                     table_name: "member".into(),
                                     column_name: "guild_id".into(),
                                     strategy: crate::spacetimedsl::delete::OnDeleteStrategy::SoftDelete,
-                                    row_value: format!("{}", MemberId::new(id.clone())).into(),
+                                    row_value: crate::spacetimedsl::written_message_value!(id)
+                                        .into(),
                                     child_entries: child_entries,
                                 });
                         }

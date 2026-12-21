@@ -36,7 +36,9 @@ Fails with `ReferenceIntegrityViolation` unless each of these columns references
                         return Err(crate::spacetimedsl::error::SpacetimeDSLError::NotFoundError {
                             table_name: "shipment".into(),
                             column_names_and_row_values: format!(
-                                "{{ id : {} }}", shipment.get_id().value()
+                                "{{ id : {} }}", crate
+                                ::spacetimedsl::written_message_value!(shipment.get_id()
+                                .value())
                             )
                                 .into(),
                         });
@@ -62,7 +64,8 @@ Fails with `ReferenceIntegrityViolation` unless each of these columns references
                                 table_name: "shipment".into(),
                                 create_or_update: crate::spacetimedsl::error::CreateOrUpdate::Update,
                                 column_names_and_row_values: format!(
-                                    "{{ origin_warehouse_id : {} }}", origin_warehouse_id
+                                    "{{ origin_warehouse_id : {} }}", crate
+                                    ::spacetimedsl::written_message_value!(origin_warehouse_id)
                                 )
                                     .into(),
                             }),
@@ -84,7 +87,9 @@ Fails with `ReferenceIntegrityViolation` unless each of these columns references
                         return Err(crate::spacetimedsl::error::SpacetimeDSLError::NotFoundError {
                             table_name: "shipment".into(),
                             column_names_and_row_values: format!(
-                                "{{ id : {} }}", shipment.get_id().value()
+                                "{{ id : {} }}", crate
+                                ::spacetimedsl::written_message_value!(shipment.get_id()
+                                .value())
                             )
                                 .into(),
                         });
@@ -110,8 +115,8 @@ Fails with `ReferenceIntegrityViolation` unless each of these columns references
                                 table_name: "shipment".into(),
                                 create_or_update: crate::spacetimedsl::error::CreateOrUpdate::Update,
                                 column_names_and_row_values: format!(
-                                    "{{ destination_warehouse_id : {} }}",
-                                    destination_warehouse_id
+                                    "{{ destination_warehouse_id : {} }}", crate
+                                    ::spacetimedsl::written_message_value!(destination_warehouse_id)
                                 )
                                     .into(),
                             }),

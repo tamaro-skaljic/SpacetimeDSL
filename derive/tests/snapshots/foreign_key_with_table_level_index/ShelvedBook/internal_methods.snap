@@ -41,7 +41,7 @@ for ShelvedBookTable {
                                 table_name: "shelved_book".into(),
                                 column_name: "shelf_id".into(),
                                 strategy: crate::spacetimedsl::delete::OnDeleteStrategy::Delete,
-                                row_value: format!("{}", ShelvedBookId::new(id.clone()))
+                                row_value: crate::spacetimedsl::written_message_value!(id)
                                     .into(),
                                 child_entries: child_entries,
                             });
@@ -122,7 +122,7 @@ for ShelvedBookTable {
                                     table_name: "shelved_book".into(),
                                     column_name: "shelf_id".into(),
                                     strategy: crate::spacetimedsl::delete::OnDeleteStrategy::Delete,
-                                    row_value: format!("{}", ShelvedBookId::new(id.clone()))
+                                    row_value: crate::spacetimedsl::written_message_value!(id)
                                         .into(),
                                     child_entries: child_entries,
                                 });

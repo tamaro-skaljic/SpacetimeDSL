@@ -28,7 +28,10 @@ Use it like `stage_id.get_next_stage(&dsl)`.*/
         if stage.next_stage_id == 0 {
             return Err(crate::spacetimedsl::error::SpacetimeDSLError::NotFoundError {
                 table_name: "stage".into(),
-                column_names_and_row_values: format!("{{ id : {} }}", 0).into(),
+                column_names_and_row_values: format!(
+                    "{{ id : {} }}", crate ::spacetimedsl::written_message_value!(0)
+                )
+                    .into(),
             });
         }
         self::StageTable::get_by_primary_key(&dsl, stage.get_next_stage_id())

@@ -40,7 +40,8 @@ impl crate::spacetimedsl::internal::References<self::BookTable, u64> for ReviewT
                                 table_name: "review".into(),
                                 column_name: "book_id".into(),
                                 strategy: crate::spacetimedsl::delete::OnDeleteStrategy::Delete,
-                                row_value: format!("{}", ReviewId::new(id.clone())).into(),
+                                row_value: crate::spacetimedsl::written_message_value!(id)
+                                    .into(),
                                 child_entries: child_entries,
                             });
                         dsl.db().review().id().delete(&row.id);
@@ -120,7 +121,8 @@ impl crate::spacetimedsl::internal::References<self::BookTable, u64> for ReviewT
                                     table_name: "review".into(),
                                     column_name: "book_id".into(),
                                     strategy: crate::spacetimedsl::delete::OnDeleteStrategy::Delete,
-                                    row_value: format!("{}", ReviewId::new(id.clone())).into(),
+                                    row_value: crate::spacetimedsl::written_message_value!(id)
+                                        .into(),
                                     child_entries: child_entries,
                                 });
                             dsl.db().review().id().delete(&row.id);
@@ -182,7 +184,8 @@ impl crate::spacetimedsl::internal::References<self::BookTable, u64> for ReviewT
                                 table_name: "review".into(),
                                 column_name: "book_id".into(),
                                 strategy: crate::spacetimedsl::delete::OnDeleteStrategy::Ignore,
-                                row_value: format!("{}", ReviewId::new(id.clone())).into(),
+                                row_value: crate::spacetimedsl::written_message_value!(id)
+                                    .into(),
                                 child_entries: child_entries,
                             });
                     }
@@ -261,7 +264,8 @@ impl crate::spacetimedsl::internal::References<self::BookTable, u64> for ReviewT
                                     table_name: "review".into(),
                                     column_name: "book_id".into(),
                                     strategy: crate::spacetimedsl::delete::OnDeleteStrategy::Ignore,
-                                    row_value: format!("{}", ReviewId::new(id.clone())).into(),
+                                    row_value: crate::spacetimedsl::written_message_value!(id)
+                                        .into(),
                                     child_entries: child_entries,
                                 });
                         }

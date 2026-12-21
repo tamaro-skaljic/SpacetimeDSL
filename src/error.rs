@@ -1,3 +1,7 @@
+/// How a message writes a value that it names, which generated code calls.
+#[doc(hidden)]
+pub mod message_value;
+
 use {
     crate::DeletionResult,
     std::{error::Error, fmt::Display},

@@ -7,7 +7,7 @@
 
 use {
     super::{
-        context::{self, MethodGenerationContext},
+        context::MethodGenerationContext,
         disallow::{self, GuardedWrite},
         hook_call::hook_use_and_call,
         naming::{cascade_binding, referenced_table_function_name},
@@ -67,7 +67,6 @@ pub fn on_delete_strategy_implementation(
     let MethodGenerationContext {
         spacetimedsl_table,
         internal_columns,
-        primary_key_column,
         table_accessor,
         table_accessor_as_string,
         primary_key_column_name,
@@ -165,9 +164,7 @@ pub fn on_delete_strategy_implementation(
 
             quote! { #rendered_primary_key_value.to_string() }
         } else {
-            let wrapper_type_struct_name_or_path =
-                context::primary_key_wrapper_type(primary_key_column);
-            quote! { format!("{}", #wrapper_type_struct_name_or_path::new(#primary_key_column_name.clone())) }
+            runtime::written_message_value(&quote! { #primary_key_column_name })
         };
 
         let create_entry = runtime::deletion_result_entry(

@@ -26,7 +26,9 @@ Try to update a `Thermostat` row of the `thermostat` table whose value matches t
                     return Err(crate::spacetimedsl::error::SpacetimeDSLError::NotFoundError {
                         table_name: "thermostat".into(),
                         column_names_and_row_values: format!(
-                            "{{ id : {} }}", thermostat.get_id().value()
+                            "{{ id : {} }}", crate
+                            ::spacetimedsl::written_message_value!(thermostat.get_id()
+                            .value())
                         )
                             .into(),
                     });

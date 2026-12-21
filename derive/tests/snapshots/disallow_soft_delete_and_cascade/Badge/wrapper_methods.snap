@@ -28,7 +28,10 @@ Use it like `badge_id.get_member(&dsl)`.*/
         if badge.member_id == 0 {
             return Err(crate::spacetimedsl::error::SpacetimeDSLError::NotFoundError {
                 table_name: "member".into(),
-                column_names_and_row_values: format!("{{ id : {} }}", 0).into(),
+                column_names_and_row_values: format!(
+                    "{{ id : {} }}", crate ::spacetimedsl::written_message_value!(0)
+                )
+                    .into(),
             });
         }
         self::MemberTable::get_by_primary_key(&dsl, badge.get_member_id())

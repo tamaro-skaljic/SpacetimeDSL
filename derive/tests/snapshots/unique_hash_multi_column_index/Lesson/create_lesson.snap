@@ -37,8 +37,9 @@ impl<T: crate::spacetimedsl::WriteContext> crate::spacetimedsl::DSL<'_, T> {
                     error_from: crate::spacetimedsl::error::ErrorFrom::SpacetimeDSL,
                     one_or_multiple: crate::spacetimedsl::error::OneOrMultiple::Multiple,
                     column_names_and_row_values: format!(
-                        "{{ room_number : {}, period : {} }}", lesson.room_number, lesson
-                        .period
+                        "{{ room_number : {}, period : {} }}", crate
+                        ::spacetimedsl::written_message_value!(lesson.room_number), crate
+                        ::spacetimedsl::written_message_value!(lesson.period)
                     )
                         .into(),
                 });
@@ -52,8 +53,9 @@ impl<T: crate::spacetimedsl::WriteContext> crate::spacetimedsl::DSL<'_, T> {
                     error_from: crate::spacetimedsl::error::ErrorFrom::SpacetimeDSL,
                     one_or_multiple: crate::spacetimedsl::error::OneOrMultiple::Multiple,
                     column_names_and_row_values: format!(
-                        "{{ room_number : {}, period : {} }}", lesson.room_number, lesson
-                        .period
+                        "{{ room_number : {}, period : {} }}", crate
+                        ::spacetimedsl::written_message_value!(lesson.room_number), crate
+                        ::spacetimedsl::written_message_value!(lesson.period)
                     )
                         .into(),
                 });
@@ -75,8 +77,9 @@ impl<T: crate::spacetimedsl::WriteContext> crate::spacetimedsl::DSL<'_, T> {
                     error_from: crate::spacetimedsl::error::ErrorFrom::SpacetimeDSL,
                     one_or_multiple: crate::spacetimedsl::error::OneOrMultiple::Multiple,
                     column_names_and_row_values: format!(
-                        "{{ teacher_id : {}, period : {} }}", lesson.teacher_id, lesson
-                        .period
+                        "{{ teacher_id : {}, period : {} }}", crate
+                        ::spacetimedsl::written_message_value!(lesson.teacher_id), crate
+                        ::spacetimedsl::written_message_value!(lesson.period)
                     )
                         .into(),
                 });
@@ -90,8 +93,9 @@ impl<T: crate::spacetimedsl::WriteContext> crate::spacetimedsl::DSL<'_, T> {
                     error_from: crate::spacetimedsl::error::ErrorFrom::SpacetimeDSL,
                     one_or_multiple: crate::spacetimedsl::error::OneOrMultiple::Multiple,
                     column_names_and_row_values: format!(
-                        "{{ teacher_id : {}, period : {} }}", lesson.teacher_id, lesson
-                        .period
+                        "{{ teacher_id : {}, period : {} }}", crate
+                        ::spacetimedsl::written_message_value!(lesson.teacher_id), crate
+                        ::spacetimedsl::written_message_value!(lesson.period)
                     )
                         .into(),
                 });
@@ -110,7 +114,9 @@ impl<T: crate::spacetimedsl::WriteContext> crate::spacetimedsl::DSL<'_, T> {
                             error_from: crate::spacetimedsl::error::ErrorFrom::SpacetimeDB,
                             one_or_multiple: crate::spacetimedsl::error::OneOrMultiple::One,
                             column_names_and_row_values: format!(
-                                "{{ id : {} }}", unique_column_values.0
+                                "{{ id : {} }}", crate
+                                ::spacetimedsl::written_message_value!(unique_column_values
+                                .0)
                             )
                                 .into(),
                         })

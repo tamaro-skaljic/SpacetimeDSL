@@ -352,7 +352,9 @@ macro_rules! spacetimedsl {
 
             // The runtime items, reachable as `crate::spacetimedsl::X`, which is how
             // proc-macro–generated code names them.
-            pub use ::spacetimedsl::{SpacetimeDSL, delete, error, itertools, prelude::*};
+            pub use ::spacetimedsl::{
+                SpacetimeDSL, delete, error, itertools, prelude::*, written_message_value,
+            };
 
             pub mod prelude {
                 pub use {

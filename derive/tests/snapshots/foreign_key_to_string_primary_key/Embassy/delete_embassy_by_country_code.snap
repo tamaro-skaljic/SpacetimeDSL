@@ -23,7 +23,8 @@ Try to delete a `Embassy` row in the `embassy` table whose value matches the val
                 return Err(crate::spacetimedsl::error::SpacetimeDSLError::NotFoundError {
                     table_name: "embassy".into(),
                     column_names_and_row_values: format!(
-                        "{{ country_code : {} }}", & country_code
+                        "{{ country_code : {} }}", crate
+                        ::spacetimedsl::written_message_value!(& country_code)
                     )
                         .into(),
                 });
@@ -34,7 +35,8 @@ Try to delete a `Embassy` row in the `embassy` table whose value matches the val
             table_name: "embassy".into(),
             column_name: "id".into(),
             strategy: crate::spacetimedsl::delete::OnDeleteStrategy::Delete,
-            row_value: format!("{}", EmbassyId::new(row_to_delete.id.clone())).into(),
+            row_value: crate::spacetimedsl::written_message_value!(row_to_delete.id)
+                .into(),
             child_entries: vec![],
         };
         match self.db().embassy().id().delete(&row_to_delete.id) {

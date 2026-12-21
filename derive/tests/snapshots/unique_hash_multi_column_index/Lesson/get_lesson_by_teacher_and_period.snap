@@ -32,7 +32,9 @@ Try to get a `Lesson` from the `lesson` table whose values match the values from
                     error_from: crate::spacetimedsl::error::ErrorFrom::SpacetimeDSL,
                     one_or_multiple: crate::spacetimedsl::error::OneOrMultiple::Multiple,
                     column_names_and_row_values: format!(
-                        "{{ teacher_id : {}, period : {} }}", teacher_id, period
+                        "{{ teacher_id : {}, period : {} }}", crate
+                        ::spacetimedsl::written_message_value!(teacher_id), crate
+                        ::spacetimedsl::written_message_value!(period)
                     )
                         .into(),
                 });
@@ -44,7 +46,9 @@ Try to get a `Lesson` from the `lesson` table whose values match the values from
                 return Err(crate::spacetimedsl::error::SpacetimeDSLError::NotFoundError {
                     table_name: "lesson".into(),
                     column_names_and_row_values: format!(
-                        "{{ teacher_id : {}, period : {} }}", teacher_id, period
+                        "{{ teacher_id : {}, period : {} }}", crate
+                        ::spacetimedsl::written_message_value!(teacher_id), crate
+                        ::spacetimedsl::written_message_value!(period)
                     )
                         .into(),
                 });
@@ -83,7 +87,9 @@ Try to get a `Lesson` from the `lesson` table whose values match the values from
                     error_from: crate::spacetimedsl::error::ErrorFrom::SpacetimeDSL,
                     one_or_multiple: crate::spacetimedsl::error::OneOrMultiple::Multiple,
                     column_names_and_row_values: format!(
-                        "{{ teacher_id : {}, period : {} }}", teacher_id, period
+                        "{{ teacher_id : {}, period : {} }}", crate
+                        ::spacetimedsl::written_message_value!(teacher_id), crate
+                        ::spacetimedsl::written_message_value!(period)
                     )
                         .into(),
                 });
@@ -95,7 +101,9 @@ Try to get a `Lesson` from the `lesson` table whose values match the values from
                 return Err(crate::spacetimedsl::error::SpacetimeDSLError::NotFoundError {
                     table_name: "lesson".into(),
                     column_names_and_row_values: format!(
-                        "{{ teacher_id : {}, period : {} }}", teacher_id, period
+                        "{{ teacher_id : {}, period : {} }}", crate
+                        ::spacetimedsl::written_message_value!(teacher_id), crate
+                        ::spacetimedsl::written_message_value!(period)
                     )
                         .into(),
                 });

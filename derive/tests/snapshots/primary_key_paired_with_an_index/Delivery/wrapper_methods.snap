@@ -28,7 +28,10 @@ Use it like `delivery_id.get_recipient(&dsl)`.*/
         if delivery.recipient_id == 0 {
             return Err(crate::spacetimedsl::error::SpacetimeDSLError::NotFoundError {
                 table_name: "recipient".into(),
-                column_names_and_row_values: format!("{{ id : {} }}", 0).into(),
+                column_names_and_row_values: format!(
+                    "{{ id : {} }}", crate ::spacetimedsl::written_message_value!(0)
+                )
+                    .into(),
             });
         }
         self::RecipientTable::get_by_primary_key(&dsl, delivery.get_recipient_id())

@@ -56,8 +56,10 @@ Fails with a *Disallowed Value Error* if a column holds what its `#[disallow]` f
                     error_from: crate::spacetimedsl::error::ErrorFrom::SpacetimeDSL,
                     one_or_multiple: crate::spacetimedsl::error::OneOrMultiple::Multiple,
                     column_names_and_row_values: format!(
-                        "{{ order_id : {}, line : {} }}", shipment_request.order_id,
-                        shipment_request.line
+                        "{{ order_id : {}, line : {} }}", crate
+                        ::spacetimedsl::written_message_value!(shipment_request
+                        .order_id), crate
+                        ::spacetimedsl::written_message_value!(shipment_request.line)
                     )
                         .into(),
                 });
@@ -71,8 +73,10 @@ Fails with a *Disallowed Value Error* if a column holds what its `#[disallow]` f
                     error_from: crate::spacetimedsl::error::ErrorFrom::SpacetimeDSL,
                     one_or_multiple: crate::spacetimedsl::error::OneOrMultiple::Multiple,
                     column_names_and_row_values: format!(
-                        "{{ order_id : {}, line : {} }}", shipment_request.order_id,
-                        shipment_request.line
+                        "{{ order_id : {}, line : {} }}", crate
+                        ::spacetimedsl::written_message_value!(shipment_request
+                        .order_id), crate
+                        ::spacetimedsl::written_message_value!(shipment_request.line)
                     )
                         .into(),
                 });
@@ -98,7 +102,9 @@ Fails with a *Disallowed Value Error* if a column holds what its `#[disallow]` f
                             error_from: crate::spacetimedsl::error::ErrorFrom::SpacetimeDB,
                             one_or_multiple: crate::spacetimedsl::error::OneOrMultiple::One,
                             column_names_and_row_values: format!(
-                                "{{ id : {} }}", unique_column_values.0
+                                "{{ id : {} }}", crate
+                                ::spacetimedsl::written_message_value!(unique_column_values
+                                .0)
                             )
                                 .into(),
                         })

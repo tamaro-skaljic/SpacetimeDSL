@@ -45,7 +45,7 @@ for ChildMarkerTable {
                                     table_name: "child_marker".into(),
                                     column_name: "parent_id".into(),
                                     strategy: crate::spacetimedsl::delete::OnDeleteStrategy::Delete,
-                                    row_value: format!("{}", ChildMarkerId::new(id.clone()))
+                                    row_value: crate::spacetimedsl::written_message_value!(id)
                                         .into(),
                                     child_entries: child_entries,
                                 });
@@ -147,7 +147,7 @@ for ChildMarkerTable {
                                         table_name: "child_marker".into(),
                                         column_name: "parent_id".into(),
                                         strategy: crate::spacetimedsl::delete::OnDeleteStrategy::Delete,
-                                        row_value: format!("{}", ChildMarkerId::new(id.clone()))
+                                        row_value: crate::spacetimedsl::written_message_value!(id)
                                             .into(),
                                         child_entries: child_entries,
                                     });

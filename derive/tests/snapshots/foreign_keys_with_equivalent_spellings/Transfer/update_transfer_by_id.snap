@@ -35,7 +35,9 @@ Fails with `ReferenceIntegrityViolation` unless each of these columns references
                     return Err(crate::spacetimedsl::error::SpacetimeDSLError::NotFoundError {
                         table_name: "transfer".into(),
                         column_names_and_row_values: format!(
-                            "{{ id : {} }}", transfer.get_id().value()
+                            "{{ id : {} }}", crate
+                            ::spacetimedsl::written_message_value!(transfer.get_id()
+                            .value())
                         )
                             .into(),
                     });
@@ -61,7 +63,8 @@ Fails with `ReferenceIntegrityViolation` unless each of these columns references
                             table_name: "transfer".into(),
                             create_or_update: crate::spacetimedsl::error::CreateOrUpdate::Update,
                             column_names_and_row_values: format!(
-                                "{{ source_ledger_id : {} }}", source_ledger_id
+                                "{{ source_ledger_id : {} }}", crate
+                                ::spacetimedsl::written_message_value!(source_ledger_id)
                             )
                                 .into(),
                         }),
@@ -81,7 +84,9 @@ Fails with `ReferenceIntegrityViolation` unless each of these columns references
                     return Err(crate::spacetimedsl::error::SpacetimeDSLError::NotFoundError {
                         table_name: "transfer".into(),
                         column_names_and_row_values: format!(
-                            "{{ id : {} }}", transfer.get_id().value()
+                            "{{ id : {} }}", crate
+                            ::spacetimedsl::written_message_value!(transfer.get_id()
+                            .value())
                         )
                             .into(),
                     });
@@ -107,7 +112,8 @@ Fails with `ReferenceIntegrityViolation` unless each of these columns references
                             table_name: "transfer".into(),
                             create_or_update: crate::spacetimedsl::error::CreateOrUpdate::Update,
                             column_names_and_row_values: format!(
-                                "{{ target_ledger_id : {} }}", target_ledger_id
+                                "{{ target_ledger_id : {} }}", crate
+                                ::spacetimedsl::written_message_value!(target_ledger_id)
                             )
                                 .into(),
                         }),

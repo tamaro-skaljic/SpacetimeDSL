@@ -40,7 +40,8 @@ impl crate::spacetimedsl::internal::References<self::OwnerTable, Uuid> for Gadge
                                 table_name: "gadget".into(),
                                 column_name: "owner_id".into(),
                                 strategy: crate::spacetimedsl::delete::OnDeleteStrategy::Delete,
-                                row_value: format!("{}", GadgetId::new(id.clone())).into(),
+                                row_value: crate::spacetimedsl::written_message_value!(id)
+                                    .into(),
                                 child_entries: child_entries,
                             });
                         dsl.db().gadget().id().delete(&row.id);
@@ -120,7 +121,8 @@ impl crate::spacetimedsl::internal::References<self::OwnerTable, Uuid> for Gadge
                                     table_name: "gadget".into(),
                                     column_name: "owner_id".into(),
                                     strategy: crate::spacetimedsl::delete::OnDeleteStrategy::Delete,
-                                    row_value: format!("{}", GadgetId::new(id.clone())).into(),
+                                    row_value: crate::spacetimedsl::written_message_value!(id)
+                                        .into(),
                                     child_entries: child_entries,
                                 });
                             dsl.db().gadget().id().delete(&row.id);

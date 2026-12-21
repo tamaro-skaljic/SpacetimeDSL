@@ -17,7 +17,10 @@ Try to get a `Issue` from the `issue` table whose value matches the unique singl
             None => {
                 return Err(crate::spacetimedsl::error::SpacetimeDSLError::NotFoundError {
                     table_name: "issue".into(),
-                    column_names_and_row_values: format!("{{ number : {} }}", number)
+                    column_names_and_row_values: format!(
+                        "{{ number : {} }}", crate
+                        ::spacetimedsl::written_message_value!(number)
+                    )
                         .into(),
                 });
             }
@@ -40,7 +43,10 @@ Try to get a `Issue` from the `issue` table whose value matches the unique singl
             None => {
                 return Err(crate::spacetimedsl::error::SpacetimeDSLError::NotFoundError {
                     table_name: "issue".into(),
-                    column_names_and_row_values: format!("{{ number : {} }}", number)
+                    column_names_and_row_values: format!(
+                        "{{ number : {} }}", crate
+                        ::spacetimedsl::written_message_value!(number)
+                    )
                         .into(),
                 });
             }

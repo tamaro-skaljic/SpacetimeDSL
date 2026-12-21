@@ -35,7 +35,9 @@ Try to delete a `ArchivedReport` row in the `archived_report` table whose values
                     error_from: crate::spacetimedsl::error::ErrorFrom::SpacetimeDSL,
                     one_or_multiple: crate::spacetimedsl::error::OneOrMultiple::Multiple,
                     column_names_and_row_values: format!(
-                        "{{ author : {}, title : {} }}", author, title
+                        "{{ author : {}, title : {} }}", crate
+                        ::spacetimedsl::written_message_value!(author), crate
+                        ::spacetimedsl::written_message_value!(title)
                     )
                         .into(),
                 });
@@ -47,7 +49,9 @@ Try to delete a `ArchivedReport` row in the `archived_report` table whose values
                 return Err(crate::spacetimedsl::error::SpacetimeDSLError::NotFoundError {
                     table_name: "archived_report".into(),
                     column_names_and_row_values: format!(
-                        "{{ author : {}, title : {} }}", author, title
+                        "{{ author : {}, title : {} }}", crate
+                        ::spacetimedsl::written_message_value!(author), crate
+                        ::spacetimedsl::written_message_value!(title)
                     )
                         .into(),
                 });
@@ -58,7 +62,7 @@ Try to delete a `ArchivedReport` row in the `archived_report` table whose values
             table_name: "archived_report".into(),
             column_name: "id".into(),
             strategy: crate::spacetimedsl::delete::OnDeleteStrategy::Delete,
-            row_value: format!("{}", ArchivedReportId::new(row_to_delete.id.clone()))
+            row_value: crate::spacetimedsl::written_message_value!(row_to_delete.id)
                 .into(),
             child_entries: vec![],
         };

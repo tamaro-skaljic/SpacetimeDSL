@@ -5,7 +5,7 @@
 //! string at generation time and escapes it for the `format!` that runs later.
 
 use {
-    crate::internal::dsl::singleton,
+    crate::{api::runtime, internal::dsl::singleton},
     itertools::Itertools,
     proc_macro2::TokenStream,
     quote::{ToTokens, quote},
@@ -13,7 +13,7 @@ use {
 };
 
 /// `format!("{{ a : {}, b : {} }}", a_value, b_value)`: one `column : value` pair per column,
-/// in the order given.
+/// in the order given, each value written as [`runtime::written_message_value`] writes it.
 ///
 /// The columns and the values are zipped by position, so a caller that builds its values
 /// from the same column list cannot get the two out of step.
@@ -27,7 +27,9 @@ pub fn column_names_and_row_values(
         .join(", ");
     let format_string = format!("{{{{ {pairs} }}}}");
 
-    quote! { format!(#format_string, #(#row_values),*) }
+    let written_row_values = row_values.iter().map(runtime::written_message_value);
+
+    quote! { format!(#format_string, #(#written_row_values),*) }
 }
 
 /// `format!("{{ column : {} }}", value)` for one column.

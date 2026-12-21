@@ -51,7 +51,8 @@ Fails with `ReferenceIntegrityViolation` unless each of these columns references
                                 table_name: "referee".into(),
                                 create_or_update: crate::spacetimedsl::error::CreateOrUpdate::Update,
                                 column_names_and_row_values: format!(
-                                    "{{ player_id : {} }}", player_id
+                                    "{{ player_id : {} }}", crate
+                                    ::spacetimedsl::written_message_value!(player_id)
                                 )
                                     .into(),
                             }),

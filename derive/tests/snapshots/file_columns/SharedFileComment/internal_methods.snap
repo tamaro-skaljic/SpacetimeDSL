@@ -41,9 +41,7 @@ for SharedFileCommentTable {
                                 table_name: "shared_file_comment".into(),
                                 column_name: "download".into(),
                                 strategy: crate::spacetimedsl::delete::OnDeleteStrategy::Delete,
-                                row_value: format!(
-                                    "{}", SharedFileCommentId::new(id.clone())
-                                )
+                                row_value: crate::spacetimedsl::written_message_value!(id)
                                     .into(),
                                 child_entries: child_entries,
                             });
@@ -124,9 +122,7 @@ for SharedFileCommentTable {
                                     table_name: "shared_file_comment".into(),
                                     column_name: "download".into(),
                                     strategy: crate::spacetimedsl::delete::OnDeleteStrategy::Delete,
-                                    row_value: format!(
-                                        "{}", SharedFileCommentId::new(id.clone())
-                                    )
+                                    row_value: crate::spacetimedsl::written_message_value!(id)
                                         .into(),
                                     child_entries: child_entries,
                                 });

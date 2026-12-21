@@ -28,7 +28,10 @@ Use it like `pallet_id.get_warehouse(&dsl)`.*/
         if pallet.warehouse_id == 0 {
             return Err(crate::spacetimedsl::error::SpacetimeDSLError::NotFoundError {
                 table_name: "warehouse".into(),
-                column_names_and_row_values: format!("{{ id : {} }}", 0).into(),
+                column_names_and_row_values: format!(
+                    "{{ id : {} }}", crate ::spacetimedsl::written_message_value!(0)
+                )
+                    .into(),
             });
         }
         self::WarehouseTable::get_by_primary_key(&dsl, pallet.get_warehouse_id())

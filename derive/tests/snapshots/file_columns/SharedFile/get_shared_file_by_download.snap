@@ -18,7 +18,9 @@ Try to get a `SharedFile` from the `shared_file` table whose value matches the v
                 return Err(crate::spacetimedsl::error::SpacetimeDSLError::NotFoundError {
                     table_name: "shared_file".into(),
                     column_names_and_row_values: format!(
-                        "{{ download : {} }}", download.clone().into().value()
+                        "{{ download : {} }}", crate
+                        ::spacetimedsl::written_message_value!(download.clone().into()
+                        .value())
                     )
                         .into(),
                 });
@@ -43,7 +45,9 @@ Try to get a `SharedFile` from the `shared_file` table whose value matches the v
                 return Err(crate::spacetimedsl::error::SpacetimeDSLError::NotFoundError {
                     table_name: "shared_file".into(),
                     column_names_and_row_values: format!(
-                        "{{ download : {} }}", download.clone().into().value()
+                        "{{ download : {} }}", crate
+                        ::spacetimedsl::written_message_value!(download.clone().into()
+                        .value())
                     )
                         .into(),
                 });

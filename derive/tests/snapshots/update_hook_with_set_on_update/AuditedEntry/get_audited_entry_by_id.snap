@@ -18,7 +18,8 @@ Try to get a `AuditedEntry` from the `audited_entry` table whose value matches t
                 return Err(crate::spacetimedsl::error::SpacetimeDSLError::NotFoundError {
                     table_name: "audited_entry".into(),
                     column_names_and_row_values: format!(
-                        "{{ id : {} }}", id.clone().into().value()
+                        "{{ id : {} }}", crate ::spacetimedsl::written_message_value!(id
+                        .clone().into().value())
                     )
                         .into(),
                 });
@@ -43,7 +44,8 @@ Try to get a `AuditedEntry` from the `audited_entry` table whose value matches t
                 return Err(crate::spacetimedsl::error::SpacetimeDSLError::NotFoundError {
                     table_name: "audited_entry".into(),
                     column_names_and_row_values: format!(
-                        "{{ id : {} }}", id.clone().into().value()
+                        "{{ id : {} }}", crate ::spacetimedsl::written_message_value!(id
+                        .clone().into().value())
                     )
                         .into(),
                 });

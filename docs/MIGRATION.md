@@ -35,6 +35,10 @@ What changes for a module, or for a crate building on `spacetimedsl_derive-input
 
 The errors of an outbox's `send_<accessor>` carry `spacetimedsl::error::Action::Send`, as [Outboxes](DOCUMENTATION.md#outboxes) describes. A `match` on `Action` without a wildcard needs an arm for it.
 
+#### A deletion result names a row by its raw key
+
+`DeletionResultEntry::row_value` holds the value of the row's primary key, such as `7`, where it held the `Display` of its wrapper, such as `EntityId { id: 7 }`, so that a hand-written wrapper of a `FileRef` key can't print the read secret into it. Compare it with the key's value, such as `entity.get_id().value().to_string()`.
+
 ### For crates building on `spacetimedsl_derive-input`
 
 #### Fields that hold an accessor are named after it

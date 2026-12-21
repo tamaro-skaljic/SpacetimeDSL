@@ -45,7 +45,10 @@ Use it like `tournament_id.get_opening_season(&dsl)`.*/
         if tournament.opening_season_id == 0 {
             return Err(crate::spacetimedsl::error::SpacetimeDSLError::NotFoundError {
                 table_name: "season".into(),
-                column_names_and_row_values: format!("{{ id : {} }}", 0).into(),
+                column_names_and_row_values: format!(
+                    "{{ id : {} }}", crate ::spacetimedsl::written_message_value!(0)
+                )
+                    .into(),
             });
         }
         self::SeasonTable::get_by_primary_key(&dsl, tournament.get_opening_season_id())
@@ -67,7 +70,10 @@ Use it like `tournament_id.get_closing_season(&dsl)`.*/
         if tournament.closing_season_id == 0 {
             return Err(crate::spacetimedsl::error::SpacetimeDSLError::NotFoundError {
                 table_name: "season".into(),
-                column_names_and_row_values: format!("{{ id : {} }}", 0).into(),
+                column_names_and_row_values: format!(
+                    "{{ id : {} }}", crate ::spacetimedsl::written_message_value!(0)
+                )
+                    .into(),
             });
         }
         self::SeasonTable::get_by_primary_key(&dsl, tournament.get_closing_season_id())

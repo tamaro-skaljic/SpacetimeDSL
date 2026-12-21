@@ -23,7 +23,9 @@ Try to get a `ReminderTimer` from the `reminder_timer` table whose value matches
                 return Err(crate::spacetimedsl::error::SpacetimeDSLError::NotFoundError {
                     table_name: "reminder_timer".into(),
                     column_names_and_row_values: format!(
-                        "{{ scheduled_id : {} }}", scheduled_id.clone().into().value()
+                        "{{ scheduled_id : {} }}", crate
+                        ::spacetimedsl::written_message_value!(scheduled_id.clone()
+                        .into().value())
                     )
                         .into(),
                 });
@@ -53,7 +55,9 @@ Try to get a `ReminderTimer` from the `reminder_timer` table whose value matches
                 return Err(crate::spacetimedsl::error::SpacetimeDSLError::NotFoundError {
                     table_name: "reminder_timer".into(),
                     column_names_and_row_values: format!(
-                        "{{ scheduled_id : {} }}", scheduled_id.clone().into().value()
+                        "{{ scheduled_id : {} }}", crate
+                        ::spacetimedsl::written_message_value!(scheduled_id.clone()
+                        .into().value())
                     )
                         .into(),
                 });

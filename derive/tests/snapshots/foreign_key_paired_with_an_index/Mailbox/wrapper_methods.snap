@@ -28,7 +28,10 @@ Use it like `mailbox_id.get_owner(&dsl)`.*/
         if mailbox.owner_id == 0 {
             return Err(crate::spacetimedsl::error::SpacetimeDSLError::NotFoundError {
                 table_name: "owner".into(),
-                column_names_and_row_values: format!("{{ id : {} }}", 0).into(),
+                column_names_and_row_values: format!(
+                    "{{ id : {} }}", crate ::spacetimedsl::written_message_value!(0)
+                )
+                    .into(),
             });
         }
         self::OwnerTable::get_by_primary_key(&dsl, mailbox.get_owner_id())

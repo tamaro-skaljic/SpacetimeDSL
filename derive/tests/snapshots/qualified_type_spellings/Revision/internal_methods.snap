@@ -41,7 +41,7 @@ for RevisionTable {
                                 table_name: "revision".into(),
                                 column_name: "draft_id".into(),
                                 strategy: crate::spacetimedsl::delete::OnDeleteStrategy::Delete,
-                                row_value: format!("{}", RevisionId::new(id.clone()))
+                                row_value: crate::spacetimedsl::written_message_value!(id)
                                     .into(),
                                 child_entries: child_entries,
                             });
@@ -122,7 +122,7 @@ for RevisionTable {
                                     table_name: "revision".into(),
                                     column_name: "draft_id".into(),
                                     strategy: crate::spacetimedsl::delete::OnDeleteStrategy::Delete,
-                                    row_value: format!("{}", RevisionId::new(id.clone()))
+                                    row_value: crate::spacetimedsl::written_message_value!(id)
                                         .into(),
                                     child_entries: child_entries,
                                 });

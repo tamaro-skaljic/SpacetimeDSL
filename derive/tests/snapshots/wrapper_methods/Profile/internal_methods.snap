@@ -43,7 +43,9 @@ for ProfileTable {
                                     table_name: "profile".into(),
                                     column_name: "account_id".into(),
                                     strategy: crate::spacetimedsl::delete::OnDeleteStrategy::Error,
-                                    row_value: format!("{}", AccountId::new(account_id.clone()))
+                                    row_value: crate::spacetimedsl::written_message_value!(
+                                        account_id
+                                    )
                                         .into(),
                                     child_entries: child_entries,
                                 });
@@ -125,7 +127,9 @@ for ProfileTable {
                                         table_name: "profile".into(),
                                         column_name: "account_id".into(),
                                         strategy: crate::spacetimedsl::delete::OnDeleteStrategy::Error,
-                                        row_value: format!("{}", AccountId::new(account_id.clone()))
+                                        row_value: crate::spacetimedsl::written_message_value!(
+                                            account_id
+                                        )
                                             .into(),
                                         child_entries: child_entries,
                                     });

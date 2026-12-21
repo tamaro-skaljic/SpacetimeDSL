@@ -35,7 +35,9 @@ Try to delete a `Seat` row in the `seat` table whose values match the values fro
                     error_from: crate::spacetimedsl::error::ErrorFrom::SpacetimeDSL,
                     one_or_multiple: crate::spacetimedsl::error::OneOrMultiple::Multiple,
                     column_names_and_row_values: format!(
-                        "{{ row_id : {}, number : {} }}", row_id, number
+                        "{{ row_id : {}, number : {} }}", crate
+                        ::spacetimedsl::written_message_value!(row_id), crate
+                        ::spacetimedsl::written_message_value!(number)
                     )
                         .into(),
                 });
@@ -47,7 +49,9 @@ Try to delete a `Seat` row in the `seat` table whose values match the values fro
                 return Err(crate::spacetimedsl::error::SpacetimeDSLError::NotFoundError {
                     table_name: "seat".into(),
                     column_names_and_row_values: format!(
-                        "{{ row_id : {}, number : {} }}", row_id, number
+                        "{{ row_id : {}, number : {} }}", crate
+                        ::spacetimedsl::written_message_value!(row_id), crate
+                        ::spacetimedsl::written_message_value!(number)
                     )
                         .into(),
                 });
@@ -58,7 +62,8 @@ Try to delete a `Seat` row in the `seat` table whose values match the values fro
             table_name: "seat".into(),
             column_name: "id".into(),
             strategy: crate::spacetimedsl::delete::OnDeleteStrategy::Delete,
-            row_value: format!("{}", SeatId::new(row_to_delete.id.clone())).into(),
+            row_value: crate::spacetimedsl::written_message_value!(row_to_delete.id)
+                .into(),
             child_entries: vec![],
         };
         match self.db().seat().id().delete(&row_to_delete.id) {

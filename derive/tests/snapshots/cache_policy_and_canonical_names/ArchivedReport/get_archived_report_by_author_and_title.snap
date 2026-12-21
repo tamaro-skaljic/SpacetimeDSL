@@ -32,7 +32,9 @@ Try to get a `ArchivedReport` from the `archived_report` table whose values matc
                     error_from: crate::spacetimedsl::error::ErrorFrom::SpacetimeDSL,
                     one_or_multiple: crate::spacetimedsl::error::OneOrMultiple::Multiple,
                     column_names_and_row_values: format!(
-                        "{{ author : {}, title : {} }}", author, title
+                        "{{ author : {}, title : {} }}", crate
+                        ::spacetimedsl::written_message_value!(author), crate
+                        ::spacetimedsl::written_message_value!(title)
                     )
                         .into(),
                 });
@@ -44,7 +46,9 @@ Try to get a `ArchivedReport` from the `archived_report` table whose values matc
                 return Err(crate::spacetimedsl::error::SpacetimeDSLError::NotFoundError {
                     table_name: "archived_report".into(),
                     column_names_and_row_values: format!(
-                        "{{ author : {}, title : {} }}", author, title
+                        "{{ author : {}, title : {} }}", crate
+                        ::spacetimedsl::written_message_value!(author), crate
+                        ::spacetimedsl::written_message_value!(title)
                     )
                         .into(),
                 });
@@ -83,7 +87,9 @@ Try to get a `ArchivedReport` from the `archived_report` table whose values matc
                     error_from: crate::spacetimedsl::error::ErrorFrom::SpacetimeDSL,
                     one_or_multiple: crate::spacetimedsl::error::OneOrMultiple::Multiple,
                     column_names_and_row_values: format!(
-                        "{{ author : {}, title : {} }}", author, title
+                        "{{ author : {}, title : {} }}", crate
+                        ::spacetimedsl::written_message_value!(author), crate
+                        ::spacetimedsl::written_message_value!(title)
                     )
                         .into(),
                 });
@@ -95,7 +101,9 @@ Try to get a `ArchivedReport` from the `archived_report` table whose values matc
                 return Err(crate::spacetimedsl::error::SpacetimeDSLError::NotFoundError {
                     table_name: "archived_report".into(),
                     column_names_and_row_values: format!(
-                        "{{ author : {}, title : {} }}", author, title
+                        "{{ author : {}, title : {} }}", crate
+                        ::spacetimedsl::written_message_value!(author), crate
+                        ::spacetimedsl::written_message_value!(title)
                     )
                         .into(),
                 });

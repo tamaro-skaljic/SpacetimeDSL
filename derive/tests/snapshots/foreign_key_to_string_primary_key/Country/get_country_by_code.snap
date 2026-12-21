@@ -18,7 +18,8 @@ Try to get a `Country` from the `country` table whose value matches the value fr
                 return Err(crate::spacetimedsl::error::SpacetimeDSLError::NotFoundError {
                     table_name: "country".into(),
                     column_names_and_row_values: format!(
-                        "{{ code : {} }}", code.to_string()
+                        "{{ code : {} }}", crate
+                        ::spacetimedsl::written_message_value!(code.to_string())
                     )
                         .into(),
                 });
@@ -43,7 +44,8 @@ Try to get a `Country` from the `country` table whose value matches the value fr
                 return Err(crate::spacetimedsl::error::SpacetimeDSLError::NotFoundError {
                     table_name: "country".into(),
                     column_names_and_row_values: format!(
-                        "{{ code : {} }}", code.to_string()
+                        "{{ code : {} }}", crate
+                        ::spacetimedsl::written_message_value!(code.to_string())
                     )
                         .into(),
                 });

@@ -274,9 +274,11 @@ fn disallowed_value_error(
         rule.keyword(),
     );
 
+    let written_arguments = arguments.iter().map(runtime::written_message_value);
+
     let message = match arguments.is_empty() {
         true => quote! { #message.to_string() },
-        false => quote! { format!(#message, #(#arguments),*) },
+        false => quote! { format!(#message, #(#written_arguments),*) },
     };
 
     runtime::generic_error(&message)

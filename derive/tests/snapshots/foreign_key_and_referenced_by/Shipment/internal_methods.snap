@@ -41,7 +41,7 @@ for ShipmentTable {
                                 table_name: "shipment".into(),
                                 column_name: "destination_warehouse_id".into(),
                                 strategy: crate::spacetimedsl::delete::OnDeleteStrategy::Error,
-                                row_value: format!("{}", ShipmentId::new(id.clone()))
+                                row_value: crate::spacetimedsl::written_message_value!(id)
                                     .into(),
                                 child_entries: child_entries,
                             });
@@ -61,7 +61,7 @@ for ShipmentTable {
                                 table_name: "shipment".into(),
                                 column_name: "origin_warehouse_id".into(),
                                 strategy: crate::spacetimedsl::delete::OnDeleteStrategy::Delete,
-                                row_value: format!("{}", ShipmentId::new(id.clone()))
+                                row_value: crate::spacetimedsl::written_message_value!(id)
                                     .into(),
                                 child_entries: child_entries,
                             });
@@ -142,7 +142,7 @@ for ShipmentTable {
                                     table_name: "shipment".into(),
                                     column_name: "destination_warehouse_id".into(),
                                     strategy: crate::spacetimedsl::delete::OnDeleteStrategy::Error,
-                                    row_value: format!("{}", ShipmentId::new(id.clone()))
+                                    row_value: crate::spacetimedsl::written_message_value!(id)
                                         .into(),
                                     child_entries: child_entries,
                                 });
@@ -175,7 +175,7 @@ for ShipmentTable {
                                     table_name: "shipment".into(),
                                     column_name: "origin_warehouse_id".into(),
                                     strategy: crate::spacetimedsl::delete::OnDeleteStrategy::Delete,
-                                    row_value: format!("{}", ShipmentId::new(id.clone()))
+                                    row_value: crate::spacetimedsl::written_message_value!(id)
                                         .into(),
                                     child_entries: child_entries,
                                 });

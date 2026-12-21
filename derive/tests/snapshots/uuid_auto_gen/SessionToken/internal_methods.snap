@@ -41,7 +41,7 @@ for SessionTokenTable {
                                 table_name: "session_token".into(),
                                 column_name: "account_id".into(),
                                 strategy: crate::spacetimedsl::delete::OnDeleteStrategy::Delete,
-                                row_value: format!("{}", SessionTokenId::new(id.clone()))
+                                row_value: crate::spacetimedsl::written_message_value!(id)
                                     .into(),
                                 child_entries: child_entries,
                             });
@@ -122,7 +122,7 @@ for SessionTokenTable {
                                     table_name: "session_token".into(),
                                     column_name: "account_id".into(),
                                     strategy: crate::spacetimedsl::delete::OnDeleteStrategy::Delete,
-                                    row_value: format!("{}", SessionTokenId::new(id.clone()))
+                                    row_value: crate::spacetimedsl::written_message_value!(id)
                                         .into(),
                                     child_entries: child_entries,
                                 });

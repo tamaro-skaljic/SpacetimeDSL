@@ -34,7 +34,9 @@ Fails with `ReferenceIntegrityViolation` unless each of these columns references
                         return Err(crate::spacetimedsl::error::SpacetimeDSLError::NotFoundError {
                             table_name: "child_marker".into(),
                             column_names_and_row_values: format!(
-                                "{{ id : {} }}", child_marker.get_id().value()
+                                "{{ id : {} }}", crate
+                                ::spacetimedsl::written_message_value!(child_marker.get_id()
+                                .value())
                             )
                                 .into(),
                         });
@@ -60,7 +62,8 @@ Fails with `ReferenceIntegrityViolation` unless each of these columns references
                                 table_name: "child_marker".into(),
                                 create_or_update: crate::spacetimedsl::error::CreateOrUpdate::Update,
                                 column_names_and_row_values: format!(
-                                    "{{ parent_id : {} }}", parent_id
+                                    "{{ parent_id : {} }}", crate
+                                    ::spacetimedsl::written_message_value!(parent_id)
                                 )
                                     .into(),
                             }),
@@ -81,7 +84,9 @@ Fails with `ReferenceIntegrityViolation` unless each of these columns references
                     return Err(crate::spacetimedsl::error::SpacetimeDSLError::NotFoundError {
                         table_name: "child_marker".into(),
                         column_names_and_row_values: format!(
-                            "{{ id : {} }}", child_marker.get_id().value()
+                            "{{ id : {} }}", crate
+                            ::spacetimedsl::written_message_value!(child_marker.get_id()
+                            .value())
                         )
                             .into(),
                     });

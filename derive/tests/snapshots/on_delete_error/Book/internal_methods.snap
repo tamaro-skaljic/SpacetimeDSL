@@ -40,7 +40,8 @@ impl crate::spacetimedsl::internal::References<self::AuthorTable, u64> for BookT
                                 table_name: "book".into(),
                                 column_name: "author_id".into(),
                                 strategy: crate::spacetimedsl::delete::OnDeleteStrategy::Error,
-                                row_value: format!("{}", BookId::new(id.clone())).into(),
+                                row_value: crate::spacetimedsl::written_message_value!(id)
+                                    .into(),
                                 child_entries: child_entries,
                             });
                     }
@@ -120,7 +121,8 @@ impl crate::spacetimedsl::internal::References<self::AuthorTable, u64> for BookT
                                     table_name: "book".into(),
                                     column_name: "author_id".into(),
                                     strategy: crate::spacetimedsl::delete::OnDeleteStrategy::Error,
-                                    row_value: format!("{}", BookId::new(id.clone())).into(),
+                                    row_value: crate::spacetimedsl::written_message_value!(id)
+                                        .into(),
                                     child_entries: child_entries,
                                 });
                         }

@@ -8,7 +8,7 @@
 
 use {
     super::{
-        context::{self, MethodGenerationContext},
+        context::MethodGenerationContext,
         disallow::{self, CheckedRules, GuardedWrite},
         doc,
         hook_call::hook_tokens,
@@ -505,7 +505,6 @@ fn removal_method(
     let MethodGenerationContext {
         spacetimedsl_table,
         internal_columns,
-        primary_key_column,
         struct_name,
         table_accessor,
         table_accessor_as_string,
@@ -518,8 +517,6 @@ fn removal_method(
     let table_handle_method = &shape.table_handle_method;
     let described_as = &shape.described_as;
 
-    let wrapper_type_struct_name_or_path = context::primary_key_wrapper_type(primary_key_column);
-
     // Variation point: the strategy the entry reports.
     let reported_strategy = match removal {
         Removal::Hard => runtime::on_delete_strategy(&quote! { Delete }),
@@ -530,9 +527,7 @@ fn removal_method(
         table_accessor_as_string,
         primary_key_column_name_as_string,
         &reported_strategy,
-        &quote! {
-            format!("{}", #wrapper_type_struct_name_or_path::new(row_to_delete.#primary_key_column_name.clone()))
-        },
+        &runtime::written_message_value(&quote! { row_to_delete.#primary_key_column_name }),
         &quote! { vec![] },
     );
 

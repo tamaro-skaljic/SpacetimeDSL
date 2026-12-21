@@ -428,7 +428,7 @@ fn on_delete_ignore_keeps_the_reference_to_a_deleted_row(
 
     if deletion.entries[0]
         .row_value
-        .ne(&referenced.get_id().to_string().into())
+        .ne(&referenced.get_id().value().to_string().into())
     {
         return Err(format!(
             "The deletion result should name the deleted entity relationship 4 {} first! Got:\n{deletion}",

@@ -39,7 +39,10 @@ Use it like `shipment_id.get_origin_warehouse(&dsl)`.*/
         if shipment.origin_warehouse_id == 0 {
             return Err(crate::spacetimedsl::error::SpacetimeDSLError::NotFoundError {
                 table_name: "warehouse".into(),
-                column_names_and_row_values: format!("{{ id : {} }}", 0).into(),
+                column_names_and_row_values: format!(
+                    "{{ id : {} }}", crate ::spacetimedsl::written_message_value!(0)
+                )
+                    .into(),
             });
         }
         self::WarehouseTable::get_by_primary_key(
@@ -64,7 +67,10 @@ Use it like `shipment_id.get_destination_warehouse(&dsl)`.*/
         if shipment.destination_warehouse_id == 0 {
             return Err(crate::spacetimedsl::error::SpacetimeDSLError::NotFoundError {
                 table_name: "warehouse".into(),
-                column_names_and_row_values: format!("{{ id : {} }}", 0).into(),
+                column_names_and_row_values: format!(
+                    "{{ id : {} }}", crate ::spacetimedsl::written_message_value!(0)
+                )
+                    .into(),
             });
         }
         self::WarehouseTable::get_by_primary_key(

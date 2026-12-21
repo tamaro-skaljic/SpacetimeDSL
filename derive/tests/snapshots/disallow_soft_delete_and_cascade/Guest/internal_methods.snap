@@ -44,7 +44,8 @@ impl crate::spacetimedsl::internal::References<self::GuildTable, u64> for GuestT
                                 table_name: "guest".into(),
                                 column_name: "guild_id".into(),
                                 strategy: crate::spacetimedsl::delete::OnDeleteStrategy::SetZero,
-                                row_value: format!("{}", GuestId::new(id.clone())).into(),
+                                row_value: crate::spacetimedsl::written_message_value!(id)
+                                    .into(),
                                 child_entries: child_entries,
                             });
                         if row.remaining_visits > old_row.remaining_visits {
@@ -54,8 +55,12 @@ impl crate::spacetimedsl::internal::References<self::GuildTable, u64> for GuestT
                                     crate::spacetimedsl::error::SpacetimeDSLError::Error(
                                         format!(
                                             "Disallowed Value Error while trying to update the row `{}` in the `guest` table because `remaining_visits` would increase from `{}` to `{}`, which `#[disallow(increasing)]` forbids!",
-                                            format!("{{ id : {} }}", row.id), old_row.remaining_visits,
-                                            row.remaining_visits
+                                            crate
+                                            ::spacetimedsl::written_message_value!(format!("{{ id : {} }}",
+                                            crate ::spacetimedsl::written_message_value!(row.id))),
+                                            crate ::spacetimedsl::written_message_value!(old_row
+                                            .remaining_visits), crate
+                                            ::spacetimedsl::written_message_value!(row.remaining_visits)
                                         ),
                                     ),
                                 ),
@@ -141,7 +146,8 @@ impl crate::spacetimedsl::internal::References<self::GuildTable, u64> for GuestT
                                     table_name: "guest".into(),
                                     column_name: "guild_id".into(),
                                     strategy: crate::spacetimedsl::delete::OnDeleteStrategy::SetZero,
-                                    row_value: format!("{}", GuestId::new(id.clone())).into(),
+                                    row_value: crate::spacetimedsl::written_message_value!(id)
+                                        .into(),
                                     child_entries: child_entries,
                                 });
                             if row.remaining_visits > old_row.remaining_visits {
@@ -151,8 +157,12 @@ impl crate::spacetimedsl::internal::References<self::GuildTable, u64> for GuestT
                                         crate::spacetimedsl::error::SpacetimeDSLError::Error(
                                             format!(
                                                 "Disallowed Value Error while trying to update the row `{}` in the `guest` table because `remaining_visits` would increase from `{}` to `{}`, which `#[disallow(increasing)]` forbids!",
-                                                format!("{{ id : {} }}", row.id), old_row.remaining_visits,
-                                                row.remaining_visits
+                                                crate
+                                                ::spacetimedsl::written_message_value!(format!("{{ id : {} }}",
+                                                crate ::spacetimedsl::written_message_value!(row.id))),
+                                                crate ::spacetimedsl::written_message_value!(old_row
+                                                .remaining_visits), crate
+                                                ::spacetimedsl::written_message_value!(row.remaining_visits)
                                             ),
                                         ),
                                     ),
@@ -216,8 +226,12 @@ impl crate::spacetimedsl::internal::References<self::GuildTable, u64> for GuestT
                                         crate::spacetimedsl::error::SpacetimeDSLError::Error(
                                             format!(
                                                 "Disallowed Value Error while trying to soft delete the row `{}` in the `guest` table because `remaining_visits` would increase from `{}` to `{}`, which `#[disallow(increasing)]` forbids!",
-                                                format!("{{ id : {} }}", row.id), old_row.remaining_visits,
-                                                row.remaining_visits
+                                                crate
+                                                ::spacetimedsl::written_message_value!(format!("{{ id : {} }}",
+                                                crate ::spacetimedsl::written_message_value!(row.id))),
+                                                crate ::spacetimedsl::written_message_value!(old_row
+                                                .remaining_visits), crate
+                                                ::spacetimedsl::written_message_value!(row.remaining_visits)
                                             ),
                                         ),
                                     ),
@@ -232,7 +246,8 @@ impl crate::spacetimedsl::internal::References<self::GuildTable, u64> for GuestT
                                     table_name: "guest".into(),
                                     column_name: "guild_id".into(),
                                     strategy: crate::spacetimedsl::delete::OnDeleteStrategy::SoftDelete,
-                                    row_value: format!("{}", GuestId::new(id.clone())).into(),
+                                    row_value: crate::spacetimedsl::written_message_value!(id)
+                                        .into(),
                                     child_entries: child_entries,
                                 });
                             dsl.db().guest().id().update(row);
@@ -306,8 +321,12 @@ impl crate::spacetimedsl::internal::References<self::GuildTable, u64> for GuestT
                                             crate::spacetimedsl::error::SpacetimeDSLError::Error(
                                                 format!(
                                                     "Disallowed Value Error while trying to soft delete the row `{}` in the `guest` table because `remaining_visits` would increase from `{}` to `{}`, which `#[disallow(increasing)]` forbids!",
-                                                    format!("{{ id : {} }}", row.id), old_row.remaining_visits,
-                                                    row.remaining_visits
+                                                    crate
+                                                    ::spacetimedsl::written_message_value!(format!("{{ id : {} }}",
+                                                    crate ::spacetimedsl::written_message_value!(row.id))),
+                                                    crate ::spacetimedsl::written_message_value!(old_row
+                                                    .remaining_visits), crate
+                                                    ::spacetimedsl::written_message_value!(row.remaining_visits)
                                                 ),
                                             ),
                                         ),
@@ -331,7 +350,8 @@ impl crate::spacetimedsl::internal::References<self::GuildTable, u64> for GuestT
                                         table_name: "guest".into(),
                                         column_name: "guild_id".into(),
                                         strategy: crate::spacetimedsl::delete::OnDeleteStrategy::SoftDelete,
-                                        row_value: format!("{}", GuestId::new(id.clone())).into(),
+                                        row_value: crate::spacetimedsl::written_message_value!(id)
+                                            .into(),
                                         child_entries: child_entries,
                                     });
                                 dsl.db().guest().id().update(row);
