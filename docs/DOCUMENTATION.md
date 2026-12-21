@@ -607,7 +607,7 @@ Prefer `FileId` for keys: a `FileRef` orders by its secret, so a btree range ove
 - `dsl(ctx)` doesn't take a `MigrationContext`. So no hook runs, and **SpacetimeDSL** checks no foreign key, unique multi-column index or disallowed value, while **SpacetimeDB**'s own unique constraints hold.
 - The rows keep the values that the migration gives them, their ids and timestamps included.
 
-A `#[dsl]` table keeps columns such as its id and its timestamps private, which `migrate.rs`, in `src/migration`, can't set. So the table's own module builds its rows, through a constructor that the migration calls. A table in the crate root needs none, since every module of the crate sees its private fields.
+**SpacetimeDSL** requires private columns where it fills them, such as the timestamps, and everywhere in a table with [`method(update = false)`](#method-configuration), while a table's id is usually private too, so that it gets no setter. `migrate.rs`, in `src/migration`, can't set them, so the table's own module builds its rows, through a constructor that the migration calls. A table in the crate root needs none, since every module of the crate sees its private fields.
 
 #### Example
 
