@@ -473,6 +473,24 @@ pub fn referenced_by_on_outbox(
     )
 }
 
+pub fn set_on_update_column_on_outbox(column_name: &Ident, table_accessor: &Ident) -> Error {
+    Error::new_spanned(
+        column_name,
+        format!(
+            "The `{table_accessor}` table is an outbox, whose rows are never updated, so the `{column_name}` column can't take the `set_on_update` role: remove the column, or rename it and remove `#[set_on_update]` from it"
+        ),
+    )
+}
+
+pub fn marker_column_on_outbox(column_name: &Ident, table_accessor: &Ident) -> Error {
+    Error::new_spanned(
+        column_name,
+        format!(
+            "The `{table_accessor}` table is an outbox, whose rows are never soft-deleted, so the `{column_name}` column can't take the soft-delete marker role: remove the column, or rename it and remove `#[set_on_soft_delete]` from it"
+        ),
+    )
+}
+
 pub fn insert_hook_on_outbox(hook: Span, timing: &str, table_accessor: &Ident) -> Error {
     Error::new(
         hook,

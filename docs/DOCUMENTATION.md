@@ -534,6 +534,7 @@ pub fn ship_order(ctx: &ReducerContext, order_id: u64, warehouse: Identity) -> R
 An outbox refuses what its rows can't do, each with a diagnostic that names the fix:
 
 - `method(...)` other than `update = false, delete = false`, written out, and `soft_delete`;
+- the columns that an update or a soft deletion writes: one that [an update refreshes](#automatic-timestamp-refresh), such as `modified_at`, and a [marker column](#the-marker-column), such as `deleted`;
 - `singleton`;
 - `hook(before(insert))` and `hook(after(insert))`, whose place `before(send)` and `after(send)` take, while any other table refuses the send hooks;
 - `#[foreign_key]` and `#[referenced_by]` on its columns, and a `#[foreign_key]` of another table that references it, since **SpacetimeDB** deletes a delivered row outside **SpacetimeDSL**: a `before(send)` hook checks a row that a message refers to.

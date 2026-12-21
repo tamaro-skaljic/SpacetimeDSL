@@ -13,7 +13,7 @@ use {
 };
 
 #[derive(Clone, Copy)]
-enum TimestampRole {
+pub(crate) enum TimestampRole {
     CreatedAt,
     UpdatedAt,
 }
@@ -181,7 +181,7 @@ impl SpacetimeDSLTable {
     }
 }
 
-fn get_timestamp_role(
+pub(crate) fn get_timestamp_role(
     field: &spacetime_bindings_macro_input::sats::SatsField<'_>,
 ) -> syn::Result<Option<TimestampRole>> {
     let column_name = field.name.as_ref().expect("should have a name");

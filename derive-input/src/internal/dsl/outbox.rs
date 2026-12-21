@@ -9,7 +9,10 @@ use {
         },
         internal::{
             DSLData,
-            dsl::{foreign_key, referenced_by},
+            dsl::{
+                foreign_key, referenced_by, soft_delete,
+                table::{TimestampRole, get_timestamp_role},
+            },
             error,
         },
     },
@@ -19,7 +22,8 @@ use {
 
 /// Refuses on an outbox, in this order: `singleton`, any method but
 /// `method(update = false, delete = false)`, `soft_delete`, the insert hooks, whose place the
-/// send hooks take, and the foreign keys of its columns, from and to it.
+/// send hooks take, the foreign keys of its columns, from and to it, and the columns that an
+/// update or a soft deletion writes.
 pub(crate) fn reject_what_an_outbox_cant_support(
     dsl_data: &DSLData,
     outbox: &OutboxArg,
@@ -69,6 +73,19 @@ pub(crate) fn reject_what_an_outbox_cant_support(
                     &referencing_table.table_accessor,
                 ));
             }
+        }
+
+        let column_name = field.ident.expect("a named field has an identifier");
+
+        if let Some(TimestampRole::UpdatedAt) = get_timestamp_role(field)? {
+            return Err(error::set_on_update_column_on_outbox(
+                column_name,
+                table_accessor,
+            ));
+        }
+
+        if soft_delete::claimed_kind(field)?.is_some() {
+            return Err(error::marker_column_on_outbox(column_name, table_accessor));
         }
     }
 
