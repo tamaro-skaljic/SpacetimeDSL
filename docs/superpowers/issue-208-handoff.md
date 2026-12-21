@@ -4,7 +4,7 @@ Where [#208](https://github.com/tamaro-skaljic/SpacetimeDSL/issues/208) stands, 
 
 ## Next
 
-- **The spec on outboxes:** [#210](https://github.com/tamaro-skaljic/SpacetimeDSL/issues/210). Its brainstorm starts once the maintainer has read the [typed environment variables report](reports/2026-12-21-typed-environment-variables.md) and answered its question. It starts from [its section below](#outboxes).
+- **The spec on file storage:** [#211](https://github.com/tamaro-skaljic/SpacetimeDSL/issues/211). Its brainstorm starts once the maintainer has read the [outboxes report](reports/2026-12-21-outboxes.md) and answered its question. It starts from [its section below](#file-storage).
 - **The branch:** `upgrade-spacetimedb-to-2.19.0`, from `main`'s `8edf7a4`. Every spec lands on it. One release, 0.30.0, and one pull request into `main`, whose title names every spec, follow the last spec.
 
 ## The Specs Done
@@ -17,14 +17,14 @@ Each spec has its design in [`specs/`](specs/), its record in [`plans/`](plans/)
 4. [Getters and setters](specs/2026-12-19-getters-and-setters-design.md): `d49ffd0` to `92a0485`, and `38e488c`.
 5. [Module unit testing](specs/2026-12-19-module-unit-testing-design.md), [#209](https://github.com/tamaro-skaljic/SpacetimeDSL/issues/209): `806cdcb` to `1dfc890`, and `150595b`.
 6. [Typed environment variables](specs/2026-12-21-typed-environment-variables-design.md), [#212](https://github.com/tamaro-skaljic/SpacetimeDSL/issues/212): `3615100` to `20d5c9c`.
+7. [Outboxes](specs/2026-12-21-outboxes-design.md), [#210](https://github.com/tamaro-skaljic/SpacetimeDSL/issues/210): `bd6b945` to `4fc889a`.
 
 ## The Remaining Specs
 
 They come in this order:
 
-1. [Outboxes](#outboxes), [#210](https://github.com/tamaro-skaljic/SpacetimeDSL/issues/210).
-2. [File storage](#file-storage), [#211](https://github.com/tamaro-skaljic/SpacetimeDSL/issues/211). The first spec covered its tiered storage.
-3. [Migrations](#migrations), [#213](https://github.com/tamaro-skaljic/SpacetimeDSL/issues/213).
+1. [File storage](#file-storage), [#211](https://github.com/tamaro-skaljic/SpacetimeDSL/issues/211). The first spec covered its tiered storage.
+2. [Migrations](#migrations), [#213](https://github.com/tamaro-skaljic/SpacetimeDSL/issues/213).
 
 Each one gets the floor:
 
@@ -32,22 +32,11 @@ Each one gets the floor:
 - The generated code compiles and works.
 - What can't work is refused, with a diagnostic that names the fix.
 
-Outboxes also get what's above the floor. Each spec documents its feature in the SpacetimeDB reference of [`docs/DOCUMENTATION.md`](../DOCUMENTATION.md).
+Each spec documents its feature in the SpacetimeDB reference of [`docs/DOCUMENTATION.md`](../DOCUMENTATION.md).
 
-No release comes before the last spec, so nothing refuses an outbox table or a `FileRef` key column in the meantime. Until their specs, both pass the parser and fail inside the expansion.
+No release comes before the last spec, so nothing refuses a `FileRef` key column in the meantime. Until its spec, it passes the parser and fails inside the expansion.
 
 The first spec decided that `spacetimedsl_derive-input` leaves out the table arguments that SpacetimeDSL doesn't read, such as `cache_policy` and canonical names, until a crate needs one.
-
-### Outboxes
-
-- **The floor:** insert and read methods. Update, delete and soft delete are refused, and so are cascades into an outbox.
-- **Above the floor:** a `send_*`-like name for the insert, and foreign keys from an outbox.
-- **Found in 2.19.0:**
-  - `outbox(receiver::reducer)` turns each row into a call of another module's reducer.
-  - `ctx.db.<outbox>()` gives an insert-only handle: `count`, `iter`, `insert`, `try_insert` and read-only index lookups.
-  - SpacetimeDSL's update, delete and soft-delete methods fail inside the expansion. `delete` defaults to `true`, so a plain `#[dsl]` outbox fails by default.
-  - SpacetimeDB requires a `#[primary_key] #[auto_inc]` column of type `u64` and a `#[target]` column. It refuses an outbox that is also scheduled.
-  - The tables of `spacetimedb::outbox!(...)` have no struct that `#[dsl]` could stand on.
 
 ### File Storage
 
