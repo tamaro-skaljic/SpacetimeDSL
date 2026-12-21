@@ -65,7 +65,8 @@ fn a_database_of_its_own_starts_without_the_rows_of_another() {
 
 /// A test datastore of its own, without any row, whose environment holds what a publish
 /// supplies for the whole database: the deployment region that `environment_test` expects
-/// natively, and the [`crate::Env::TEST_RECEIVER_IDENTITY`] that `outbox_test` sends to.
+/// natively, the [`crate::Env::TEST_RECEIVER_IDENTITY`] that `outbox_test` sends to, and the
+/// [`crate::Env::RUN_FILE_STORAGE_TESTS`] that leaves the file calls out.
 fn a_fresh_test_context() -> TestContext {
     let test_context = TestContext::new()
         .unwrap_or_else(|error| panic!("The test datastore should initialize! Got:\n{error}"));
@@ -79,6 +80,7 @@ fn a_fresh_test_context() -> TestContext {
             "TEST_RECEIVER_IDENTITY",
             spacetimedb::Identity::ZERO.to_hex().to_string(),
         ),
+        ("RUN_FILE_STORAGE_TESTS", "false".to_string()),
     ];
 
     for (key, value) in environment {

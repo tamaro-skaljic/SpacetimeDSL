@@ -4,10 +4,11 @@
 //!
 //! Its rows hold made-up `FileRef`s, which need no file, so the group runs natively as on a
 //! server. The messages that name a `FileRef` show it without its read secret, also where it's
-//! spelled through an alias, or wrapped by hand.
+//! spelled through an alias, or wrapped by hand. Its file calls, through a hook too, run where
+//! [`crate::Env::RUN_FILE_STORAGE_TESTS`] lets them.
 
 use {
-    crate::spacetimedsl::prelude::*,
+    crate::{EnvAccess, spacetimedsl::prelude::*},
     spacetimedb::{FileId, FileRef},
     std::fmt,
 };
@@ -133,6 +134,51 @@ pub struct FileArchive {
     download: FileRef,
 }
 
+/// The values of [`crate::Env::RUN_FILE_STORAGE_TESTS`].
+#[derive(spacetimedb::EnvironmentValue, Debug, PartialEq)]
+pub enum FileStorageTests {
+    #[env(value = "true")]
+    Run,
+
+    #[env(value = "false")]
+    Skip,
+}
+
+/// A file that the module stored, with its download.
+#[spacetimedsl::dsl(
+    plural_accessor = stored_files,
+    method(update = false, delete = true),
+    hook(before(insert))
+)]
+#[spacetimedb::table(accessor = stored_file)]
+pub struct StoredFile {
+    #[primary_key]
+    #[create_wrapper]
+    file: FileId,
+
+    #[unique]
+    download: FileRef,
+}
+
+/// The refusal of a stored file whose file doesn't exist.
+const NO_SUCH_FILE: &str = "A stored file needs a file that exists, with its download!";
+
+/// Refuses to store a file that doesn't exist, or a download that isn't its, which it asks the
+/// module's files.
+#[spacetimedsl::hook]
+fn before_stored_file_insert(
+    dsl: &DSL<'_, T>,
+    create_stored_file_request: CreateStoredFile,
+) -> Result<CreateStoredFile, SpacetimeDSLError> {
+    if dsl.ctx().files().reference(create_stored_file_request.file)
+        != Some(create_stored_file_request.download)
+    {
+        return err!(NO_SUCH_FILE);
+    }
+
+    Ok(create_stored_file_request)
+}
+
 pub(crate) fn run_tests<T: WriteContext>(dsl: &DSL<'_, T>) -> Result<(), String> {
     a_shared_file_is_found_by_its_download(dsl)?;
 
@@ -141,6 +187,8 @@ pub(crate) fn run_tests<T: WriteContext>(dsl: &DSL<'_, T>) -> Result<(), String>
     an_attachment_is_found_by_its_file_its_download_and_its_preview(dsl)?;
 
     the_messages_of_a_file_ref_hide_its_read_secret(dsl)?;
+
+    files_are_created_stored_copied_and_deleted(dsl)?;
 
     Ok(())
 }
@@ -342,6 +390,56 @@ fn an_attachment_is_found_by_its_file_its_download_and_its_preview<T: WriteConte
 
     if dsl.get_attachments_by_preview(&preview).count() != 1 {
         return Err("Should find the attachment by the download of its preview!".to_string());
+    }
+
+    Ok(())
+}
+
+fn files_are_created_stored_copied_and_deleted<T: WriteContext>(
+    dsl: &DSL<'_, T>,
+) -> Result<(), String> {
+    if dsl.ctx().env().RUN_FILE_STORAGE_TESTS() == Some(FileStorageTests::Skip) {
+        return Ok(());
+    }
+
+    let files = dsl.ctx().files();
+
+    let file = files
+        .create(
+            b"Minutes of the meeting".to_vec(),
+            Some("text/plain".to_string()),
+        )
+        .map_err(|error| format!("Should create a file! Got:\n{error}"))?;
+
+    let download = files
+        .reference(file)
+        .ok_or("Should reference the created file!")?;
+
+    dsl.create_stored_file(CreateStoredFile { file, download })
+        .map_err(|error| format!("Should store the created file! Got:\n{error}"))?;
+
+    match dsl.create_stored_file(CreateStoredFile {
+        file: FileId(0x5ec2e7),
+        download: a_file_ref(20),
+    }) {
+        Err(SpacetimeDSLError::Error(message)) if message == NO_SUCH_FILE => {}
+        other => {
+            return Err(format!(
+                "The before_insert hook should refuse a file that doesn't exist with {NO_SUCH_FILE:?}! Got:\n{other:?}"
+            ));
+        }
+    }
+
+    let copy = files
+        .copy(file)
+        .map_err(|error| format!("Should copy the file! Got:\n{error}"))?;
+
+    let deleted = files
+        .delete(copy)
+        .map_err(|error| format!("Should delete the copy! Got:\n{error}"))?;
+
+    if !deleted || files.reference(copy).is_some() {
+        return Err("The copy should be gone once deleted!".to_string());
     }
 
     Ok(())

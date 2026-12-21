@@ -11,6 +11,7 @@ pub mod as_view_context;
 pub mod get_auth;
 pub mod get_connection_id;
 pub mod get_environment;
+pub mod get_files;
 pub mod get_immutable_database;
 pub mod get_module_identity;
 pub mod get_mutable_database;
@@ -64,6 +65,7 @@ pub mod prelude {
         get_auth::GetAuth,
         get_connection_id::GetConnectionId,
         get_environment::GetEnvironment,
+        get_files::GetFiles,
         get_immutable_database::GetImmutableDatabase,
         get_module_identity::GetModuleIdentity,
         get_mutable_database::GetMutableDatabase,
@@ -113,7 +115,10 @@ pub trait Context:
 {
 }
 
-pub trait WriteContext: ReadContext + Context + spacetimedb::CtxDbWrite {}
+pub trait WriteContext:
+    ReadContext + Context + spacetimedb::CtxDbWrite + get_files::GetFiles
+{
+}
 
 pub trait ReadContext: Context + spacetimedb::CtxDbRead {}
 

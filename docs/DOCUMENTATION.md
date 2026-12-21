@@ -93,7 +93,7 @@ use crate::spacetimedsl::prelude::*;
   - `DeletionResult`, `DeletionResultEntry`, `OnDeleteStrategy`, `OnDeleteStrategyFailure` — deletion types
   - `SpacetimeDSLError`, `ReferenceIntegrityViolationError` — error types
   - `err!` — `Err(SpacetimeDSLError::Error(…))` with a message built like `format!`
-  - `GetAuth`, `GetSender`, `GetTimestamp`, `NewUUID`, `GetConnectionId`, `GetEnvironment`, `GetModuleIdentity`, `GetRandom`, `GetRandomNumberGenerator`, `GetImmutableDatabase`, `GetMutableDatabase`, `AsReducerContext`, `AsViewContext`, `AsAnonymousViewContext` — traits for the parts of a context
+  - `GetAuth`, `GetSender`, `GetTimestamp`, `NewUUID`, `GetConnectionId`, `GetEnvironment`, `GetFiles`, `GetModuleIdentity`, `GetRandom`, `GetRandomNumberGenerator`, `GetImmutableDatabase`, `GetMutableDatabase`, `AsReducerContext`, `AsViewContext`, `AsAnonymousViewContext` — traits for the parts of a context
   - `Itertools` — re-exported from `itertools` crate
 - `AnonymousViewContext`, `Identity`, `ProcedureContext`, `ReducerContext`, `ScheduleAt`, `SpacetimeType`, `Table`, `TimeDuration`, `Timestamp`, `ViewContext`, `rand::Rng` — re-exported from `spacetimedb`
 
@@ -558,7 +558,11 @@ An outbox refuses what its rows can't do, each with a diagnostic that names the 
 `#[spacetimedsl::dsl]` tables take both as columns, also as primary keys, unique and index columns, and foreign keys:
 
 ```rust
-#[spacetimedsl::dsl(plural_accessor = documents, method(update = true, delete = true))]
+#[spacetimedsl::dsl(
+    plural_accessor = documents,
+    method(update = true, delete = true),
+    hook(before(insert))
+)]
 #[spacetimedb::table(accessor = document, public)]
 pub struct Document {
     #[primary_key]
@@ -570,8 +574,22 @@ pub struct Document {
 
     pub title: String,
 }
+
+#[spacetimedsl::hook]
+fn before_document_insert(
+    dsl: &DSL<'_, T>,
+    create_document_request: CreateDocument,
+) -> Result<CreateDocument, SpacetimeDSLError> {
+    if dsl.ctx().files().reference(create_document_request.file) != Some(create_document_request.download) {
+        return err!("A document needs a file that exists, with its download!");
+    }
+
+    Ok(create_document_request)
+}
 ```
 
+- **Hooks** reach the module's files through `dsl.ctx().files()`, which `GetFiles` gives the contexts that write, a reducer's and a procedure's transaction. A view resolves files through **SpacetimeDB**'s own `ctx.files()`.
+- **Natively,** in [module unit tests](#module-unit-testing), **SpacetimeDB**'s file calls fail: `create`, `copy` and `delete` return an error, while `id`, `reference` and `metadata` panic. Test the file calls of a module on a server.
 - **The wrapper of a `FileRef`,** which `#[create_wrapper]` gives a `FileRef` primary key, has no `Default`, since a `FileRef` has none.
 - **A foreign key to a `FileRef` key** checks every value, since no `FileRef` references no row.
 - **Messages** name a `FileRef` through its `Debug`, `FileRef { id: FileId(…), .. }`, which hides its read secret, however its type is spelled, such as through an alias. A [deletion result](#deletionresult) names a row by its raw key, so a hand-written wrapper of a `FileRef` key doesn't print the secret into it either.

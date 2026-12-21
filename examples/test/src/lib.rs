@@ -56,6 +56,10 @@ pub struct Env {
     /// publishes the receiver first and sets it at the publish of this module, while the native
     /// harness sets one that receives nothing.
     pub TEST_RECEIVER_IDENTITY: String,
+
+    /// Whether `file_storage_test` creates, copies and deletes files, which a native build
+    /// can't. The native harness sets `"false"`, and unset, as on a server, it means `"true"`.
+    pub RUN_FILE_STORAGE_TESTS: Option<crate::file_storage_test::FileStorageTests>,
 }
 
 type TestGroup = fn(&DSL<'_, ReducerContext>) -> Result<(), String>;
