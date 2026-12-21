@@ -23,8 +23,7 @@ Try to delete a `Delivery` row in the `delivery` table whose value matches the v
                 return Err(crate::spacetimedsl::error::SpacetimeDSLError::NotFoundError {
                     table_name: "delivery".into(),
                     column_names_and_row_values: format!(
-                        "{{ id : {} }}", crate ::spacetimedsl::written_message_value!(&
-                        id)
+                        "{{ id : {} }}", crate ::spacetimedsl::written_message_value!(id)
                     )
                         .into(),
                 });

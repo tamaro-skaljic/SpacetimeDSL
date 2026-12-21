@@ -24,7 +24,7 @@ Try to delete a `Profile` row in the `profile` table whose value matches the val
                     table_name: "profile".into(),
                     column_names_and_row_values: format!(
                         "{{ account_id : {} }}", crate
-                        ::spacetimedsl::written_message_value!(& account_id)
+                        ::spacetimedsl::written_message_value!(account_id)
                     )
                         .into(),
                 });

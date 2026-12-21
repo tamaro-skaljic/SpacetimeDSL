@@ -7,22 +7,36 @@
 //! [`written_message_value!`](crate::written_message_value), which calls `written()` with both
 //! traits in scope.
 
-use {
-    spacetimedb::FileRef,
-    std::{borrow::Borrow, fmt::Display},
-};
+use {spacetimedb::FileRef, std::fmt::Display};
 
 /// A value that a message names.
 pub struct MessageValue<'value, T: ?Sized>(pub &'value T);
+
+/// A `FileRef`, or a reference to one, however deep.
+pub trait NamesAFileRef {
+    fn file_ref(&self) -> &FileRef;
+}
+
+impl NamesAFileRef for FileRef {
+    fn file_ref(&self) -> &FileRef {
+        self
+    }
+}
+
+impl<T: NamesAFileRef + ?Sized> NamesAFileRef for &T {
+    fn file_ref(&self) -> &FileRef {
+        (**self).file_ref()
+    }
+}
 
 /// Writes a `FileRef`, or a reference to one, through its `Debug`, which hides its read secret.
 pub trait WrittenThroughDebug {
     fn written(&self) -> String;
 }
 
-impl<T: Borrow<FileRef>> WrittenThroughDebug for MessageValue<'_, T> {
+impl<T: NamesAFileRef> WrittenThroughDebug for MessageValue<'_, T> {
     fn written(&self) -> String {
-        format!("{:?}", self.0.borrow())
+        format!("{:?}", self.0.file_ref())
     }
 }
 

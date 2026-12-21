@@ -45,7 +45,8 @@ Mine:
 - The spellings that the kinds recognize, and a `FileRef` wrapper without `Default`.
 - **SpacetimeDB**'s `Debug` of a `FileRef` as the redaction, rather than a form of ours.
 - The switch is an `Option`, which unset means `true`, so that only the native harness sets it.
-- No refusals of `#[auto_inc]` or `#[index(direct)]` on file columns, which **SpacetimeDB** refuses itself, and no migration note, since everything is added.
+- No refusals of `#[auto_inc]` or `#[index(direct)]` on file columns, which **SpacetimeDB** refuses itself.
+- A migration note for modules, since a deletion result names a row by its raw key, which code that compares it must follow; the design's "no note" didn't foresee that change.
 
 ## Review focus
 

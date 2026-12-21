@@ -23,8 +23,7 @@ Try to delete a `SignedDocument` row in the `signed_document` table whose value 
                 return Err(crate::spacetimedsl::error::SpacetimeDSLError::NotFoundError {
                     table_name: "signed_document".into(),
                     column_names_and_row_values: format!(
-                        "{{ id : {} }}", crate ::spacetimedsl::written_message_value!(&
-                        id)
+                        "{{ id : {} }}", crate ::spacetimedsl::written_message_value!(id)
                     )
                         .into(),
                 });

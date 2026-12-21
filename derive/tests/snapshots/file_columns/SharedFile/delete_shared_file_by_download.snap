@@ -30,7 +30,7 @@ Runs the `on_delete` strategies which the foreign keys of these tables declare:
                     table_name: "shared_file".into(),
                     column_names_and_row_values: format!(
                         "{{ download : {} }}", crate
-                        ::spacetimedsl::written_message_value!(& download)
+                        ::spacetimedsl::written_message_value!(download)
                     )
                         .into(),
                 });

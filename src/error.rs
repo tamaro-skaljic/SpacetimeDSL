@@ -1,4 +1,3 @@
-/// How a message writes a value that it names, which generated code calls.
 #[doc(hidden)]
 pub mod message_value;
 

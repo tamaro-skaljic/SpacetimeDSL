@@ -23,8 +23,7 @@ Try to delete a `Singleton` row in the `singleton` table whose value matches the
                 return Err(crate::spacetimedsl::error::SpacetimeDSLError::NotFoundError {
                     table_name: "singleton".into(),
                     column_names_and_row_values: format!(
-                        "{{ id : {} }}", crate ::spacetimedsl::written_message_value!(&
-                        id)
+                        "{{ id : {} }}", crate ::spacetimedsl::written_message_value!(id)
                     )
                         .into(),
                 });

@@ -24,7 +24,7 @@ Try to soft-delete a `Ticket` row in the `ticket` table whose value matches the 
                     table_name: "ticket".into(),
                     column_names_and_row_values: format!(
                         "{{ reference : {} }}", crate
-                        ::spacetimedsl::written_message_value!(& reference)
+                        ::spacetimedsl::written_message_value!(reference)
                     )
                         .into(),
                 });

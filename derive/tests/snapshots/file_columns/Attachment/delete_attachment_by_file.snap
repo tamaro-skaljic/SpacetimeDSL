@@ -23,8 +23,8 @@ Try to delete a `Attachment` row in the `attachment` table whose value matches t
                 return Err(crate::spacetimedsl::error::SpacetimeDSLError::NotFoundError {
                     table_name: "attachment".into(),
                     column_names_and_row_values: format!(
-                        "{{ file : {} }}", crate ::spacetimedsl::written_message_value!(&
-                        file)
+                        "{{ file : {} }}", crate
+                        ::spacetimedsl::written_message_value!(file)
                     )
                         .into(),
                 });

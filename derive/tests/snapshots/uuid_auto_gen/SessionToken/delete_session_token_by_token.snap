@@ -24,7 +24,7 @@ Try to delete a `SessionToken` row in the `session_token` table whose value matc
                     table_name: "session_token".into(),
                     column_names_and_row_values: format!(
                         "{{ token : {} }}", crate
-                        ::spacetimedsl::written_message_value!(& token)
+                        ::spacetimedsl::written_message_value!(token)
                     )
                         .into(),
                 });

@@ -1,5 +1,6 @@
 //! Covers file columns: a `FileRef` primary key, whose created wrapper has no `Default`, which
-//! `FileRef` lacks, also where it's spelled `spacetimedb::files::FileRef`; a foreign key to it,
+//! `FileRef` lacks, also where it's spelled `spacetimedb::FileRef` or
+//! `spacetimedb::files::FileRef`; a foreign key to it,
 //! which every value checks, since no `FileRef` references no row; and a `FileId` primary key,
 //! whose wrapper keeps its `Default`, with a `#[unique]` and an indexed `FileRef`, which need no
 //! wrapper.
@@ -38,6 +39,14 @@ pub struct Preview {
     #[primary_key]
     #[create_wrapper]
     download: spacetimedb::files::FileRef,
+}
+
+#[spacetimedsl::dsl(plural_accessor = thumbnails, method(update = false, delete = false))]
+#[spacetimedb::table(accessor = thumbnail)]
+pub struct Thumbnail {
+    #[primary_key]
+    #[create_wrapper]
+    download: spacetimedb::FileRef,
 }
 
 #[spacetimedsl::dsl(plural_accessor = attachments, method(update = false, delete = true))]

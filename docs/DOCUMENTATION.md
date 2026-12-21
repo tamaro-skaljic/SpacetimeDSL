@@ -553,7 +553,7 @@ An outbox refuses what its rows can't do, each with a diagnostic that names the 
 
 ### File Storage
 
-**SpacetimeDB** stores files beside a module's tables: a module creates, copies and deletes them through `ctx.files()`, and clients upload and download them over HTTP, as [**SpacetimeDB**'s guide](https://spacetimedb.com/docs/file-storage/) says. A `FileId` names a file and grants nothing, while a `FileRef` is the capability to read it, whose `Display` prints its read secret.
+**SpacetimeDB** stores files beside a module's tables: a module creates, copies and deletes them through [`ctx.files()`](https://docs.rs/spacetimedb/2.19.0/spacetimedb/files/struct.Files.html), and clients upload and download them over HTTP, as [**SpacetimeDB**'s guide](https://spacetimedb.com/docs/file-storage/) says. A [`FileId`](https://docs.rs/spacetimedb/2.19.0/spacetimedb/files/struct.FileId.html) names a file and grants nothing, while a [`FileRef`](https://docs.rs/spacetimedb/2.19.0/spacetimedb/files/struct.FileRef.html) is the capability to read it, whose `Display` prints its read secret.
 
 `#[spacetimedsl::dsl]` tables take both as columns, also as primary keys, unique and index columns, and foreign keys:
 
@@ -563,7 +563,7 @@ An outbox refuses what its rows can't do, each with a diagnostic that names the 
     method(update = true, delete = true),
     hook(before(insert))
 )]
-#[spacetimedb::table(accessor = document, public)]
+#[spacetimedb::table(accessor = document)]
 pub struct Document {
     #[primary_key]
     #[create_wrapper]
@@ -580,7 +580,9 @@ fn before_document_insert(
     dsl: &DSL<'_, T>,
     create_document_request: CreateDocument,
 ) -> Result<CreateDocument, SpacetimeDSLError> {
-    if dsl.ctx().files().reference(create_document_request.file) != Some(create_document_request.download) {
+    let download = dsl.ctx().files().reference(create_document_request.file);
+
+    if download != Some(create_document_request.download) {
         return err!("A document needs a file that exists, with its download!");
     }
 
@@ -588,11 +590,13 @@ fn before_document_insert(
 }
 ```
 
-- **Hooks** reach the module's files through `dsl.ctx().files()`, which `GetFiles` gives the contexts that write, a reducer's and a procedure's transaction. A view resolves files through **SpacetimeDB**'s own `ctx.files()`.
+- **Hooks** reach the module's files through `dsl.ctx().files()`, which `GetFiles`, of the [prelude](#prelude-exports), gives the contexts that write, a reducer's and a procedure's transaction. A view resolves files through **SpacetimeDB**'s own `ctx.files()`.
 - **Natively,** in [module unit tests](#module-unit-testing), **SpacetimeDB**'s file calls fail: `create`, `copy` and `delete` return an error, while `id`, `reference` and `metadata` panic. Test the file calls of a module on a server.
-- **The wrapper of a `FileRef`,** which `#[create_wrapper]` gives a `FileRef` primary key, has no `Default`, since a `FileRef` has none.
+- **The wrapper of a `FileRef`,** which `#[create_wrapper]` gives a `FileRef` primary key, has no `Default`, since a `FileRef` has none. **SpacetimeDSL** knows a `FileRef` by its spelling, `FileRef`, `spacetimedb::FileRef` or `spacetimedb::files::FileRef`: a `#[create_wrapper]` on an alias or a renamed import of it fails to compile on that `Default`. Spell it one of these ways, or wrap it by hand through `#[use_wrapper]`.
 - **A foreign key to a `FileRef` key** checks every value, since no `FileRef` references no row.
 - **Messages** name a `FileRef` through its `Debug`, `FileRef { id: FileId(…), .. }`, which hides its read secret, however its type is spelled, such as through an alias. A [deletion result](#deletionresult) names a row by its raw key, so a hand-written wrapper of a `FileRef` key doesn't print the secret into it either.
+
+A `FileRef` in a public table gives every subscriber the capability to read its file, so keep it in a private table, or in a view that shows it only to those who may read the file.
 
 Prefer `FileId` for keys: a `FileRef` orders by its secret, so a btree range over a `FileRef` column doesn't follow the files' ids, and it carries its read capability wherever the key goes, such as into the foreign keys of other tables.
 
@@ -1107,9 +1111,9 @@ pub trait Wrapper<WrappedType: Clone>:
 }
 ```
 
-A generated wrapper also implements `Default`, except when it wraps a `spacetimedb::Uuid`:
-`Uuid` has no `Default`. A `Uuid` wrapper has two constructors instead, which generate a fresh
-value:
+A generated wrapper also implements `Default`, except when it wraps a `spacetimedb::Uuid` or a
+[`FileRef`](#file-storage), neither of which has a `Default`. A `Uuid` wrapper has two
+constructors instead, which generate a fresh value:
 
 ```rust
 let id = AccountId::v4(&dsl)?; // Random UUID v4
@@ -1120,7 +1124,7 @@ Use `new` only to wrap a UUID which already exists.
 
 ### Requirement
 
-Every `#[primary_key]`, `#[unique]`, and `#[index]` column needs a wrapper — either `#[create_wrapper]` or `#[use_wrapper]`.
+Every `#[primary_key]` column of a table that isn't a singleton needs a wrapper, either `#[create_wrapper]` or `#[use_wrapper]`. A `#[foreign_key]` column needs `#[use_wrapper]`, and an `#[auto_gen]` column `#[create_wrapper]`. A `#[unique]` or `#[index]` column needs none.
 
 ### Common Error
 

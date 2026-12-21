@@ -24,7 +24,7 @@ Try to delete a `Subscriber` row in the `subscriber` table whose value matches t
                     table_name: "subscriber".into(),
                     column_names_and_row_values: format!(
                         "{{ email : {} }}", crate
-                        ::spacetimedsl::written_message_value!(& email)
+                        ::spacetimedsl::written_message_value!(email)
                     )
                         .into(),
                 });

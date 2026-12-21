@@ -159,7 +159,7 @@ pub fn on_delete_strategy_implementation(
             }
         };
         let row_value_format = if is_singleton {
-            // The injected primary key has no wrapper type to render it.
+            // The injected primary key's value is known now, and is no `FileRef`.
             let rendered_primary_key_value = singleton::rendered_primary_key_value();
 
             quote! { #rendered_primary_key_value.to_string() }
@@ -973,8 +973,10 @@ const CHILD_ENTRIES_ONLY_FOR_ROWS_TO_DELETE: &str = "the referencing tables retu
 fn unwrap_or_panic_naming_the_key(invariant: &str, key: &impl ToTokens) -> TokenStream {
     let message = format!("{invariant}, which does not hold for {{}}");
 
+    let written_key = runtime::written_message_value(key);
+
     quote! {
-        .unwrap_or_else(|| panic!(#message, #key))
+        .unwrap_or_else(|| panic!(#message, #written_key))
     }
 }
 

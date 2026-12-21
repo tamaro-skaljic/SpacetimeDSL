@@ -23,8 +23,8 @@ Try to delete a `Label` row in the `label` table whose value matches the value f
                 return Err(crate::spacetimedsl::error::SpacetimeDSLError::NotFoundError {
                     table_name: "label".into(),
                     column_names_and_row_values: format!(
-                        "{{ code : {} }}", crate ::spacetimedsl::written_message_value!(&
-                        code)
+                        "{{ code : {} }}", crate
+                        ::spacetimedsl::written_message_value!(code)
                     )
                         .into(),
                 });

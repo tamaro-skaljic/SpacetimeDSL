@@ -31,7 +31,7 @@ See [`docs/MIGRATION.md`](docs/MIGRATION.md) for what changes when you upgrade t
 - [🧪 Module Unit Testing](docs/DOCUMENTATION.md#module-unit-testing) — Test `#[dsl]` modules natively with **SpacetimeDB**'s `TestContext`, without a server.
 - [🌍 Typed Environment Variables](docs/DOCUMENTATION.md#typed-environment-variables) — Read **SpacetimeDB**'s typed environment variables in hooks, through `dsl.ctx().env()`.
 - [📮 Outboxes](docs/DOCUMENTATION.md#outboxes) — Send rows to a reducer of another module through `send_*`, with hooks around it.
-- [📁 File Storage](docs/DOCUMENTATION.md#file-storage) — Keep `FileId` and `FileRef` columns and keys in `#[dsl]` tables.
+- [📁 File Storage](docs/DOCUMENTATION.md#file-storage) — Keep `FileId` and `FileRef` columns and keys in `#[dsl]` tables, and reach the files in hooks through `dsl.ctx().files()`.
 
 ### Additional Information
 

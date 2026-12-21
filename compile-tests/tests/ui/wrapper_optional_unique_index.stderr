@@ -12,10 +12,10 @@ error[E0599]: the method `written` exists for reference `&spacetimedsl::error::m
   ::: $RUST/core/src/option.rs
    |
    | pub enum Option<T> {
-   | ------------------ doesn't satisfy `Option<spacetimedb::Timestamp>: Borrow<FileRef>` or `Option<spacetimedb::Timestamp>: std::fmt::Display`
+   | ------------------ doesn't satisfy `Option<spacetimedb::Timestamp>: std::fmt::Display` or `_: NamesAFileRef`
    |
    = note: the following trait bounds were not satisfied:
-           `Option<spacetimedb::Timestamp>: Borrow<FileRef>`
+           `Option<spacetimedb::Timestamp>: spacetimedsl::error::message_value::NamesAFileRef`
            which is required by `spacetimedsl::error::message_value::MessageValue<'_, Option<spacetimedb::Timestamp>>: spacetimedsl::error::message_value::WrittenThroughDebug`
            `Option<spacetimedb::Timestamp>: std::fmt::Display`
            which is required by `&spacetimedsl::error::message_value::MessageValue<'_, Option<spacetimedb::Timestamp>>: spacetimedsl::error::message_value::WrittenThroughDisplay`
@@ -93,21 +93,3 @@ note: required by a bound in `UniqueColumnReadOnly::<Tbl, <Col as spacetimedb::t
    |         for<'a> &'a Col::ColType: FilterableValue,
    |                                   ^^^^^^^^^^^^^^^ required by this bound in `UniqueColumnReadOnly::<Tbl, <Col as Column>::ColType, Col>::find`
    = note: this error originates in the attribute macro `spacetimedsl::dsl` (in Nightly builds, run with -Z macro-backtrace for more info)
-
-error[E0599]: the method `written` exists for reference `&spacetimedsl::error::message_value::MessageValue<'_, &Option<spacetimedb::Timestamp>>`, but its trait bounds were not satisfied
-  --> tests/ui/wrapper_optional_unique_index.rs:22:5
-   |
-22 |     #[spacetimedsl::dsl(plural_accessor = reminders, method(update = true))]
-   |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ method cannot be called due to unsatisfied trait bounds
-   |
-  ::: $WORKSPACE/src/error/message_value.rs
-   |
-   | pub struct MessageValue<'value, T: ?Sized>(pub &'value T);
-   | ------------------------------------------ doesn't satisfy `_: WrittenThroughDebug`
-   |
-   = note: the following trait bounds were not satisfied:
-           `&Option<spacetimedb::Timestamp>: Borrow<FileRef>`
-           which is required by `spacetimedsl::error::message_value::MessageValue<'_, &Option<spacetimedb::Timestamp>>: spacetimedsl::error::message_value::WrittenThroughDebug`
-           `&Option<spacetimedb::Timestamp>: std::fmt::Display`
-           which is required by `&spacetimedsl::error::message_value::MessageValue<'_, &Option<spacetimedb::Timestamp>>: spacetimedsl::error::message_value::WrittenThroughDisplay`
-   = note: this error originates in the macro `crate::spacetimedsl::written_message_value` which comes from the expansion of the attribute macro `spacetimedsl::dsl` (in Nightly builds, run with -Z macro-backtrace for more info)

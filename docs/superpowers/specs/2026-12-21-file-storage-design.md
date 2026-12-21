@@ -135,7 +135,7 @@ fn before_document_insert(
   - the native limit;
   - that messages print no read secret.
 - `GetFiles` in the guide's list of the prelude's traits, and a link in `README.md`'s features.
-- No note in `docs/MIGRATION.md`: everything is added, and only **SpacetimeDB**'s contexts implement `WriteContext`.
+- A note in `docs/MIGRATION.md` for modules: a deletion result names a row by its raw key, rather than by its wrapper. Only **SpacetimeDB**'s contexts implement `WriteContext`, so `GetFiles` needs none.
 
 ## Left to the Builder
 

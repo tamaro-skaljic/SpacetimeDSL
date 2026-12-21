@@ -24,7 +24,7 @@ Try to delete a `Slot` row in the `slot` table whose value matches the unique si
                     table_name: "slot".into(),
                     column_names_and_row_values: format!(
                         "{{ position : {} }}", crate
-                        ::spacetimedsl::written_message_value!(& position)
+                        ::spacetimedsl::written_message_value!(position)
                     )
                         .into(),
                 });

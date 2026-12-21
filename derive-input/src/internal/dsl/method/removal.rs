@@ -430,7 +430,7 @@ pub fn for_removal_one(
                 table_accessor_as_string,
                 &message::column_names_and_row_values(
                     &shape.index_columns,
-                    &[quote! { &#table_handle_method }],
+                    &[quote! { #table_handle_method }],
                 ),
             );
 

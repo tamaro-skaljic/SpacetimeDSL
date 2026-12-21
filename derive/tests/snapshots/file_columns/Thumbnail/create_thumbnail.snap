@@ -1,0 +1,43 @@
+---
+source: derive/src/characterization_tests.rs
+---
+impl<T: crate::spacetimedsl::WriteContext> crate::spacetimedsl::DSL<'_, T> {
+    #[allow(clippy::needless_lifetimes, clippy::too_many_arguments)]
+    ///Create a row in the `thumbnail` table.
+    pub fn create_thumbnail<'a>(
+        &'a self,
+        thumbnail: CreateThumbnail,
+    ) -> Result<Thumbnail, crate::spacetimedsl::error::SpacetimeDSLError> {
+        use crate::spacetimedsl::Wrapper;
+        use ::spacetimedb::{CtxDbRead, CtxDbWrite, Table as _};
+        let download = thumbnail.download;
+        let thumbnail = Thumbnail { download };
+        let unique_column_values = (thumbnail.download.clone(),);
+        match self.db().thumbnail().try_insert(thumbnail) {
+            Ok(entity) => Ok(entity),
+            Err(error) => {
+                match error {
+                    ::spacetimedb::TryInsertError::UniqueConstraintViolation(_) => {
+                        Err(crate::spacetimedsl::error::SpacetimeDSLError::UniqueConstraintViolation {
+                            table_name: "thumbnail".into(),
+                            action: crate::spacetimedsl::error::Action::Create,
+                            error_from: crate::spacetimedsl::error::ErrorFrom::SpacetimeDB,
+                            one_or_multiple: crate::spacetimedsl::error::OneOrMultiple::One,
+                            column_names_and_row_values: format!(
+                                "{{ download : {} }}", crate
+                                ::spacetimedsl::written_message_value!(unique_column_values
+                                .0)
+                            )
+                                .into(),
+                        })
+                    }
+                    ::spacetimedb::TryInsertError::AutoIncOverflow(_) => {
+                        Err(crate::spacetimedsl::error::SpacetimeDSLError::AutoIncOverflow {
+                            table_name: "thumbnail".into(),
+                        })
+                    }
+                }
+            }
+        }
+    }
+}

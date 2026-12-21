@@ -24,7 +24,7 @@ Try to delete a `Embassy` row in the `embassy` table whose value matches the val
                     table_name: "embassy".into(),
                     column_names_and_row_values: format!(
                         "{{ country_code : {} }}", crate
-                        ::spacetimedsl::written_message_value!(& country_code)
+                        ::spacetimedsl::written_message_value!(country_code)
                     )
                         .into(),
                 });

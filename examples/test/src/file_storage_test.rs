@@ -252,6 +252,30 @@ fn the_messages_of_a_file_ref_hide_its_read_secret<T: WriteContext>(
 
     names_without_its_read_secret(
         &the_message_of(
+            dsl.delete_attachment_by_download(&missing),
+            "Deleting an attachment by a download that no row holds",
+        )?,
+        &missing,
+    )?;
+
+    names_without_its_read_secret(
+        &the_message_of(
+            dsl.delete_mirror_by_download(&missing),
+            "Deleting a mirror by a download that no row holds",
+        )?,
+        &missing,
+    )?;
+
+    names_without_its_read_secret(
+        &the_message_of(
+            dsl.delete_stored_file_by_download(&missing),
+            "Deleting a stored file by a download that no row holds",
+        )?,
+        &missing,
+    )?;
+
+    names_without_its_read_secret(
+        &the_message_of(
             dsl.create_shared_file_comment(CreateSharedFileComment {
                 download: SharedFileDownload::new(missing),
                 text: "On nothing".to_string(),
@@ -280,6 +304,19 @@ fn the_messages_of_a_file_ref_hide_its_read_secret<T: WriteContext>(
             "Attaching a second file with the download of the first",
         )?,
         &attached,
+    )?;
+
+    let mirrored = a_file_ref(17);
+
+    dsl.create_mirror(CreateMirror { download: mirrored })
+        .map_err(|error| format!("Should mirror a download! Got:\n{error}"))?;
+
+    names_without_its_read_secret(
+        &the_message_of(
+            dsl.create_mirror(CreateMirror { download: mirrored }),
+            "Mirroring the same download twice",
+        )?,
+        &mirrored,
     )?;
 
     let bookmarked = a_file_ref(15);
@@ -313,7 +350,23 @@ fn the_messages_of_a_file_ref_hide_its_read_secret<T: WriteContext>(
         .delete_file_archive_by_download(archive.get_download())
         .map_err(|error| format!("Should delete the archive! Got:\n{error}"))?;
 
-    names_without_its_read_secret(&deletion.to_string(), &archived)
+    names_without_its_read_secret(&deletion.to_string(), &archived)?;
+
+    let csv = deletion.to_csv();
+
+    let quoted_row_value = format!("\"{archived:?}\"");
+
+    if !csv
+        .lines()
+        .nth(1)
+        .is_some_and(|row| row.ends_with(&quoted_row_value))
+    {
+        return Err(format!(
+            "The CSV of a deletion result should quote a row value that holds a comma, as {quoted_row_value}! Got:\n{csv}"
+        ));
+    }
+
+    Ok(())
 }
 
 fn a_shared_file_is_found_by_its_download<T: WriteContext>(dsl: &DSL<'_, T>) -> Result<(), String> {
@@ -346,7 +399,7 @@ fn a_comment_goes_with_its_shared_file<T: WriteContext>(dsl: &DSL<'_, T>) -> Res
         .map_err(|error| format!("Should share a file! Got:\n{error}"))?;
 
     dsl.create_shared_file_comment(CreateSharedFileComment {
-        download: shared_file.get_download().clone(),
+        download: shared_file.get_download(),
         text: "See item 3".to_string(),
     })
     .map_err(|error| format!("Should comment on the shared file! Got:\n{error}"))?;

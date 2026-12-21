@@ -29,7 +29,7 @@ Fails with a *Disallowed Value Error* if a column holds what its `#[disallow]` f
                     crate::spacetimedsl::error::SpacetimeDSLError::Error(
                         format!(
                             "Disallowed Value Error while trying to update the row `{}` in the `pallet_limits` table because `maximum_quantity` is `0`, which `#[disallow(zero)]` forbids!",
-                            crate ::spacetimedsl::written_message_value!("{ id : 0 }")
+                            "{ id : 0 }"
                         ),
                     ),
                 );

@@ -115,10 +115,7 @@ pub trait Context:
 {
 }
 
-pub trait WriteContext:
-    ReadContext + Context + spacetimedb::CtxDbWrite + get_files::GetFiles
-{
-}
+pub trait WriteContext: ReadContext + Context + spacetimedb::CtxDbWrite + GetFiles {}
 
 pub trait ReadContext: Context + spacetimedb::CtxDbRead {}
 

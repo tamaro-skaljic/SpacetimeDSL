@@ -24,7 +24,7 @@ Try to delete a `Mailbox` row in the `mailbox` table whose value matches the val
                     table_name: "mailbox".into(),
                     column_names_and_row_values: format!(
                         "{{ owner_id : {} }}", crate
-                        ::spacetimedsl::written_message_value!(& owner_id)
+                        ::spacetimedsl::written_message_value!(owner_id)
                     )
                         .into(),
                 });

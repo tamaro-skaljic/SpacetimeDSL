@@ -256,6 +256,8 @@ fn disallowed_value_error(
     rule: Disallowed,
     check: &Check,
 ) -> TokenStream {
+    // A row key is a message already, which wrote its values; only the reason's values are
+    // written here.
     let (attempted, mut arguments) = match write {
         GuardedWrite::Create => ("create a row in", vec![]),
         GuardedWrite::Send => ("send a row through", vec![]),
@@ -264,7 +266,13 @@ fn disallowed_value_error(
             ("soft delete the row `{}` in", vec![row_key.clone()])
         }
     };
-    arguments.extend(check.reason_arguments.iter().cloned());
+
+    arguments.extend(
+        check
+            .reason_arguments
+            .iter()
+            .map(runtime::written_message_value),
+    );
 
     let message = format!(
         "Disallowed Value Error while trying to {attempted} the `{}` table because `{}` {}, which `#[disallow({})]` forbids!",
@@ -274,11 +282,9 @@ fn disallowed_value_error(
         rule.keyword(),
     );
 
-    let written_arguments = arguments.iter().map(runtime::written_message_value);
-
     let message = match arguments.is_empty() {
         true => quote! { #message.to_string() },
-        false => quote! { format!(#message, #(#written_arguments),*) },
+        false => quote! { format!(#message, #(#arguments),*) },
     };
 
     runtime::generic_error(&message)

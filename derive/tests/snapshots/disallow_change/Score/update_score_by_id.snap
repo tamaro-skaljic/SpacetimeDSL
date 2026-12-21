@@ -53,9 +53,8 @@ Fails with a *Disallowed Value Error* if a column holds what its `#[disallow]` f
                 crate::spacetimedsl::error::SpacetimeDSLError::Error(
                     format!(
                         "Disallowed Value Error while trying to update the row `{}` in the `score` table because `points` is `0`, which `#[disallow(zero)]` forbids!",
-                        crate
-                        ::spacetimedsl::written_message_value!(format!("{{ id : {} }}",
-                        crate ::spacetimedsl::written_message_value!(score.id)))
+                        format!("{{ id : {} }}", crate
+                        ::spacetimedsl::written_message_value!(score.id))
                     ),
                 ),
             );
@@ -65,9 +64,8 @@ Fails with a *Disallowed Value Error* if a column holds what its `#[disallow]` f
                 crate::spacetimedsl::error::SpacetimeDSLError::Error(
                     format!(
                         "Disallowed Value Error while trying to update the row `{}` in the `score` table because `points` would decrease from `{}` to `{}`, which `#[disallow(decreasing)]` forbids!",
-                        crate
-                        ::spacetimedsl::written_message_value!(format!("{{ id : {} }}",
-                        crate ::spacetimedsl::written_message_value!(score.id))), crate
+                        format!("{{ id : {} }}", crate
+                        ::spacetimedsl::written_message_value!(score.id)), crate
                         ::spacetimedsl::written_message_value!(stored_row.points), crate
                         ::spacetimedsl::written_message_value!(score.points)
                     ),
@@ -79,9 +77,8 @@ Fails with a *Disallowed Value Error* if a column holds what its `#[disallow]` f
                 crate::spacetimedsl::error::SpacetimeDSLError::Error(
                     format!(
                         "Disallowed Value Error while trying to update the row `{}` in the `score` table because `remaining_attempts` would increase from `{}` to `{}`, which `#[disallow(increasing)]` forbids!",
-                        crate
-                        ::spacetimedsl::written_message_value!(format!("{{ id : {} }}",
-                        crate ::spacetimedsl::written_message_value!(score.id))), crate
+                        format!("{{ id : {} }}", crate
+                        ::spacetimedsl::written_message_value!(score.id)), crate
                         ::spacetimedsl::written_message_value!(stored_row
                         .remaining_attempts), crate
                         ::spacetimedsl::written_message_value!(score.remaining_attempts)
@@ -99,9 +96,8 @@ Fails with a *Disallowed Value Error* if a column holds what its `#[disallow]` f
                 crate::spacetimedsl::error::SpacetimeDSLError::Error(
                     format!(
                         "Disallowed Value Error while trying to update the row `{}` in the `score` table because `rating` would decrease from `{}` to `{}`, which `#[disallow(decreasing)]` forbids!",
-                        crate
-                        ::spacetimedsl::written_message_value!(format!("{{ id : {} }}",
-                        crate ::spacetimedsl::written_message_value!(score.id))), crate
+                        format!("{{ id : {} }}", crate
+                        ::spacetimedsl::written_message_value!(score.id)), crate
                         ::spacetimedsl::written_message_value!(stored_row.rating), crate
                         ::spacetimedsl::written_message_value!(score.rating)
                     ),

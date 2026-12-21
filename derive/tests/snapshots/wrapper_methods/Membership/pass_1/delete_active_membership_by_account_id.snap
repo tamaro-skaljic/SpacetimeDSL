@@ -24,7 +24,7 @@ Try to delete a `Membership` row in the `active_membership` table whose value ma
                     table_name: "active_membership".into(),
                     column_names_and_row_values: format!(
                         "{{ account_id : {} }}", crate
-                        ::spacetimedsl::written_message_value!(& account_id)
+                        ::spacetimedsl::written_message_value!(account_id)
                     )
                         .into(),
                 });

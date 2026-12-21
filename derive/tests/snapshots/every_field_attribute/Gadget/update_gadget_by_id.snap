@@ -83,9 +83,8 @@ Fails with `ReferenceIntegrityViolation` unless each of these columns references
                 crate::spacetimedsl::error::SpacetimeDSLError::Error(
                     format!(
                         "Disallowed Value Error while trying to update the row `{}` in the `gadget` table because `rating` is `0`, which `#[disallow(zero)]` forbids!",
-                        crate
-                        ::spacetimedsl::written_message_value!(format!("{{ id : {} }}",
-                        crate ::spacetimedsl::written_message_value!(gadget.id)))
+                        format!("{{ id : {} }}", crate
+                        ::spacetimedsl::written_message_value!(gadget.id))
                     ),
                 ),
             );

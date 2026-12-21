@@ -24,7 +24,7 @@ Try to delete a `Invoice` row in the `invoice` table whose value matches the val
                     table_name: "invoice".into(),
                     column_names_and_row_values: format!(
                         "{{ reference : {} }}", crate
-                        ::spacetimedsl::written_message_value!(& reference)
+                        ::spacetimedsl::written_message_value!(reference)
                     )
                         .into(),
                 });

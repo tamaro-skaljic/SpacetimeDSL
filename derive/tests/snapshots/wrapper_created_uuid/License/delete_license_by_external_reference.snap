@@ -28,7 +28,7 @@ Try to delete a `License` row in the `license` table whose value matches the val
                     table_name: "license".into(),
                     column_names_and_row_values: format!(
                         "{{ external_reference : {} }}", crate
-                        ::spacetimedsl::written_message_value!(& external_reference)
+                        ::spacetimedsl::written_message_value!(external_reference)
                     )
                         .into(),
                 });

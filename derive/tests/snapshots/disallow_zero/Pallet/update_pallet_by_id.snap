@@ -113,9 +113,8 @@ Fails with `ReferenceIntegrityViolation` unless each of these columns references
                 crate::spacetimedsl::error::SpacetimeDSLError::Error(
                     format!(
                         "Disallowed Value Error while trying to update the row `{}` in the `pallet` table because `id` is `0`, which `#[disallow(zero)]` forbids!",
-                        crate
-                        ::spacetimedsl::written_message_value!(format!("{{ id : {} }}",
-                        crate ::spacetimedsl::written_message_value!(pallet.id)))
+                        format!("{{ id : {} }}", crate
+                        ::spacetimedsl::written_message_value!(pallet.id))
                     ),
                 ),
             );
@@ -125,9 +124,8 @@ Fails with `ReferenceIntegrityViolation` unless each of these columns references
                 crate::spacetimedsl::error::SpacetimeDSLError::Error(
                     format!(
                         "Disallowed Value Error while trying to update the row `{}` in the `pallet` table because `quantity` is `0`, which `#[disallow(zero)]` forbids!",
-                        crate
-                        ::spacetimedsl::written_message_value!(format!("{{ id : {} }}",
-                        crate ::spacetimedsl::written_message_value!(pallet.id)))
+                        format!("{{ id : {} }}", crate
+                        ::spacetimedsl::written_message_value!(pallet.id))
                     ),
                 ),
             );
@@ -137,9 +135,8 @@ Fails with `ReferenceIntegrityViolation` unless each of these columns references
                 crate::spacetimedsl::error::SpacetimeDSLError::Error(
                     format!(
                         "Disallowed Value Error while trying to update the row `{}` in the `pallet` table because `tracking_code` is `Uuid::NIL`, which `#[disallow(zero)]` forbids!",
-                        crate
-                        ::spacetimedsl::written_message_value!(format!("{{ id : {} }}",
-                        crate ::spacetimedsl::written_message_value!(pallet.id)))
+                        format!("{{ id : {} }}", crate
+                        ::spacetimedsl::written_message_value!(pallet.id))
                     ),
                 ),
             );
@@ -149,9 +146,8 @@ Fails with `ReferenceIntegrityViolation` unless each of these columns references
                 crate::spacetimedsl::error::SpacetimeDSLError::Error(
                     format!(
                         "Disallowed Value Error while trying to update the row `{}` in the `pallet` table because `warehouse_id` is `0`, which `#[disallow(zero)]` forbids!",
-                        crate
-                        ::spacetimedsl::written_message_value!(format!("{{ id : {} }}",
-                        crate ::spacetimedsl::written_message_value!(pallet.id)))
+                        format!("{{ id : {} }}", crate
+                        ::spacetimedsl::written_message_value!(pallet.id))
                     ),
                 ),
             );

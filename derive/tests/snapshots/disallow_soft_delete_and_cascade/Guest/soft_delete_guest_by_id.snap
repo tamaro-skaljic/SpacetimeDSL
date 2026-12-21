@@ -29,8 +29,7 @@ Fails with a *Disallowed Value Error* if a column holds what its `#[disallow]` f
                 return Err(crate::spacetimedsl::error::SpacetimeDSLError::NotFoundError {
                     table_name: "guest".into(),
                     column_names_and_row_values: format!(
-                        "{{ id : {} }}", crate ::spacetimedsl::written_message_value!(&
-                        id)
+                        "{{ id : {} }}", crate ::spacetimedsl::written_message_value!(id)
                     )
                         .into(),
                 });
@@ -60,9 +59,8 @@ Fails with a *Disallowed Value Error* if a column holds what its `#[disallow]` f
                 crate::spacetimedsl::error::SpacetimeDSLError::Error(
                     format!(
                         "Disallowed Value Error while trying to soft delete the row `{}` in the `guest` table because `remaining_visits` would increase from `{}` to `{}`, which `#[disallow(increasing)]` forbids!",
-                        crate
-                        ::spacetimedsl::written_message_value!(format!("{{ id : {} }}",
-                        crate ::spacetimedsl::written_message_value!(new_row.id))), crate
+                        format!("{{ id : {} }}", crate
+                        ::spacetimedsl::written_message_value!(new_row.id)), crate
                         ::spacetimedsl::written_message_value!(old_row.remaining_visits),
                         crate ::spacetimedsl::written_message_value!(new_row
                         .remaining_visits)

@@ -109,9 +109,8 @@ Fails with `ReferenceIntegrityViolation` unless each of these columns references
                 crate::spacetimedsl::error::SpacetimeDSLError::Error(
                     format!(
                         "Disallowed Value Error while trying to update the row `{}` in the `guest` table because `remaining_visits` would increase from `{}` to `{}`, which `#[disallow(increasing)]` forbids!",
-                        crate
-                        ::spacetimedsl::written_message_value!(format!("{{ id : {} }}",
-                        crate ::spacetimedsl::written_message_value!(guest.id))), crate
+                        format!("{{ id : {} }}", crate
+                        ::spacetimedsl::written_message_value!(guest.id)), crate
                         ::spacetimedsl::written_message_value!(stored_row
                         .remaining_visits), crate
                         ::spacetimedsl::written_message_value!(guest.remaining_visits)

@@ -136,9 +136,8 @@ Fails with `ReferenceIntegrityViolation` unless each of these columns references
                 crate::spacetimedsl::error::SpacetimeDSLError::Error(
                     format!(
                         "Disallowed Value Error while trying to update the row `{}` in the `member` table because `experience` is `0`, which `#[disallow(zero)]` forbids!",
-                        crate
-                        ::spacetimedsl::written_message_value!(format!("{{ id : {} }}",
-                        crate ::spacetimedsl::written_message_value!(member.id)))
+                        format!("{{ id : {} }}", crate
+                        ::spacetimedsl::written_message_value!(member.id))
                     ),
                 ),
             );
@@ -148,9 +147,8 @@ Fails with `ReferenceIntegrityViolation` unless each of these columns references
                 crate::spacetimedsl::error::SpacetimeDSLError::Error(
                     format!(
                         "Disallowed Value Error while trying to update the row `{}` in the `member` table because `experience` would decrease from `{}` to `{}`, which `#[disallow(decreasing)]` forbids!",
-                        crate
-                        ::spacetimedsl::written_message_value!(format!("{{ id : {} }}",
-                        crate ::spacetimedsl::written_message_value!(member.id))), crate
+                        format!("{{ id : {} }}", crate
+                        ::spacetimedsl::written_message_value!(member.id)), crate
                         ::spacetimedsl::written_message_value!(stored_row.experience),
                         crate ::spacetimedsl::written_message_value!(member.experience)
                     ),

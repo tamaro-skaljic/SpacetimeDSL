@@ -24,7 +24,7 @@ Try to delete a `Membership` row in the `expired_membership` table whose value m
                     table_name: "expired_membership".into(),
                     column_names_and_row_values: format!(
                         "{{ account_id : {} }}", crate
-                        ::spacetimedsl::written_message_value!(& account_id)
+                        ::spacetimedsl::written_message_value!(account_id)
                     )
                         .into(),
                 });

@@ -24,7 +24,7 @@ Try to delete a `ReminderTimer` row in the `reminder_timer` table whose value ma
                     table_name: "reminder_timer".into(),
                     column_names_and_row_values: format!(
                         "{{ scheduled_id : {} }}", crate
-                        ::spacetimedsl::written_message_value!(& scheduled_id)
+                        ::spacetimedsl::written_message_value!(scheduled_id)
                     )
                         .into(),
                 });

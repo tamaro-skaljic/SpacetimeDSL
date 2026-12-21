@@ -30,8 +30,8 @@ Runs the `on_delete` strategies which the foreign keys of these tables declare:
                 return Err(crate::spacetimedsl::error::SpacetimeDSLError::NotFoundError {
                     table_name: "country".into(),
                     column_names_and_row_values: format!(
-                        "{{ code : {} }}", crate ::spacetimedsl::written_message_value!(&
-                        code)
+                        "{{ code : {} }}", crate
+                        ::spacetimedsl::written_message_value!(code)
                     )
                         .into(),
                 });

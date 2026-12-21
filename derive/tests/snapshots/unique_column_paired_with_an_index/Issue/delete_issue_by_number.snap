@@ -24,7 +24,7 @@ Try to delete a `Issue` row in the `issue` table whose value matches the unique 
                     table_name: "issue".into(),
                     column_names_and_row_values: format!(
                         "{{ number : {} }}", crate
-                        ::spacetimedsl::written_message_value!(& number)
+                        ::spacetimedsl::written_message_value!(number)
                     )
                         .into(),
                 });
