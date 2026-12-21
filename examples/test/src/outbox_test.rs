@@ -19,6 +19,9 @@ const GREETING_TEXT: &str = "Hello";
 /// What the receiver's `receive_greeting` answers an empty greeting with.
 const REFUSAL_OF_AN_EMPTY_GREETING: &str = "A greeting needs a text!";
 
+/// The most characters that `before_greeting_send` lets a greeting have.
+const LONGEST_GREETING: usize = 280;
+
 /// A greeting to the receiver module, which **SpacetimeDB** sends once the transaction commits.
 #[spacetimedsl::dsl(
     plural_accessor = greetings,
@@ -38,17 +41,41 @@ pub struct Greeting {
     text: String,
 }
 
-/// Ends each greeting that has a text with an exclamation mark, which the receiver then records.
+/// Refuses a greeting longer than [`LONGEST_GREETING`], and ends each greeting that has a text
+/// with an exclamation mark, which the receiver then records.
 #[spacetimedsl::hook]
 fn before_greeting_send(
     _dsl: &DSL<'_, T>,
     mut send_request: SendGreeting,
 ) -> Result<SendGreeting, SpacetimeDSLError> {
+    if send_request.text.chars().count() > LONGEST_GREETING {
+        return err!("A greeting has at most {LONGEST_GREETING} characters!");
+    }
+
     if !send_request.text.is_empty() {
         send_request.text.push('!');
     }
 
     Ok(send_request)
+}
+
+/// A greeting to the receiver module that the outbox holds once per text, until it's delivered.
+#[spacetimedsl::dsl(
+    plural_accessor = one_time_greetings,
+    method(update = false, delete = false)
+)]
+#[spacetimedb::table(accessor = one_time_greeting, outbox(test_receiver::receive_greeting))]
+pub struct OneTimeGreeting {
+    #[primary_key]
+    #[auto_inc]
+    #[create_wrapper]
+    id: u64,
+
+    #[target]
+    receiver: test_receiver::Identity,
+
+    #[unique]
+    text: String,
 }
 
 /// How the receiver answered a greeting.
@@ -152,6 +179,10 @@ pub(crate) fn run_tests<T: WriteContext>(dsl: &DSL<'_, T>) -> Result<(), String>
 
     a_greeting_that_the_receiver_refuses_is_sent_too(dsl)?;
 
+    a_greeting_that_its_before_send_hook_refuses_stays_out_of_the_outbox(dsl)?;
+
+    a_second_one_time_greeting_with_the_same_text_is_refused_with_send(dsl)?;
+
     Ok(())
 }
 
@@ -201,6 +232,75 @@ fn a_greeting_that_the_receiver_refuses_is_sent_too<T: WriteContext>(
         text: String::new(),
     })
     .map_err(|error| format!("Should send an empty greeting! Got:\n{error}"))?;
+
+    Ok(())
+}
+
+/// A greeting longer than [`LONGEST_GREETING`], which `before_greeting_send` refuses, stays out of
+/// the outbox, so nothing is sent.
+fn a_greeting_that_its_before_send_hook_refuses_stays_out_of_the_outbox<T: WriteContext>(
+    dsl: &DSL<'_, T>,
+) -> Result<(), String> {
+    let pending_greetings_before = dsl.count_of_all_greetings();
+
+    let result = dsl.send_greeting(SendGreeting {
+        receiver: receiver(dsl)?,
+        text: "a".repeat(LONGEST_GREETING + 1),
+    });
+
+    let expected_message = format!("A greeting has at most {LONGEST_GREETING} characters!");
+
+    match result {
+        Err(SpacetimeDSLError::Error(message)) if message == expected_message => {}
+        other => {
+            return Err(format!(
+                "The before_send hook should refuse a greeting longer than {LONGEST_GREETING} characters with {expected_message:?}! Got:\n{other:?}"
+            ));
+        }
+    }
+
+    let pending_greetings_after = dsl.count_of_all_greetings();
+
+    if pending_greetings_after != pending_greetings_before {
+        return Err(format!(
+            "A greeting that the before_send hook refused should stay out of the outbox, which holds {pending_greetings_after} greetings instead of {pending_greetings_before}!"
+        ));
+    }
+
+    Ok(())
+}
+
+/// A second greeting with the text of a pending one breaks the unique constraint of the
+/// `one_time_greeting` outbox, whose error says send, as `send_one_time_greeting` does.
+fn a_second_one_time_greeting_with_the_same_text_is_refused_with_send<T: WriteContext>(
+    dsl: &DSL<'_, T>,
+) -> Result<(), String> {
+    let welcome = || -> Result<SendOneTimeGreeting, String> {
+        Ok(SendOneTimeGreeting {
+            receiver: receiver(dsl)?,
+            text: "Welcome".to_string(),
+        })
+    };
+
+    dsl.send_one_time_greeting(welcome()?)
+        .map_err(|error| format!("Should send a one-time greeting! Got:\n{error}"))?;
+
+    let error = match dsl.send_one_time_greeting(welcome()?) {
+        Ok(greeting) => {
+            return Err(format!(
+                "Sending a second one-time greeting with the same text should fail! Got:\n{greeting:?}"
+            ));
+        }
+        Err(error) => error,
+    };
+
+    let expected_start = "Unique Constraint Violation Error while trying to send a row through the `one_time_greeting` table!";
+
+    if !error.to_string().starts_with(expected_start) {
+        return Err(format!(
+            "A unique-constraint violation of send_one_time_greeting should say send!\n\nExpected the start:\n{expected_start}\n\nActual:\n{error}"
+        ));
+    }
 
     Ok(())
 }
