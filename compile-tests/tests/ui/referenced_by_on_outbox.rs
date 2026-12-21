@@ -1,4 +1,4 @@
-//! SpacetimeDB deletes an outbox's rows once it delivered them, outside SpacetimeDSL, so no
+//! SpacetimeDB deletes an outbox's rows once it has delivered them, outside SpacetimeDSL, so no
 //! foreign key can reference one, and its `#[referenced_by]` is refused.
 
 ::spacetimedsl::spacetimedsl!();

@@ -107,7 +107,11 @@ impl Display for SpacetimeDSLError {
             } => {
                 let preposition = match action {
                     Action::Send => "through",
-                    _ => "in",
+                    Action::Create
+                    | Action::Get
+                    | Action::Update
+                    | Action::Delete
+                    | Action::SoftDelete => "in",
                 };
 
                 write!(

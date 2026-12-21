@@ -1,5 +1,5 @@
 //! What an outbox can't support: a table whose rows **SpacetimeDB** only inserts, sends as calls
-//! of a reducer of another module, and deletes once it delivered them.
+//! of a reducer of another module, and deletes once it has delivered them.
 
 use {
     crate::{

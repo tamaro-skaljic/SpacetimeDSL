@@ -243,26 +243,29 @@ macro_rules! spacetimedsl {
                 /// `#[spacetimedsl::dsl]` is accepted.
                 pub trait AcceptedTable {}
 
-                /// Implemented by the table type of a table with a delete method.
+                /// Implemented by the table type of a table with a delete method, and by that of
+                /// an outbox, as [`IsNotAnOutbox`] says.
                 pub trait HasDeleteMethod {}
 
                 /// Implemented by the table type of a table without a delete method.
                 pub trait HasNoDeleteMethod {}
 
-                /// Implemented by the table type of a soft-deletable table.
+                /// Implemented by the table type of a soft-deletable table, and by that of an
+                /// outbox, as [`IsNotAnOutbox`] says.
                 pub trait IsSoftDeletable {}
 
                 /// Implemented by the table type of a table which is not soft-deletable.
                 pub trait IsNotSoftDeletable {}
 
                 /// Implemented by the table type of every table but an outbox, whose rows
-                /// SpacetimeDB deletes once it delivered them, so that no foreign key references
+                /// SpacetimeDB deletes once it has delivered them, so that no foreign key references
                 /// one. An outbox implements every other fact of a table type instead, so that a
                 /// foreign key to it fails this check alone.
                 pub trait IsNotAnOutbox {}
 
                 /// Implemented by the table type of a table for the table type of each table its
-                /// `#[referenced_by]` attributes name.
+                /// `#[referenced_by]` attributes name, and by that of an outbox for every table
+                /// type, as [`IsNotAnOutbox`] says.
                 pub trait ReferencedBy<Referencing> {}
 
                 /// Why the default bodies of [`References`] never run.

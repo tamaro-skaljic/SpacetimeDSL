@@ -322,7 +322,8 @@ pub fn accepted_table_trait() -> TokenStream {
     }
 }
 
-/// `internal::HasDeleteMethod`, the fact the table type of a table with a delete method states.
+/// `internal::HasDeleteMethod`, the fact the table type of a table with a delete method states,
+/// and that of an outbox, as [`is_not_an_outbox_trait`] says.
 pub fn has_delete_method_trait() -> TokenStream {
     quote! {
         crate::spacetimedsl::internal::HasDeleteMethod
@@ -337,7 +338,8 @@ pub fn has_no_delete_method_trait() -> TokenStream {
     }
 }
 
-/// `internal::IsSoftDeletable`, the fact the table type of a soft-deletable table states.
+/// `internal::IsSoftDeletable`, the fact the table type of a soft-deletable table states, and
+/// that of an outbox, as [`is_not_an_outbox_trait`] says.
 pub fn is_soft_deletable_trait() -> TokenStream {
     quote! {
         crate::spacetimedsl::internal::IsSoftDeletable
@@ -352,7 +354,9 @@ pub fn is_not_soft_deletable_trait() -> TokenStream {
     }
 }
 
-/// `internal::IsNotAnOutbox`, the fact the table type of every table but an outbox states.
+/// `internal::IsNotAnOutbox`, the fact the table type of every table but an outbox states. An
+/// outbox states every other fact of a table type instead, so that a foreign key to it fails
+/// this check alone.
 pub fn is_not_an_outbox_trait() -> TokenStream {
     quote! {
         crate::spacetimedsl::internal::IsNotAnOutbox
@@ -360,7 +364,8 @@ pub fn is_not_an_outbox_trait() -> TokenStream {
 }
 
 /// `internal::ReferencedBy<#referencing_table_type>`, the fact the table type of a table states
-/// for each table its `#[referenced_by]` attributes name.
+/// for each table its `#[referenced_by]` attributes name, and that of an outbox for every table,
+/// as [`is_not_an_outbox_trait`] says.
 pub fn referenced_by_trait(referencing_table_type: &impl ToTokens) -> TokenStream {
     quote! {
         crate::spacetimedsl::internal::ReferencedBy<#referencing_table_type>

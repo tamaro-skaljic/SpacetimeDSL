@@ -118,8 +118,8 @@ pub struct SpacetimeDSLMethodHook {
     pub function_name: Ident,
     /// The parameters of the hook function: the DSL, then the row or rows it sees.
     pub function_args: Vec<SpacetimeDSLArg>,
-    /// What the hook function returns: for a before hook of an insert, update or soft
-    /// deletion the value to write, otherwise `()`, in a `Result` with `SpacetimeDSLError`.
+    /// What the hook function returns: for a before hook of an insert, a send, an update or a
+    /// soft deletion the value to write, otherwise `()`, in a `Result` with `SpacetimeDSLError`.
     pub return_type: TokenStream,
 }
 

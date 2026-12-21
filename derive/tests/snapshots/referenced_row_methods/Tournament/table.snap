@@ -37,7 +37,7 @@ const _: () = {
     const _: () = {
         #[diagnostic::on_unimplemented(
             message = "the `season` table is an outbox, which no foreign key can reference",
-            label = "SpacetimeDB deletes the rows of the `season` table once it delivered them, outside SpacetimeDSL",
+            label = "SpacetimeDB deletes the rows of the `season` table once it has delivered them, outside SpacetimeDSL",
             note = "remove this `#[foreign_key]`"
         )]
         trait SeasonTableIsNotAnOutbox {
@@ -109,7 +109,7 @@ const _: () = {
     const _: () = {
         #[diagnostic::on_unimplemented(
             message = "the `season` table is an outbox, which no foreign key can reference",
-            label = "SpacetimeDB deletes the rows of the `season` table once it delivered them, outside SpacetimeDSL",
+            label = "SpacetimeDB deletes the rows of the `season` table once it has delivered them, outside SpacetimeDSL",
             note = "remove this `#[foreign_key]`"
         )]
         trait SeasonTableIsNotAnOutbox {

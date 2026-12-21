@@ -259,7 +259,7 @@ fn create_method_column_parts(
 /// outbox, through `send_<outbox>` with `Send<Table>`, whose hooks, errors and messages say
 /// send.
 #[derive(Clone, Copy)]
-enum Insertion {
+pub(super) enum Insertion {
     Create,
     Send,
 }
@@ -438,7 +438,7 @@ pub fn for_create(context: &MethodGenerationContext) -> (SpacetimeDSLMethod, Tab
             }
         };
 
-    let before_insert_hook = hook_tokens(
+    let before_hook = hook_tokens(
         spacetimedsl_table.hooks.get(insertion.before_hook()),
         |hook_function_name| {
             let hook_call = runtime::dsl_method_hooks_call(
@@ -452,7 +452,7 @@ pub fn for_create(context: &MethodGenerationContext) -> (SpacetimeDSLMethod, Tab
         },
     );
 
-    let after_insert_hook = hook_tokens(
+    let after_hook = hook_tokens(
         spacetimedsl_table.hooks.get(insertion.after_hook()),
         |hook_function_name| {
             let hook_call =
@@ -471,7 +471,7 @@ pub fn for_create(context: &MethodGenerationContext) -> (SpacetimeDSLMethod, Tab
         disallow::return_the_error,
     );
 
-    let insert = insert_and_map_errors(context, insertion.action(), &after_insert_hook);
+    let insert = insert_and_map_errors(context, insertion, &after_hook);
 
     let method = SpacetimeDSLMethod {
         doc_comment: doc::paragraphs([
@@ -489,7 +489,7 @@ pub fn for_create(context: &MethodGenerationContext) -> (SpacetimeDSLMethod, Tab
         method_impl: quote! {
             #use_itertools
 
-            #before_insert_hook
+            #before_hook
 
             #(#constructor_args)*
             #(#wrapper_type_option_to_wrapped_type_option_mappers)*
@@ -540,13 +540,16 @@ fn defaults_section(internal_columns: &[InternalColumn]) -> String {
 }
 
 /// The `try_insert` of the row bound to the table's accessor, with SpacetimeDB's insert
-/// errors mapped to `SpacetimeDSLError` and `after_insert_hook` run on success, shared by
-/// `create_<table>` and the insert path of `upsert_<singleton>`.
+/// errors mapped to `SpacetimeDSLError` with the action of `insertion`, and `after_hook` run on
+/// success, shared by `create_<table>`, `send_<outbox>` and the insert path of
+/// `upsert_<singleton>`.
 pub(super) fn insert_and_map_errors(
     context: &MethodGenerationContext,
-    action: Action,
-    after_insert_hook: &TokenStream,
+    insertion: Insertion,
+    after_hook: &TokenStream,
 ) -> TokenStream {
+    let action = insertion.action();
+
     let MethodGenerationContext {
         internal_columns,
         table_accessor,
@@ -595,7 +598,7 @@ pub(super) fn insert_and_map_errors(
             .#table_accessor()
             .try_insert(#table_accessor) {
             Ok(entity) => {
-                #after_insert_hook
+                #after_hook
 
                 Ok(entity)
             },

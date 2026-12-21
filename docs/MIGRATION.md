@@ -67,7 +67,7 @@ The two differ where a `#[unique]` or `#[primary_key]` column is paired with an 
 
 #### `SpacetimeDBTable::outbox` and the hooks of sending
 
-`api::db::table::SpacetimeDBTable` gained `outbox: Option<Outbox>`, `Some` for a table with `outbox(...)`, whose `api::db::outbox::Outbox::receiver_reducer` holds the receiving reducer. A pattern that destructures `SpacetimeDBTable` without `..` names it.
+`api::db::table::SpacetimeDBTable` gained `outbox: Option<Outbox>`, `Some` for a table with `outbox(...)`, whose `api::db::outbox::Outbox::receiver_reducer` holds the receiving reducer. A pattern that destructures `SpacetimeDBTable` without `..` names it, and an expression that builds one sets it.
 
 `api::dsl::hook::Operation` gained `Send`, the insert of an outbox, with `HookKind::BEFORE_SEND` and `HookKind::AFTER_SEND`, which `HookKind::ALL` holds as well. A `match` on `Operation` without a wildcard needs an arm for it. On an outbox, `SpacetimeDSLTableMethods::create` holds `send_<accessor>`, and `SpacetimeDSLTable::create_dsl_method_arg` holds `Send<Table>`.
 

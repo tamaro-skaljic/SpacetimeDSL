@@ -607,6 +607,69 @@ fn a_paired_unique_index_keeps_its_accessor_and_is_reached_through_its_column() 
 }
 
 #[test]
+fn an_outbox_keeps_its_receiver_and_names_its_insert_and_hooks_send() {
+    let shipment_request = parse_table(
+        quote! {
+            plural_accessor = shipment_requests,
+            method(update = false, delete = false),
+            hook(before(send))
+        },
+        quote! {
+            #[spacetimedb::table(accessor = shipment_request, outbox(warehouse::request_shipment))]
+            pub struct ShipmentRequest {
+                #[primary_key]
+                #[auto_inc]
+                #[create_wrapper]
+                id: u64,
+
+                #[target]
+                warehouse: warehouse::Identity,
+
+                order_id: u64,
+            }
+        },
+    );
+    visit_table(&shipment_request);
+
+    assert_eq!(
+        shipment_request
+            .spacetimedb_table
+            .outbox
+            .as_ref()
+            .expect("the table declares `outbox(warehouse::request_shipment)`")
+            .receiver_reducer
+            .to_token_stream()
+            .to_string(),
+        "warehouse :: request_shipment"
+    );
+    assert_eq!(
+        shipment_request
+            .spacetimedsl_methods
+            .create
+            .as_ref()
+            .expect("an outbox takes new rows")
+            .method_name,
+        "send_shipment_request"
+    );
+    assert_eq!(
+        shipment_request
+            .spacetimedsl_table
+            .create_dsl_method_arg
+            .as_ref()
+            .expect("an outbox's send method takes an argument struct")
+            .struct_name,
+        "SendShipmentRequest"
+    );
+    assert!(
+        shipment_request
+            .spacetimedsl_table
+            .hooks
+            .declared
+            .contains_key(&HookKind::BEFORE_SEND)
+    );
+}
+
+#[test]
 fn a_deprecated_argument_means_what_its_accessor_form_does_and_warns_with_its_replacement() {
     let seat = parse_table(
         quote! {
@@ -816,7 +879,19 @@ fn visit_hooks(hooks: &SpacetimeDSLMethodHooks) {
 
     for (kind, hook) in declared {
         let HookKind { timing, operation } = kind;
-        let _: (&Timing, &Operation) = (timing, operation);
+
+        match timing {
+            Timing::Before | Timing::After => {}
+        }
+
+        match operation {
+            Operation::Insert
+            | Operation::Send
+            | Operation::Update
+            | Operation::Delete
+            | Operation::SoftDelete => {}
+        }
+
         visit_hook(hook);
     }
 }
