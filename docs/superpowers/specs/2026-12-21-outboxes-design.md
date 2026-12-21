@@ -55,6 +55,7 @@ A throwaway worktree added a receiver module, its generated bindings and a `#[ds
 - **A receiver module whose deliveries the server run checks, picked by you** (round 12, `2 b`): the test shows what a developer relies on, from `send_*` to `on_result`.
 - **A receiver module without that check:** declined (round 12, `2 a`).
 - **Compile tests with hand-written bindings:** declined (round 12, `2 c`), since they'd test no runtime, and any change of **SpacetimeDB**'s generated bindings would break their stand-ins.
+- **A name in the API of `spacetimedsl_derive-input` that covers create and send,** such as `insert` and `insert_dsl_method_arg` for `SpacetimeDSLTableMethods::create` and `SpacetimeDSLTable::create_dsl_method_arg`: declined after the final review (the report's question 1, `a`). `Operation::Insert` and `Operation::Send` tell the two apart, so `insert` would name one of them; the fields keep their names, and their docs say that they hold `send_<accessor>` and `Send<Table>` on an outbox.
 
 ## Design
 

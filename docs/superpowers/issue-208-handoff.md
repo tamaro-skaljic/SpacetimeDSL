@@ -4,7 +4,7 @@ Where [#208](https://github.com/tamaro-skaljic/SpacetimeDSL/issues/208) stands, 
 
 ## Next
 
-- **The spec on file storage:** [#211](https://github.com/tamaro-skaljic/SpacetimeDSL/issues/211). Its brainstorm starts once the maintainer has read the [outboxes report](reports/2026-12-21-outboxes.md) and answered its question. It starts from [its section below](#file-storage).
+- **The spec on file storage:** [#211](https://github.com/tamaro-skaljic/SpacetimeDSL/issues/211). The maintainer answered the [outboxes report](reports/2026-12-21-outboxes.md), so its brainstorm starts, from [its section below](#file-storage).
 - **The branch:** `upgrade-spacetimedb-to-2.19.0`, from `main`'s `8edf7a4`. Every spec lands on it. One release, 0.30.0, and one pull request into `main`, whose title names every spec, follow the last spec.
 
 ## The Specs Done
