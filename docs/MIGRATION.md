@@ -19,6 +19,8 @@ What changes for a module, or for a crate building on `spacetimedsl_derive-input
 #[spacetimedsl::dsl(plural_accessor = seats, method(update = true), unique_index(accessor = row_and_number))]
 ```
 
+Until a table moves to the new forms, an `#[allow(deprecated)]` on the module that holds it silences its warning, while one on its struct doesn't, since the warning stands beside the struct.
+
 #### `unique_index` on an index over one column is rejected
 
 `unique_index(accessor = …)` naming an index over one column used to be accepted without effect, and is rejected now: *`…` is an index over the one column `…`, which `unique_index` doesn't make unique!* Put `#[unique]` on that column, which makes the index unique, and remove the `unique_index`. Where `#[unique]` or `#[primary_key]` makes the index unique already, the refusal says so, and only the removal is left.

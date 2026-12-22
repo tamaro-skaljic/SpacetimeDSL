@@ -10,7 +10,7 @@ SpacetimeDSL is the first and only SpacetimeDB Rust Server Module meta-framework
 
 ```toml
 [dependencies]
-spacetimedsl = "0.18.1"
+spacetimedsl = "0.30.0"
 ```
 
 ### Required Import (Prelude)

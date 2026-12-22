@@ -202,14 +202,6 @@ The final check that raises `update_method_disabled_with_set_on_update_column` c
 
 Recommendation: Split into focused validators and keep DSL uniqueness out of the SpacetimeDB model (for example as a set of DSL-unique index names on the DSL side). The unreachable check is dead code: the developers must decide whether its rule is fully covered by `set_on_update_column_without_update_method` (then delete the check, the flag and the error function) or whether its unreachability hides a missing case (then first write the compile-test that should raise it).
 
-### `table.rs`: the types in `DSLData::unique_indices`
-
-**Violates:** Robustness Principle — "Accept unknown inputs only when semantics remain clear"
-
-`#[dsl(unique_index(name = x))]` only has an effect when `x` names a BTree multi-column index. A single-column index or a hash multi-column index is accepted without effect and without a diagnostic.
-
-Recommendation: When single-column and hash indices are meant to be supported, they should be added, with a snapshot and a runtime test. Otherwise reject them with a compile-test.
-
 ## `derive-input/src/internal/dsl/singleton.rs`
 
 The generator's knowledge of the primary key injected into singleton tables.

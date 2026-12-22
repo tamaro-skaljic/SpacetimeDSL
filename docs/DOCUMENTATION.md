@@ -28,7 +28,7 @@ When transforming a **SpacetimeDB** module to use **SpacetimeDSL**, follow these
 5. Define `plural_accessor`, `method(update = ..., delete = ...)`, and `table = <accessor>` on a struct with several `#[spacetimedb::table]` attributes
 6. Add `#[create_wrapper]` / `#[use_wrapper]` on `#[primary_key]`, `#[unique]`, and `#[index]` columns
 7. Add `#[foreign_key]` + `#[referenced_by]` for relationships
-8. Replace all `ctx.db.table_name()` calls with DSL methods
+8. Replace all `ctx.db.<accessor>()` calls with DSL methods
 9. Change reducer return type to `Result<(), SpacetimeDSLError>`
 
 ---
@@ -274,7 +274,7 @@ dsl.ctx().new_uuid_v7()? // Sortable UUID v7 (`NewUUID` trait, fails outside red
 **Common mistakes**:
 
 - `ctx.sender` (field access) — WRONG, use `dsl.ctx().sender()` (method call)
-- `ctx.timestamp()` (method call) — WRONG, use `dsl.ctx().timestamp` (field access)
+- `ctx.timestamp()` (method call) without `?` — WRONG, since `GetTimestamp`'s `timestamp()` returns a `Result`: use `dsl.ctx().timestamp` (field access), or `dsl.ctx().timestamp()?` in code that is generic over the context
 - `ctx.db()` (method call) — WRONG, use `dsl.ctx().db` (field access)
 - `ctx.rng` (field access) — WRONG, use `dsl.ctx().rng()` (method call)
 
@@ -482,6 +482,10 @@ Where `Env` lives in another module, the hook's module imports its trait, such a
 
 `outbox(receiver::reducer)` on `#[spacetimedb::table]` makes a table an outbox: once a transaction commits, **SpacetimeDB** sends each of its rows as a call of a reducer of another module, and deletes the row once it has the result. The table compiles against the receiving module's bindings, which `spacetime generate --lang rust --bindings module --module-path <receiver> --out-dir <dir>` writes into a module of the sending crate.
 
+**SpacetimeDB** sends the rows for each receiving database in order, and retries each call until it has a result: while the receiver isn't published, the call gets HTTP 404 and is retried with a backoff, and its row stays, so the sending module can be published before its receiver.
+
+In **SpacetimeDB** 2.19.0, a module can't send to itself through an outbox.
+
 An outbox's rows are only inserted, so its `#[spacetimedsl::dsl]` writes out `method(update = false, delete = false)`, and its insert, the insert's argument and its hooks say send:
 
 ```rust
@@ -537,6 +541,7 @@ pub fn ship_order(ctx: &ReducerContext, order_id: u64) -> Result<(), SpacetimeDS
 ```
 
 - `send_<accessor>` takes `Send<Table>` where another table's `create_<accessor>` takes `Create<Table>`, and its errors carry `Action::Send`. The checks of a create, such as those of a `#[disallow]` rule or a unique multi-column index, run on it too, and their messages say send.
+- An outbox has no `create_<accessor>` beside it, so that one word, send, names the act wherever an outbox's developer meets it.
 - `#[target]`, the column of the receiving database, and `#[param(name = ...)]`, which fills a parameter of another name, pass through to **SpacetimeDB**.
 - `hook(before(send))` and `hook(after(send))` run around it, as the insert hooks run around `create_<accessor>`.
 - The read methods, such as `get_<accessor>_by_<column>` and `count_of_all_<plural>`, find the rows that are still pending.
@@ -594,6 +599,7 @@ fn before_document_insert(
 - **Natively,** in [module unit tests](#module-unit-testing), **SpacetimeDB**'s file calls fail: `create`, `copy` and `delete` return an error, while `id`, `reference` and `metadata` panic. Test the file calls of a module on a server.
 - **The wrapper of a `FileRef`,** which `#[create_wrapper]` gives a `FileRef` primary key, has no `Default`, since a `FileRef` has none. **SpacetimeDSL** knows a `FileRef` by its spelling, `FileRef`, `spacetimedb::FileRef` or `spacetimedb::files::FileRef`: a `#[create_wrapper]` on an alias or a renamed import of it fails to compile on that `Default`. Spell it one of these ways, or wrap it by hand through `#[use_wrapper]`.
 - **A foreign key to a `FileRef` key** checks every value, since no `FileRef` references no row.
+- **`#[auto_inc]` and `#[index(direct)]`** on a file column are refused by **SpacetimeDB** itself.
 - **Messages** name a `FileRef` through its `Debug`, `FileRef { id: FileId(…), .. }`, which hides its read secret, however its type is spelled, such as through an alias. A [deletion result](#deletionresult) names a row by its raw key, so a hand-written wrapper of a `FileRef` key doesn't print the secret into it either.
 
 A `FileRef` in a public table gives every subscriber the capability to read its file, so keep it in a private table, or in a view that shows it only to those who may read the file.
@@ -606,6 +612,10 @@ Prefer `FileId` for keys: a `FileRef` orders by its secret, so a btree range ove
 
 - `dsl(ctx)` doesn't take a `MigrationContext`. So no hook runs, and **SpacetimeDSL** checks no foreign key, unique multi-column index or disallowed value, while **SpacetimeDB**'s own unique constraints hold.
 - The rows keep the values that the migration gives them, their ids and timestamps included.
+- A `MigrationContext` holds only `db` and `dropped`, without a timestamp, a sender, random numbers, the environment or files, and `Timestamp::now()` panics in a module.
+- An outbox that the migration recreates needs each pending row copied with its id, or the publish fails.
+
+**SpacetimeDSL** stays out of a migration's way on purpose: it is convenience, which has no place in a production data migration.
 
 **SpacetimeDSL** requires private columns where it fills them, such as the timestamps, and everywhere in a table with [`method(update = false)`](#method-configuration), while a table's id is usually private too, so that it gets no setter. `migrate.rs`, in `src/migration`, can't set them, so the table's own module builds its rows, through a constructor that the migration calls. A table in the crate root needs none, since every module of the crate sees its private fields.
 
@@ -684,6 +694,8 @@ Each of its ways in hands out a context that the DSL wraps as anywhere else:
 | A procedure's logic | `procedure_context(auth)`                           | with `dsl(ctx)`, the `&TxContext` that the procedure's `try_with_tx` opens                   |
 | A view              | `view_context(auth)` and `anonymous_view_context()` | with `read_only_dsl(&ctx)`, the view context, which the view function takes as well          |
 
+**SpacetimeDSL** adds no test helpers of its own to `TestContext`.
+
 #### Example
 
 ```rust
@@ -729,7 +741,7 @@ mod tests {
 
 #### Limits
 
-- **Canonical names outside a transaction:** there, `test_context.db`, `view_context(..)` and `anonymous_view_context()` find a table by its canonical name only. Counting the rows of a table whose canonical name differs from its accessor, such as `score2`, canonically `score_2`, or a table with a `name = "..."` of its own, panics with `No such table`, also through `count_of_all_*()`. Index lookups work there, and inside `with_reducer_tx` everything does. **SpacetimeDB**'s issue [#6909](https://github.com/clockworklabs/SpacetimeDB/issues/6909) tracks it.
+- **Canonical names outside a transaction:** there, `test_context.db`, `view_context(..)` and `anonymous_view_context()` find a table by its canonical name only. Counting the rows of a table whose canonical name differs from its accessor, such as `score2`, canonically `score_2`, or a table with a `name = "..."` of its own, panics with `No such table`, also through `count_of_all_*()`. Index lookups work there, and inside `with_reducer_tx` everything does. **SpacetimeDB**'s issue [#6909](https://github.com/clockworklabs/SpacetimeDB/issues/6909) tracks it, and **SpacetimeDSL** has no workaround for it, so the limit ends with the **SpacetimeDB** release that fixes it.
 
 The rest of `TestContext`, such as `fork()` and `template()`, and the signatures of what this guide names, stand in its source, [`test_utils.rs`](https://github.com/clockworklabs/SpacetimeDB/blob/v2.19.0/crates/bindings/src/test_utils.rs), since docs.rs builds **SpacetimeDB** without `test-utils`.
 
@@ -768,7 +780,7 @@ Do NOT use `read_only_dsl` in reducers — it is for views only.
 ```rust
 let ctx = dsl.ctx();        // Returns &ReducerContext
 let sender = dsl.ctx().sender();
-let ts = dsl.ctx().timestamp();
+let ts = dsl.ctx().timestamp;
 ```
 
 ### Best Practice: Create DSL Once
