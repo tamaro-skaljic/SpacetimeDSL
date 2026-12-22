@@ -68,6 +68,8 @@ case "${1:-}" in
         # check_greeting_deliveries fails until the test module recorded every outcome and its
         # outbox is empty, and the receiver records the greeting that it accepted, "Hello!", which
         # GREETING_TEXT of examples/test/src/outbox_test.rs gives before its before(send) hook.
+        # The deadline matches the wait for the local server's ping: deliveries take under 5
+        # seconds locally, while a slower machine may need more.
         delivery_timeout_in_seconds=30
         deadline=$((SECONDS + delivery_timeout_in_seconds))
         delivery_check=""

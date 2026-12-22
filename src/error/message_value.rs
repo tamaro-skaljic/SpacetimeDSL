@@ -1,5 +1,7 @@
 //! How a message of SpacetimeDSL writes a value that it names: a `FileRef` through its `Debug`,
-//! which hides its read secret, and every other value through its `Display`.
+//! which hides its read secret, and every other value through its `Display`, which writes a
+//! `String`, an `Identity`, a `Timestamp`, a `TimeDuration` or a `Uuid` more readably than its
+//! `Debug`.
 //!
 //! The compiler picks between the two by the value's type, through the receivers of
 //! [`WrittenThroughDebug`] and [`WrittenThroughDisplay`], so that a `FileRef` spelled through an

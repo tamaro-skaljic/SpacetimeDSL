@@ -199,6 +199,8 @@ generate_test() {
         # check_greeting_deliveries fails until the test module recorded every outcome and its
         # outbox is empty, and the receiver records the greeting that it accepted, "Hello!", which
         # GREETING_TEXT of examples/test/src/outbox_test.rs gives before its before(send) hook.
+        # The deadline matches the wait for the local server's ping: deliveries take under 5
+        # seconds locally, while a slower machine may need more.
         delivery_timeout_in_seconds=30
         deadline=$((SECONDS + delivery_timeout_in_seconds))
         delivery_check=""
@@ -314,6 +316,8 @@ BASH_TEST
             # check_greeting_deliveries fails until the test module recorded every outcome and its
             # outbox is empty, and the receiver records the greeting that it accepted, "Hello!", which
             # GREETING_TEXT of examples/test/src/outbox_test.rs gives before its before(send) hook.
+            # The deadline matches the wait for the local server's ping: deliveries take under 5
+            # seconds locally, while a slower machine may need more.
             $deliveryTimeoutInSeconds = 30
             $deadline = (Get-Date).AddSeconds($deliveryTimeoutInSeconds)
             while ($true) {
@@ -395,7 +399,9 @@ generate_unit_test() {
 
 # The test module's outbox compiles against the bindings of the module it sends to, which
 # SpacetimeDB's CLI generates from that module. They are committed, so that a build needs no
-# CLI: run this after a change of the receiver module.
+# CLI: run this after a change of the receiver module. The compile tests of outboxes include
+# them through `#[path]`, rather than stand-ins, which would test no runtime and break with
+# each change of SpacetimeDB's bindings.
 generate_bindings() {
     local shell="$1"
 

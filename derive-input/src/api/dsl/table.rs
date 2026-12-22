@@ -149,6 +149,10 @@ pub struct SpacetimeDSLTableMethods {
     /// `create_<table>`, or `send_<table>` on an outbox. `None` on a `SingletonKind::WithDefault`
     /// table: its row is written by `upsert_<table>`, so it has no create method and no
     /// `Create<Table>` argument struct.
+    ///
+    /// This field and `SpacetimeDSLTable::create_dsl_method_arg` hold the method that adds a row,
+    /// whatever the table calls it, since `insert` would name only one of `Operation::Insert` and
+    /// `Operation::Send`.
     pub create: Option<SpacetimeDSLMethod>,
     /// `get_all_<plural_accessor>`. `None` on a singleton.
     pub get_all: Option<SpacetimeDSLMethod>,

@@ -4,6 +4,10 @@ use {
 };
 
 /// What `#[spacetimedb::table]` declares for the struct.
+///
+/// It leaves out what no crate building on it needs yet, such as `cache_policy` and the canonical
+/// names of the table and its indices, since each public field joins the semver contract of this
+/// crate's API.
 #[derive(Clone)]
 pub struct SpacetimeDBTable {
     /// The `accessor` of the table, such as `entity`.

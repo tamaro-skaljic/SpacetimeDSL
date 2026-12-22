@@ -1,7 +1,9 @@
 //! The module that the outboxes of the test module send to.
 //!
 //! The test module compiles its outboxes against the bindings of this module, in its
-//! `test_receiver`, and finds it through `TEST_RECEIVER_IDENTITY` of its `Env`.
+//! `test_receiver`, and finds it through `TEST_RECEIVER_IDENTITY` of its `Env`. It's a module of
+//! its own, since a module can't send to itself through an outbox, as the guide's "Outboxes"
+//! says.
 
 use spacetimedb::{ReducerContext, Table};
 

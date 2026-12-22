@@ -97,6 +97,8 @@ pub(crate) fn get_err(msg: &str, ctx: ContextType) -> SpacetimeDSLError {
     ))
 }
 
+// Only SpacetimeDB's context types implement `Context`, each of them in this crate, so a new
+// supertrait changes no module and needs no note in `docs/MIGRATION.md`.
 pub trait Context:
     GetAuth
     + GetConnectionId

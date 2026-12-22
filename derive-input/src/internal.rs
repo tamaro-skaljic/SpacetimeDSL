@@ -283,6 +283,9 @@ fn reject_unknown_single_column_or_repeated_unique_indices(
 }
 
 /// The column of an index over one column, `None` for an index over several.
+///
+/// `spacetime-bindings-macro-input` has the same function, `IndexArg::single_column`, which it
+/// keeps private, so this one goes once a release of that crate makes it public.
 fn single_column_of(kind: &IndexType) -> Option<&Ident> {
     match kind {
         IndexType::BTree { columns } | IndexType::Hash { columns } => match columns.as_slice() {

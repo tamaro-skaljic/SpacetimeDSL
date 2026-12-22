@@ -16,6 +16,12 @@ use {
 };
 
 /// `get_<table>_by_<table handle method>`, the method that finds rows by an index.
+///
+/// An index paired with a `#[unique]` or `#[primary_key]` column takes the column's name rather
+/// than its accessor, since the lookup of a wrapper calls `get_<table>_by_<primary key column>`,
+/// which an accessor such as `by_id` would leave without its method. A non-unique index over one
+/// column takes its accessor rather than its column's name, which would rename methods that
+/// compile.
 pub fn get_by_index_method_name(table_name: &Ident, table_handle_method: &Ident) -> Ident {
     format_ident!("get_{table_name}_by_{table_handle_method}")
 }

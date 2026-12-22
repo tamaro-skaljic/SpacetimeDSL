@@ -6,6 +6,10 @@
 //! server. The messages that name a `FileRef` show it without its read secret, also where it's
 //! spelled through an alias, or wrapped by hand. Its file calls, through a hook too, run where
 //! [`crate::Env::RUN_FILE_STORAGE_TESTS`] lets them.
+//!
+//! The module creates its own files, since uploads and deletions come over HTTP, which the
+//! `spacetime` CLI can't send, and a native check that a call of the files fails would test only
+//! **SpacetimeDB**'s stubs.
 
 use {
     crate::{EnvAccess, spacetimedsl::prelude::*},

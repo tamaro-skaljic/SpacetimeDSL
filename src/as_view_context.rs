@@ -25,7 +25,8 @@ macro_rules! impl_as_view_context_err {
 /// same, while a native test's `TestContext` gives its contexts a test datastore and a test
 /// environment, which the view context then reads too. This goes once a **SpacetimeDB** release
 /// builds the view contexts from the caller's database and environment, as
-/// [SpacetimeDB#6908](https://github.com/clockworklabs/SpacetimeDB/issues/6908) asks.
+/// [SpacetimeDB#6908](https://github.com/clockworklabs/SpacetimeDB/issues/6908) asks and
+/// [SpacetimeDB#6911](https://github.com/clockworklabs/SpacetimeDB/pull/6911) does.
 pub(crate) fn read_only_database_and_environment_of(
     ctx: &(impl spacetimedb::CtxDbRead + GetEnvironment),
 ) -> (spacetimedb::LocalReadOnly, spacetimedb::Environment) {
