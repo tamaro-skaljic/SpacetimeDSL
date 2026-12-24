@@ -194,7 +194,7 @@ The pin keeps a module on SpacetimeDSL from using a newer **SpacetimeDB** anywhe
 - Its version moves in the root `Cargo.toml`, in its `[package]` and in the pins of the workspace's crates, in the `version` of every other manifest, in the installation snippets of `README.md`, `docs/DOCUMENTATION.md` and `examples/complete/docs/spacetimedsl/Summary.md`, and in the guide's header.
 - The guide's mentions of **SpacetimeDB**'s version move too: its header, its links to docs.rs and to **SpacetimeDB**'s sources, and its `test-utils` snippet.
 - The recorded outputs get regenerated, as "Regenerating the recorded output" says, since some `.stderr` files quote **SpacetimeDB**'s sources, and so do the receiver module's bindings, through `.\x.ps1 bindings`, since they hold the type checks that the test module's outbox calls.
-- `docs/MIGRATION.md` gets a section, with a note for every public field that the API of `spacetimedsl_derive-input` gains, for the crates that destructure its types.
+- `docs/MIGRATION.md` gets a section, which tells a module to move an exact pin of `spacetimedb`, with a note for every public field that the API of `spacetimedsl_derive-input` gains, for the crates that destructure its types.
 - `.\x.ps1 test` runs against a local server of the new version, which `spacetime version upgrade` installs, while CI installs the latest **SpacetimeDB** on each run.
 
 ## Programming Principles

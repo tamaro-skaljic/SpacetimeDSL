@@ -7,6 +7,12 @@ What changes for a module, or for a crate building on `spacetimedsl_derive-input
 
 ### For modules
 
+#### An exact pin of **SpacetimeDB** moves to 2.19.0
+
+**SpacetimeDSL** requires `spacetimedb` in exactly the version 2.19.0, so a module that pins another one in its own `Cargo.toml`, such as `spacetimedb = "=2.17.0"`, writes `=2.19.0` there: Cargo fails to select a version otherwise.
+
+A requirement that takes later versions, such as `2.17.0`, needs no change.
+
 #### `plural_accessor` and `unique_index(accessor = ...)` replace `plural_name` and `unique_index(name = ...)`
 
 `#[dsl(plural_name = ...)]` and `#[dsl(unique_index(name = ...))]` are deprecated: each gets a deprecation warning at its key, which fails a build that denies warnings, and a later release removes them. Write [`plural_accessor = ...`](DOCUMENTATION.md#plural_accessor) and [`unique_index(accessor = ...)`](DOCUMENTATION.md#unique-multi-column-indices), which mean the same and call an accessor what **SpacetimeDB** 2 calls one:
