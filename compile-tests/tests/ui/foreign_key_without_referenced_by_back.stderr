@@ -7,7 +7,7 @@ error[E0277]: the `warehouse` table has no `#[referenced_by]` naming the `shipme
 help: the trait `ReferencedByTheShipmentTable` is not implemented for `WarehouseTable`
   --> tests/ui/foreign_key_without_referenced_by_back.rs:8:5
    |
- 8 |     #[spacetimedsl::dsl(plural_name = warehouses, method(update = false, delete = false))]
-   |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+ 8 |     #[spacetimedsl::dsl(plural_accessor = warehouses, method(update = false, delete = false))]
+   |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
    = note: add `#[referenced_by(path = …, table = shipment)]` to the primary key column of the `warehouse` table, or remove this `#[foreign_key]`
    = note: this error originates in the attribute macro `spacetimedsl::dsl` (in Nightly builds, run with -Z macro-backtrace for more info)

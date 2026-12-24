@@ -5,7 +5,7 @@
 //! `upsert_league` compares with the row it found, and its insert path compares nothing. A
 //! float compares through `partial_cmp`.
 
-#[spacetimedsl::dsl(plural_name = scores, method(update = true))]
+#[spacetimedsl::dsl(plural_accessor = scores, method(update = true))]
 #[spacetimedb::table(accessor = score, public)]
 pub struct Score {
     #[primary_key]
@@ -23,7 +23,7 @@ pub struct Score {
     pub rating: f64,
 }
 
-#[spacetimedsl::dsl(plural_name = seasons, method(update = true), hook(before(update)))]
+#[spacetimedsl::dsl(plural_accessor = seasons, method(update = true), hook(before(update)))]
 #[spacetimedb::table(accessor = season, public)]
 pub struct Season {
     #[primary_key]

@@ -6,7 +6,7 @@
 
 use {crate::spacetimedsl::prelude::*, spacetimedb::Uuid};
 
-#[spacetimedsl::dsl(plural_name = disallow_zero_items, method(update = true))]
+#[spacetimedsl::dsl(plural_accessor = disallow_zero_items, method(update = true))]
 #[spacetimedb::table(accessor = disallow_zero_item)]
 pub struct DisallowZeroItem {
     #[primary_key]
@@ -24,7 +24,7 @@ pub struct DisallowZeroItem {
 
 /// An item whose hooks turn a `stock` of `0` into `1` before the rule is checked.
 #[spacetimedsl::dsl(
-    plural_name = disallow_zero_repaired_items,
+    plural_accessor = disallow_zero_repaired_items,
     method(update = true),
     hook(before(insert, update))
 )]

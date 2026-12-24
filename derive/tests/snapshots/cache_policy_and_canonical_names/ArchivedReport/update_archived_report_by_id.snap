@@ -1,0 +1,65 @@
+---
+source: derive/src/characterization_tests.rs
+---
+impl<T: crate::spacetimedsl::WriteContext> crate::spacetimedsl::DSL<'_, T> {
+    #[allow(clippy::needless_lifetimes, clippy::too_many_arguments)]
+    /**
+
+Try to update a `ArchivedReport` row of the `archived_report` table whose value matches the value from the unique single-column btree index on the `id` column.*/
+    pub fn update_archived_report_by_id<'a>(
+        &'a self,
+        archived_report: ArchivedReport,
+    ) -> Result<ArchivedReport, crate::spacetimedsl::error::SpacetimeDSLError> {
+        use crate::spacetimedsl::Wrapper;
+        use ::spacetimedb::{CtxDbRead, CtxDbWrite, Table as _};
+        use crate::spacetimedsl::itertools::Itertools;
+        let mut archived_report = archived_report;
+        let mut the_same_or_another_archived_report: Option<ArchivedReport> = None;
+        the_same_or_another_archived_report = match self
+            .db()
+            .archived_report()
+            .author_and_title()
+            .filter((&archived_report.author, &archived_report.title))
+            .at_most_one()
+        {
+            Ok(archived_report) => archived_report,
+            Err(_) => {
+                return Err(crate::spacetimedsl::error::SpacetimeDSLError::UniqueConstraintViolation {
+                    table_name: "archived_report".into(),
+                    action: crate::spacetimedsl::error::Action::Update,
+                    error_from: crate::spacetimedsl::error::ErrorFrom::SpacetimeDSL,
+                    one_or_multiple: crate::spacetimedsl::error::OneOrMultiple::Multiple,
+                    column_names_and_row_values: format!(
+                        "{{ author : {}, title : {} }}", crate
+                        ::spacetimedsl::written_message_value!(& archived_report.author),
+                        crate ::spacetimedsl::written_message_value!(& archived_report
+                        .title)
+                    )
+                        .into(),
+                });
+            }
+        };
+        match &the_same_or_another_archived_report {
+            Some(the_same_or_another_archived_report) => {
+                if the_same_or_another_archived_report.id.ne(&archived_report.id) {
+                    return Err(crate::spacetimedsl::error::SpacetimeDSLError::UniqueConstraintViolation {
+                        table_name: "archived_report".into(),
+                        action: crate::spacetimedsl::error::Action::Update,
+                        error_from: crate::spacetimedsl::error::ErrorFrom::SpacetimeDSL,
+                        one_or_multiple: crate::spacetimedsl::error::OneOrMultiple::Multiple,
+                        column_names_and_row_values: format!(
+                            "{{ author : {}, title : {} }}", crate
+                            ::spacetimedsl::written_message_value!(& archived_report
+                            .author), crate ::spacetimedsl::written_message_value!(&
+                            archived_report.title)
+                        )
+                            .into(),
+                    });
+                }
+            }
+            _ => {}
+        };
+        let archived_report = self.db().archived_report().id().update(archived_report);
+        Ok(archived_report)
+    }
+}

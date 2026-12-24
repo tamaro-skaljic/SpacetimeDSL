@@ -19,6 +19,7 @@ pub struct ActiveTournamentTable;
 impl crate::spacetimedsl::internal::AcceptedTable for active_tournament__TableHandle {}
 impl crate::spacetimedsl::internal::HasDeleteMethod for ActiveTournamentTable {}
 impl crate::spacetimedsl::internal::IsNotSoftDeletable for ActiveTournamentTable {}
+impl crate::spacetimedsl::internal::IsNotAnOutbox for ActiveTournamentTable {}
 const _: () = {
     const _: () = {
         #[diagnostic::on_unimplemented(
@@ -32,6 +33,20 @@ const _: () = {
         impl<T: crate::spacetimedsl::internal::AcceptedTable> RegionTableIsAccepted
         for T {}
         const _: () = <self::region__TableHandle as RegionTableIsAccepted>::HOLDS;
+    };
+    const _: () = {
+        #[diagnostic::on_unimplemented(
+            message = "the `region` table is an outbox, which no foreign key can reference",
+            label = "SpacetimeDB deletes the rows of the `region` table once it has delivered them, outside SpacetimeDSL",
+            note = "remove this `#[foreign_key]`"
+        )]
+        trait RegionTableIsNotAnOutbox {
+            const HOLDS: () = ();
+        }
+        #[diagnostic::do_not_recommend]
+        impl<T: crate::spacetimedsl::internal::IsNotAnOutbox> RegionTableIsNotAnOutbox
+        for T {}
+        const _: () = <self::RegionTable as RegionTableIsNotAnOutbox>::HOLDS;
     };
     const _: () = {
         #[diagnostic::on_unimplemented(
@@ -89,6 +104,20 @@ const _: () = {
         impl<T: crate::spacetimedsl::internal::AcceptedTable> RegionTableIsAccepted
         for T {}
         const _: () = <self::region__TableHandle as RegionTableIsAccepted>::HOLDS;
+    };
+    const _: () = {
+        #[diagnostic::on_unimplemented(
+            message = "the `region` table is an outbox, which no foreign key can reference",
+            label = "SpacetimeDB deletes the rows of the `region` table once it has delivered them, outside SpacetimeDSL",
+            note = "remove this `#[foreign_key]`"
+        )]
+        trait RegionTableIsNotAnOutbox {
+            const HOLDS: () = ();
+        }
+        #[diagnostic::do_not_recommend]
+        impl<T: crate::spacetimedsl::internal::IsNotAnOutbox> RegionTableIsNotAnOutbox
+        for T {}
+        const _: () = <self::RegionTable as RegionTableIsNotAnOutbox>::HOLDS;
     };
     const _: () = {
         #[diagnostic::on_unimplemented(

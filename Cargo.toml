@@ -1,7 +1,7 @@
 [package]
 authors = ["Tamaro Skaljic<mail@tamaro-skaljic.de>"]
 name = "spacetimedsl"
-version = "0.29.0"
+version = "0.30.0"
 edition = "2024"
 description = "The SpacetimeDB Rust Server Module meta-framework"
 documentation = "https://docs.rs/spacetimedsl"
@@ -25,24 +25,25 @@ members = [
     "derive-input",
     "derive",
     "examples/test",
+    "examples/test-receiver",
     "examples/blackholio",
 ]
 
 [workspace.dependencies]
 # https://crates.io/crates/spacetimedb Easy support for interacting between SpacetimeDB and Rust.
-spacetimedb = { version = "=2.17.0", features = ["unstable"] }
+spacetimedb = { version = "=2.19.0", features = ["unstable"] }
 
 # https://crates.io/crates/spacetime-bindings-macro-input Unofficial Input Crate for the SpacetimeDB Macro Bindings.
-spacetime-bindings-macro-input = { version = "=2.10.1" }
+spacetime-bindings-macro-input = { version = "=2.19.0" }
 
 # https://crates.io/crates/spacetimedsl The SpacetimeDB Rust Server Module meta-framework
-spacetimedsl = { version = "=0.29.0", path = "." }
+spacetimedsl = { version = "=0.30.0", path = "." }
 
 # https://crates.io/crates/spacetimedsl_derive Macros to extend SpacetimeDSL
-spacetimedsl_derive = { version = "=0.29.0", path = "derive" }
+spacetimedsl_derive = { version = "=0.30.0", path = "derive" }
 
 # https://crates.io/crates/spacetimedsl_derive-input Contains structs which represent the output of SpacetimeDSL.
-spacetimedsl_derive-input = { version = "=0.29.0", path = "derive-input" }
+spacetimedsl_derive-input = { version = "=0.30.0", path = "derive-input" }
 
 # https://crates.io/crates/itertools Extra iterator adaptors, iterator methods, free functions, and macros.
 itertools = "0.15"
@@ -61,6 +62,11 @@ syn = { version = "3", default-features = false }
 
 # https://crates.io/crates/quote Quasi-quoting macro quote!(...)
 quote = { version = "1" }
+
+# https://crates.io/crates/proc-macro-warning Emit warnings from inside proc macros.
+# Licensed GPL-3.0 OR Apache-2.0: SpacetimeDSL takes it under Apache-2.0, which its own
+# MIT OR Apache-2.0 allows.
+proc-macro-warning = { version = "1.84.1", default-features = false }
 
 # https://crates.io/crates/rust-format A Rust source code formatting crate with a unified interface for string, file, and TokenStream input
 rust-format = { version = "0.3.4", features = [

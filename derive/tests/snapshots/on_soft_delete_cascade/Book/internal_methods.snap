@@ -104,7 +104,8 @@ impl crate::spacetimedsl::internal::DSLInternals {
                         .unwrap_or_else(|| {
                             panic!(
                                 "the referencing tables return child entries only for the primary key values of the rows this table deletes, which does not hold for {}",
-                                primary_key_value_of_a_row_to_delete
+                                crate
+                                ::spacetimedsl::written_message_value!(primary_key_value_of_a_row_to_delete)
                             )
                         })
                         .append(&mut child_entries);
@@ -121,7 +122,8 @@ impl crate::spacetimedsl::internal::DSLInternals {
                         .unwrap_or_else(|| {
                             panic!(
                                 "the referencing tables return child entries only for the primary key values of the rows this table deletes, which does not hold for {}",
-                                primary_key_value_of_a_row_to_delete
+                                crate
+                                ::spacetimedsl::written_message_value!(primary_key_value_of_a_row_to_delete)
                             )
                         })
                         .append(&mut child_entries);
@@ -243,7 +245,8 @@ impl crate::spacetimedsl::internal::DSLInternals {
                         .unwrap_or_else(|| {
                             panic!(
                                 "the referencing tables return child entries only for the primary key values of the rows this table deletes, which does not hold for {}",
-                                primary_key_value_of_a_row_to_delete
+                                crate
+                                ::spacetimedsl::written_message_value!(primary_key_value_of_a_row_to_delete)
                             )
                         })
                         .append(&mut child_entries);
@@ -260,7 +263,8 @@ impl crate::spacetimedsl::internal::DSLInternals {
                         .unwrap_or_else(|| {
                             panic!(
                                 "the referencing tables return child entries only for the primary key values of the rows this table deletes, which does not hold for {}",
-                                primary_key_value_of_a_row_to_delete
+                                crate
+                                ::spacetimedsl::written_message_value!(primary_key_value_of_a_row_to_delete)
                             )
                         })
                         .append(&mut child_entries);
@@ -329,7 +333,8 @@ impl crate::spacetimedsl::internal::References<self::AuthorTable, u64> for BookT
                                 .unwrap_or_else(|| {
                                     panic!(
                                         "every primary key value of a removed row of the referenced table was given a list of rows to delete before its rows were found, which does not hold for {}",
-                                        primary_key_value_of_a_row_of_another_table_to_delete
+                                        crate
+                                        ::spacetimedsl::written_message_value!(primary_key_value_of_a_row_of_another_table_to_delete)
                                     )
                                 })
                                 .push(row.id.clone());
@@ -358,7 +363,8 @@ impl crate::spacetimedsl::internal::References<self::AuthorTable, u64> for BookT
                                     .unwrap_or_else(|| {
                                         panic!(
                                             "the referencing tables return child entries only for the primary key values of the rows this table deletes, which does not hold for {}",
-                                            primary_key_value_of_a_row_to_delete
+                                            crate
+                                            ::spacetimedsl::written_message_value!(primary_key_value_of_a_row_to_delete)
                                         )
                                     })
                                     .append(&mut child_entries);
@@ -376,7 +382,7 @@ impl crate::spacetimedsl::internal::References<self::AuthorTable, u64> for BookT
                                         .unwrap_or_else(|| {
                                             panic!(
                                                 "every primary key value of a row to delete was given a child entry list before its strategies ran, which does not hold for {}",
-                                                id
+                                                crate ::spacetimedsl::written_message_value!(id)
                                             )
                                         });
                                     entries
@@ -384,7 +390,8 @@ impl crate::spacetimedsl::internal::References<self::AuthorTable, u64> for BookT
                                             table_name: "book".into(),
                                             column_name: "author_id".into(),
                                             strategy: crate::spacetimedsl::delete::OnDeleteStrategy::Delete,
-                                            row_value: format!("{}", BookId::new(id.clone())).into(),
+                                            row_value: crate::spacetimedsl::written_message_value!(id)
+                                                .into(),
                                             child_entries: child_entries,
                                         });
                                 }
@@ -404,7 +411,8 @@ impl crate::spacetimedsl::internal::References<self::AuthorTable, u64> for BookT
                                     .unwrap_or_else(|| {
                                         panic!(
                                             "the referencing tables return child entries only for the primary key values of the rows this table deletes, which does not hold for {}",
-                                            primary_key_value_of_a_row_to_delete
+                                            crate
+                                            ::spacetimedsl::written_message_value!(primary_key_value_of_a_row_to_delete)
                                         )
                                     })
                                     .append(&mut child_entries);
@@ -417,7 +425,7 @@ impl crate::spacetimedsl::internal::References<self::AuthorTable, u64> for BookT
                             .unwrap_or_else(|| {
                                 panic!(
                                     "every primary key value of a row to delete was recorded with its row when the row was found, which does not hold for {}",
-                                    id
+                                    crate ::spacetimedsl::written_message_value!(id)
                                 )
                             });
                         if !dsl.db().book().id().delete(id) {
@@ -431,7 +439,7 @@ impl crate::spacetimedsl::internal::References<self::AuthorTable, u64> for BookT
                                         .unwrap_or_else(|| {
                                             panic!(
                                                 "every primary key value of a row to delete was given a child entry list before its strategies ran, which does not hold for {}",
-                                                id
+                                                crate ::spacetimedsl::written_message_value!(id)
                                             )
                                         });
                                     entries
@@ -439,7 +447,8 @@ impl crate::spacetimedsl::internal::References<self::AuthorTable, u64> for BookT
                                             table_name: "book".into(),
                                             column_name: "author_id".into(),
                                             strategy: crate::spacetimedsl::delete::OnDeleteStrategy::Delete,
-                                            row_value: format!("{}", BookId::new(id.clone())).into(),
+                                            row_value: crate::spacetimedsl::written_message_value!(id)
+                                                .into(),
                                             child_entries: child_entries,
                                         });
                                 }
@@ -465,7 +474,8 @@ impl crate::spacetimedsl::internal::References<self::AuthorTable, u64> for BookT
                                     .unwrap_or_else(|| {
                                         panic!(
                                             "the referencing tables return child entries only for the primary key values of the rows this table deletes, which does not hold for {}",
-                                            primary_key_value_of_a_row_to_delete
+                                            crate
+                                            ::spacetimedsl::written_message_value!(primary_key_value_of_a_row_to_delete)
                                         )
                                     })
                                     .append(&mut child_entries);
@@ -483,7 +493,7 @@ impl crate::spacetimedsl::internal::References<self::AuthorTable, u64> for BookT
                                         .unwrap_or_else(|| {
                                             panic!(
                                                 "every primary key value of a row to delete was given a child entry list before its strategies ran, which does not hold for {}",
-                                                id
+                                                crate ::spacetimedsl::written_message_value!(id)
                                             )
                                         });
                                     entries
@@ -491,7 +501,8 @@ impl crate::spacetimedsl::internal::References<self::AuthorTable, u64> for BookT
                                             table_name: "book".into(),
                                             column_name: "author_id".into(),
                                             strategy: crate::spacetimedsl::delete::OnDeleteStrategy::Delete,
-                                            row_value: format!("{}", BookId::new(id.clone())).into(),
+                                            row_value: crate::spacetimedsl::written_message_value!(id)
+                                                .into(),
                                             child_entries: child_entries,
                                         });
                                 }
@@ -511,7 +522,8 @@ impl crate::spacetimedsl::internal::References<self::AuthorTable, u64> for BookT
                                     .unwrap_or_else(|| {
                                         panic!(
                                             "the referencing tables return child entries only for the primary key values of the rows this table deletes, which does not hold for {}",
-                                            primary_key_value_of_a_row_to_delete
+                                            crate
+                                            ::spacetimedsl::written_message_value!(primary_key_value_of_a_row_to_delete)
                                         )
                                     })
                                     .append(&mut child_entries);
@@ -533,7 +545,8 @@ impl crate::spacetimedsl::internal::References<self::AuthorTable, u64> for BookT
                                     .unwrap_or_else(|| {
                                         panic!(
                                             "the referencing tables return child entries only for the primary key values of the rows this table deletes, which does not hold for {}",
-                                            primary_key_value_of_a_row_to_delete
+                                            crate
+                                            ::spacetimedsl::written_message_value!(primary_key_value_of_a_row_to_delete)
                                         )
                                     })
                                     .append(&mut child_entries);
@@ -551,7 +564,7 @@ impl crate::spacetimedsl::internal::References<self::AuthorTable, u64> for BookT
                                         .unwrap_or_else(|| {
                                             panic!(
                                                 "every primary key value of a row to delete was given a child entry list before its strategies ran, which does not hold for {}",
-                                                id
+                                                crate ::spacetimedsl::written_message_value!(id)
                                             )
                                         });
                                     entries
@@ -559,7 +572,8 @@ impl crate::spacetimedsl::internal::References<self::AuthorTable, u64> for BookT
                                             table_name: "book".into(),
                                             column_name: "author_id".into(),
                                             strategy: crate::spacetimedsl::delete::OnDeleteStrategy::Delete,
-                                            row_value: format!("{}", BookId::new(id.clone())).into(),
+                                            row_value: crate::spacetimedsl::written_message_value!(id)
+                                                .into(),
                                             child_entries: child_entries,
                                         });
                                 }
@@ -579,7 +593,8 @@ impl crate::spacetimedsl::internal::References<self::AuthorTable, u64> for BookT
                                     .unwrap_or_else(|| {
                                         panic!(
                                             "the referencing tables return child entries only for the primary key values of the rows this table deletes, which does not hold for {}",
-                                            primary_key_value_of_a_row_to_delete
+                                            crate
+                                            ::spacetimedsl::written_message_value!(primary_key_value_of_a_row_to_delete)
                                         )
                                     })
                                     .append(&mut child_entries);
@@ -601,7 +616,8 @@ impl crate::spacetimedsl::internal::References<self::AuthorTable, u64> for BookT
                                     .unwrap_or_else(|| {
                                         panic!(
                                             "the referencing tables return child entries only for the primary key values of the rows this table deletes, which does not hold for {}",
-                                            primary_key_value_of_a_row_to_delete
+                                            crate
+                                            ::spacetimedsl::written_message_value!(primary_key_value_of_a_row_to_delete)
                                         )
                                     })
                                     .append(&mut child_entries);
@@ -619,7 +635,7 @@ impl crate::spacetimedsl::internal::References<self::AuthorTable, u64> for BookT
                                         .unwrap_or_else(|| {
                                             panic!(
                                                 "every primary key value of a row to delete was given a child entry list before its strategies ran, which does not hold for {}",
-                                                id
+                                                crate ::spacetimedsl::written_message_value!(id)
                                             )
                                         });
                                     entries
@@ -627,7 +643,8 @@ impl crate::spacetimedsl::internal::References<self::AuthorTable, u64> for BookT
                                             table_name: "book".into(),
                                             column_name: "author_id".into(),
                                             strategy: crate::spacetimedsl::delete::OnDeleteStrategy::Delete,
-                                            row_value: format!("{}", BookId::new(id.clone())).into(),
+                                            row_value: crate::spacetimedsl::written_message_value!(id)
+                                                .into(),
                                             child_entries: child_entries,
                                         });
                                 }
@@ -647,7 +664,8 @@ impl crate::spacetimedsl::internal::References<self::AuthorTable, u64> for BookT
                                     .unwrap_or_else(|| {
                                         panic!(
                                             "the referencing tables return child entries only for the primary key values of the rows this table deletes, which does not hold for {}",
-                                            primary_key_value_of_a_row_to_delete
+                                            crate
+                                            ::spacetimedsl::written_message_value!(primary_key_value_of_a_row_to_delete)
                                         )
                                     })
                                     .append(&mut child_entries);
@@ -664,7 +682,7 @@ impl crate::spacetimedsl::internal::References<self::AuthorTable, u64> for BookT
                                 .unwrap_or_else(|| {
                                     panic!(
                                         "every primary key value of a row to delete was given a child entry list before its strategies ran, which does not hold for {}",
-                                        id
+                                        crate ::spacetimedsl::written_message_value!(id)
                                     )
                                 });
                             entries
@@ -672,7 +690,8 @@ impl crate::spacetimedsl::internal::References<self::AuthorTable, u64> for BookT
                                     table_name: "book".into(),
                                     column_name: "author_id".into(),
                                     strategy: crate::spacetimedsl::delete::OnDeleteStrategy::Delete,
-                                    row_value: format!("{}", BookId::new(id.clone())).into(),
+                                    row_value: crate::spacetimedsl::written_message_value!(id)
+                                        .into(),
                                     child_entries: child_entries,
                                 });
                         }
@@ -756,7 +775,8 @@ impl crate::spacetimedsl::internal::References<self::AuthorTable, u64> for BookT
                                     .unwrap_or_else(|| {
                                         panic!(
                                             "every primary key value of a removed row of the referenced table was given a list of rows to delete before its rows were found, which does not hold for {}",
-                                            primary_key_value_of_a_row_of_another_table_to_delete
+                                            crate
+                                            ::spacetimedsl::written_message_value!(primary_key_value_of_a_row_of_another_table_to_delete)
                                         )
                                     })
                                     .push(row.id.clone());
@@ -786,7 +806,8 @@ impl crate::spacetimedsl::internal::References<self::AuthorTable, u64> for BookT
                                     .unwrap_or_else(|| {
                                         panic!(
                                             "the referencing tables return child entries only for the primary key values of the rows this table deletes, which does not hold for {}",
-                                            primary_key_value_of_a_row_to_delete
+                                            crate
+                                            ::spacetimedsl::written_message_value!(primary_key_value_of_a_row_to_delete)
                                         )
                                     })
                                     .append(&mut child_entries);
@@ -804,7 +825,7 @@ impl crate::spacetimedsl::internal::References<self::AuthorTable, u64> for BookT
                                         .unwrap_or_else(|| {
                                             panic!(
                                                 "every primary key value of a row to delete was given a child entry list before its strategies ran, which does not hold for {}",
-                                                id
+                                                crate ::spacetimedsl::written_message_value!(id)
                                             )
                                         });
                                     entries
@@ -814,14 +835,16 @@ impl crate::spacetimedsl::internal::References<self::AuthorTable, u64> for BookT
                                         .unwrap_or_else(|| {
                                             panic!(
                                                 "every primary key value of a removed row of the referenced table was given an entry list before its strategies ran, which does not hold for {}",
-                                                primary_key_value_of_a_row_of_another_table_to_delete
+                                                crate
+                                                ::spacetimedsl::written_message_value!(primary_key_value_of_a_row_of_another_table_to_delete)
                                             )
                                         })
                                         .push(crate::spacetimedsl::delete::DeletionResultEntry {
                                             table_name: "book".into(),
                                             column_name: "author_id".into(),
                                             strategy: crate::spacetimedsl::delete::OnDeleteStrategy::Delete,
-                                            row_value: format!("{}", BookId::new(id.clone())).into(),
+                                            row_value: crate::spacetimedsl::written_message_value!(id)
+                                                .into(),
                                             child_entries: child_entries,
                                         });
                                 }
@@ -841,7 +864,8 @@ impl crate::spacetimedsl::internal::References<self::AuthorTable, u64> for BookT
                                     .unwrap_or_else(|| {
                                         panic!(
                                             "the referencing tables return child entries only for the primary key values of the rows this table deletes, which does not hold for {}",
-                                            primary_key_value_of_a_row_to_delete
+                                            crate
+                                            ::spacetimedsl::written_message_value!(primary_key_value_of_a_row_to_delete)
                                         )
                                     })
                                     .append(&mut child_entries);
@@ -854,7 +878,7 @@ impl crate::spacetimedsl::internal::References<self::AuthorTable, u64> for BookT
                             .unwrap_or_else(|| {
                                 panic!(
                                     "every primary key value of a row to delete was recorded with its row when the row was found, which does not hold for {}",
-                                    id
+                                    crate ::spacetimedsl::written_message_value!(id)
                                 )
                             });
                         if !dsl.db().book().id().delete(id) {
@@ -868,7 +892,7 @@ impl crate::spacetimedsl::internal::References<self::AuthorTable, u64> for BookT
                                         .unwrap_or_else(|| {
                                             panic!(
                                                 "every primary key value of a row to delete was given a child entry list before its strategies ran, which does not hold for {}",
-                                                id
+                                                crate ::spacetimedsl::written_message_value!(id)
                                             )
                                         });
                                     entries
@@ -878,14 +902,16 @@ impl crate::spacetimedsl::internal::References<self::AuthorTable, u64> for BookT
                                         .unwrap_or_else(|| {
                                             panic!(
                                                 "every primary key value of a removed row of the referenced table was given an entry list before its strategies ran, which does not hold for {}",
-                                                primary_key_value_of_a_row_of_another_table_to_delete
+                                                crate
+                                                ::spacetimedsl::written_message_value!(primary_key_value_of_a_row_of_another_table_to_delete)
                                             )
                                         })
                                         .push(crate::spacetimedsl::delete::DeletionResultEntry {
                                             table_name: "book".into(),
                                             column_name: "author_id".into(),
                                             strategy: crate::spacetimedsl::delete::OnDeleteStrategy::Delete,
-                                            row_value: format!("{}", BookId::new(id.clone())).into(),
+                                            row_value: crate::spacetimedsl::written_message_value!(id)
+                                                .into(),
                                             child_entries: child_entries,
                                         });
                                 }
@@ -911,7 +937,8 @@ impl crate::spacetimedsl::internal::References<self::AuthorTable, u64> for BookT
                                     .unwrap_or_else(|| {
                                         panic!(
                                             "the referencing tables return child entries only for the primary key values of the rows this table deletes, which does not hold for {}",
-                                            primary_key_value_of_a_row_to_delete
+                                            crate
+                                            ::spacetimedsl::written_message_value!(primary_key_value_of_a_row_to_delete)
                                         )
                                     })
                                     .append(&mut child_entries);
@@ -929,7 +956,7 @@ impl crate::spacetimedsl::internal::References<self::AuthorTable, u64> for BookT
                                         .unwrap_or_else(|| {
                                             panic!(
                                                 "every primary key value of a row to delete was given a child entry list before its strategies ran, which does not hold for {}",
-                                                id
+                                                crate ::spacetimedsl::written_message_value!(id)
                                             )
                                         });
                                     entries
@@ -939,14 +966,16 @@ impl crate::spacetimedsl::internal::References<self::AuthorTable, u64> for BookT
                                         .unwrap_or_else(|| {
                                             panic!(
                                                 "every primary key value of a removed row of the referenced table was given an entry list before its strategies ran, which does not hold for {}",
-                                                primary_key_value_of_a_row_of_another_table_to_delete
+                                                crate
+                                                ::spacetimedsl::written_message_value!(primary_key_value_of_a_row_of_another_table_to_delete)
                                             )
                                         })
                                         .push(crate::spacetimedsl::delete::DeletionResultEntry {
                                             table_name: "book".into(),
                                             column_name: "author_id".into(),
                                             strategy: crate::spacetimedsl::delete::OnDeleteStrategy::Delete,
-                                            row_value: format!("{}", BookId::new(id.clone())).into(),
+                                            row_value: crate::spacetimedsl::written_message_value!(id)
+                                                .into(),
                                             child_entries: child_entries,
                                         });
                                 }
@@ -966,7 +995,8 @@ impl crate::spacetimedsl::internal::References<self::AuthorTable, u64> for BookT
                                     .unwrap_or_else(|| {
                                         panic!(
                                             "the referencing tables return child entries only for the primary key values of the rows this table deletes, which does not hold for {}",
-                                            primary_key_value_of_a_row_to_delete
+                                            crate
+                                            ::spacetimedsl::written_message_value!(primary_key_value_of_a_row_to_delete)
                                         )
                                     })
                                     .append(&mut child_entries);
@@ -988,7 +1018,8 @@ impl crate::spacetimedsl::internal::References<self::AuthorTable, u64> for BookT
                                     .unwrap_or_else(|| {
                                         panic!(
                                             "the referencing tables return child entries only for the primary key values of the rows this table deletes, which does not hold for {}",
-                                            primary_key_value_of_a_row_to_delete
+                                            crate
+                                            ::spacetimedsl::written_message_value!(primary_key_value_of_a_row_to_delete)
                                         )
                                     })
                                     .append(&mut child_entries);
@@ -1006,7 +1037,7 @@ impl crate::spacetimedsl::internal::References<self::AuthorTable, u64> for BookT
                                         .unwrap_or_else(|| {
                                             panic!(
                                                 "every primary key value of a row to delete was given a child entry list before its strategies ran, which does not hold for {}",
-                                                id
+                                                crate ::spacetimedsl::written_message_value!(id)
                                             )
                                         });
                                     entries
@@ -1016,14 +1047,16 @@ impl crate::spacetimedsl::internal::References<self::AuthorTable, u64> for BookT
                                         .unwrap_or_else(|| {
                                             panic!(
                                                 "every primary key value of a removed row of the referenced table was given an entry list before its strategies ran, which does not hold for {}",
-                                                primary_key_value_of_a_row_of_another_table_to_delete
+                                                crate
+                                                ::spacetimedsl::written_message_value!(primary_key_value_of_a_row_of_another_table_to_delete)
                                             )
                                         })
                                         .push(crate::spacetimedsl::delete::DeletionResultEntry {
                                             table_name: "book".into(),
                                             column_name: "author_id".into(),
                                             strategy: crate::spacetimedsl::delete::OnDeleteStrategy::Delete,
-                                            row_value: format!("{}", BookId::new(id.clone())).into(),
+                                            row_value: crate::spacetimedsl::written_message_value!(id)
+                                                .into(),
                                             child_entries: child_entries,
                                         });
                                 }
@@ -1043,7 +1076,8 @@ impl crate::spacetimedsl::internal::References<self::AuthorTable, u64> for BookT
                                     .unwrap_or_else(|| {
                                         panic!(
                                             "the referencing tables return child entries only for the primary key values of the rows this table deletes, which does not hold for {}",
-                                            primary_key_value_of_a_row_to_delete
+                                            crate
+                                            ::spacetimedsl::written_message_value!(primary_key_value_of_a_row_to_delete)
                                         )
                                     })
                                     .append(&mut child_entries);
@@ -1065,7 +1099,8 @@ impl crate::spacetimedsl::internal::References<self::AuthorTable, u64> for BookT
                                     .unwrap_or_else(|| {
                                         panic!(
                                             "the referencing tables return child entries only for the primary key values of the rows this table deletes, which does not hold for {}",
-                                            primary_key_value_of_a_row_to_delete
+                                            crate
+                                            ::spacetimedsl::written_message_value!(primary_key_value_of_a_row_to_delete)
                                         )
                                     })
                                     .append(&mut child_entries);
@@ -1083,7 +1118,7 @@ impl crate::spacetimedsl::internal::References<self::AuthorTable, u64> for BookT
                                         .unwrap_or_else(|| {
                                             panic!(
                                                 "every primary key value of a row to delete was given a child entry list before its strategies ran, which does not hold for {}",
-                                                id
+                                                crate ::spacetimedsl::written_message_value!(id)
                                             )
                                         });
                                     entries
@@ -1093,14 +1128,16 @@ impl crate::spacetimedsl::internal::References<self::AuthorTable, u64> for BookT
                                         .unwrap_or_else(|| {
                                             panic!(
                                                 "every primary key value of a removed row of the referenced table was given an entry list before its strategies ran, which does not hold for {}",
-                                                primary_key_value_of_a_row_of_another_table_to_delete
+                                                crate
+                                                ::spacetimedsl::written_message_value!(primary_key_value_of_a_row_of_another_table_to_delete)
                                             )
                                         })
                                         .push(crate::spacetimedsl::delete::DeletionResultEntry {
                                             table_name: "book".into(),
                                             column_name: "author_id".into(),
                                             strategy: crate::spacetimedsl::delete::OnDeleteStrategy::Delete,
-                                            row_value: format!("{}", BookId::new(id.clone())).into(),
+                                            row_value: crate::spacetimedsl::written_message_value!(id)
+                                                .into(),
                                             child_entries: child_entries,
                                         });
                                 }
@@ -1120,7 +1157,8 @@ impl crate::spacetimedsl::internal::References<self::AuthorTable, u64> for BookT
                                     .unwrap_or_else(|| {
                                         panic!(
                                             "the referencing tables return child entries only for the primary key values of the rows this table deletes, which does not hold for {}",
-                                            primary_key_value_of_a_row_to_delete
+                                            crate
+                                            ::spacetimedsl::written_message_value!(primary_key_value_of_a_row_to_delete)
                                         )
                                     })
                                     .append(&mut child_entries);
@@ -1137,7 +1175,7 @@ impl crate::spacetimedsl::internal::References<self::AuthorTable, u64> for BookT
                                 .unwrap_or_else(|| {
                                     panic!(
                                         "every primary key value of a row to delete was given a child entry list before its strategies ran, which does not hold for {}",
-                                        id
+                                        crate ::spacetimedsl::written_message_value!(id)
                                     )
                                 });
                             entries
@@ -1147,14 +1185,16 @@ impl crate::spacetimedsl::internal::References<self::AuthorTable, u64> for BookT
                                 .unwrap_or_else(|| {
                                     panic!(
                                         "every primary key value of a removed row of the referenced table was given an entry list before its strategies ran, which does not hold for {}",
-                                        primary_key_value_of_a_row_of_another_table_to_delete
+                                        crate
+                                        ::spacetimedsl::written_message_value!(primary_key_value_of_a_row_of_another_table_to_delete)
                                     )
                                 })
                                 .push(crate::spacetimedsl::delete::DeletionResultEntry {
                                     table_name: "book".into(),
                                     column_name: "author_id".into(),
                                     strategy: crate::spacetimedsl::delete::OnDeleteStrategy::Delete,
-                                    row_value: format!("{}", BookId::new(id.clone())).into(),
+                                    row_value: crate::spacetimedsl::written_message_value!(id)
+                                        .into(),
                                     child_entries: child_entries,
                                 });
                         }
@@ -1225,7 +1265,8 @@ impl crate::spacetimedsl::internal::References<self::AuthorTable, u64> for BookT
                                 .unwrap_or_else(|| {
                                     panic!(
                                         "every primary key value of a removed row of the referenced table was given a list of rows to delete before its rows were found, which does not hold for {}",
-                                        primary_key_value_of_a_row_of_another_table_to_delete
+                                        crate
+                                        ::spacetimedsl::written_message_value!(primary_key_value_of_a_row_of_another_table_to_delete)
                                     )
                                 })
                                 .push(row.id.clone());
@@ -1254,7 +1295,8 @@ impl crate::spacetimedsl::internal::References<self::AuthorTable, u64> for BookT
                                     .unwrap_or_else(|| {
                                         panic!(
                                             "the referencing tables return child entries only for the primary key values of the rows this table deletes, which does not hold for {}",
-                                            primary_key_value_of_a_row_to_delete
+                                            crate
+                                            ::spacetimedsl::written_message_value!(primary_key_value_of_a_row_to_delete)
                                         )
                                     })
                                     .append(&mut child_entries);
@@ -1272,7 +1314,7 @@ impl crate::spacetimedsl::internal::References<self::AuthorTable, u64> for BookT
                                         .unwrap_or_else(|| {
                                             panic!(
                                                 "every primary key value of a row to delete was given a child entry list before its strategies ran, which does not hold for {}",
-                                                id
+                                                crate ::spacetimedsl::written_message_value!(id)
                                             )
                                         });
                                     entries
@@ -1280,7 +1322,8 @@ impl crate::spacetimedsl::internal::References<self::AuthorTable, u64> for BookT
                                             table_name: "book".into(),
                                             column_name: "author_id".into(),
                                             strategy: crate::spacetimedsl::delete::OnDeleteStrategy::SoftDelete,
-                                            row_value: format!("{}", BookId::new(id.clone())).into(),
+                                            row_value: crate::spacetimedsl::written_message_value!(id)
+                                                .into(),
                                             child_entries: child_entries,
                                         });
                                 }
@@ -1300,7 +1343,8 @@ impl crate::spacetimedsl::internal::References<self::AuthorTable, u64> for BookT
                                     .unwrap_or_else(|| {
                                         panic!(
                                             "the referencing tables return child entries only for the primary key values of the rows this table deletes, which does not hold for {}",
-                                            primary_key_value_of_a_row_to_delete
+                                            crate
+                                            ::spacetimedsl::written_message_value!(primary_key_value_of_a_row_to_delete)
                                         )
                                     })
                                     .append(&mut child_entries);
@@ -1313,7 +1357,7 @@ impl crate::spacetimedsl::internal::References<self::AuthorTable, u64> for BookT
                             .unwrap_or_else(|| {
                                 panic!(
                                     "every primary key value of a row to delete was recorded with its row when the row was found, which does not hold for {}",
-                                    id
+                                    crate ::spacetimedsl::written_message_value!(id)
                                 )
                             });
                         let mut row = old_row.clone();
@@ -1341,7 +1385,8 @@ impl crate::spacetimedsl::internal::References<self::AuthorTable, u64> for BookT
                                     .unwrap_or_else(|| {
                                         panic!(
                                             "the referencing tables return child entries only for the primary key values of the rows this table deletes, which does not hold for {}",
-                                            primary_key_value_of_a_row_to_delete
+                                            crate
+                                            ::spacetimedsl::written_message_value!(primary_key_value_of_a_row_to_delete)
                                         )
                                     })
                                     .append(&mut child_entries);
@@ -1359,7 +1404,7 @@ impl crate::spacetimedsl::internal::References<self::AuthorTable, u64> for BookT
                                         .unwrap_or_else(|| {
                                             panic!(
                                                 "every primary key value of a row to delete was given a child entry list before its strategies ran, which does not hold for {}",
-                                                id
+                                                crate ::spacetimedsl::written_message_value!(id)
                                             )
                                         });
                                     entries
@@ -1367,7 +1412,8 @@ impl crate::spacetimedsl::internal::References<self::AuthorTable, u64> for BookT
                                             table_name: "book".into(),
                                             column_name: "author_id".into(),
                                             strategy: crate::spacetimedsl::delete::OnDeleteStrategy::SoftDelete,
-                                            row_value: format!("{}", BookId::new(id.clone())).into(),
+                                            row_value: crate::spacetimedsl::written_message_value!(id)
+                                                .into(),
                                             child_entries: child_entries,
                                         });
                                 }
@@ -1387,7 +1433,8 @@ impl crate::spacetimedsl::internal::References<self::AuthorTable, u64> for BookT
                                     .unwrap_or_else(|| {
                                         panic!(
                                             "the referencing tables return child entries only for the primary key values of the rows this table deletes, which does not hold for {}",
-                                            primary_key_value_of_a_row_to_delete
+                                            crate
+                                            ::spacetimedsl::written_message_value!(primary_key_value_of_a_row_to_delete)
                                         )
                                     })
                                     .append(&mut child_entries);
@@ -1409,7 +1456,8 @@ impl crate::spacetimedsl::internal::References<self::AuthorTable, u64> for BookT
                                     .unwrap_or_else(|| {
                                         panic!(
                                             "the referencing tables return child entries only for the primary key values of the rows this table deletes, which does not hold for {}",
-                                            primary_key_value_of_a_row_to_delete
+                                            crate
+                                            ::spacetimedsl::written_message_value!(primary_key_value_of_a_row_to_delete)
                                         )
                                     })
                                     .append(&mut child_entries);
@@ -1427,7 +1475,7 @@ impl crate::spacetimedsl::internal::References<self::AuthorTable, u64> for BookT
                                         .unwrap_or_else(|| {
                                             panic!(
                                                 "every primary key value of a row to delete was given a child entry list before its strategies ran, which does not hold for {}",
-                                                id
+                                                crate ::spacetimedsl::written_message_value!(id)
                                             )
                                         });
                                     entries
@@ -1435,7 +1483,8 @@ impl crate::spacetimedsl::internal::References<self::AuthorTable, u64> for BookT
                                             table_name: "book".into(),
                                             column_name: "author_id".into(),
                                             strategy: crate::spacetimedsl::delete::OnDeleteStrategy::SoftDelete,
-                                            row_value: format!("{}", BookId::new(id.clone())).into(),
+                                            row_value: crate::spacetimedsl::written_message_value!(id)
+                                                .into(),
                                             child_entries: child_entries,
                                         });
                                 }
@@ -1455,7 +1504,8 @@ impl crate::spacetimedsl::internal::References<self::AuthorTable, u64> for BookT
                                     .unwrap_or_else(|| {
                                         panic!(
                                             "the referencing tables return child entries only for the primary key values of the rows this table deletes, which does not hold for {}",
-                                            primary_key_value_of_a_row_to_delete
+                                            crate
+                                            ::spacetimedsl::written_message_value!(primary_key_value_of_a_row_to_delete)
                                         )
                                     })
                                     .append(&mut child_entries);
@@ -1472,7 +1522,7 @@ impl crate::spacetimedsl::internal::References<self::AuthorTable, u64> for BookT
                                 .unwrap_or_else(|| {
                                     panic!(
                                         "every primary key value of a row to delete was given a child entry list before its strategies ran, which does not hold for {}",
-                                        id
+                                        crate ::spacetimedsl::written_message_value!(id)
                                     )
                                 });
                             entries
@@ -1480,7 +1530,8 @@ impl crate::spacetimedsl::internal::References<self::AuthorTable, u64> for BookT
                                     table_name: "book".into(),
                                     column_name: "author_id".into(),
                                     strategy: crate::spacetimedsl::delete::OnDeleteStrategy::SoftDelete,
-                                    row_value: format!("{}", BookId::new(id.clone())).into(),
+                                    row_value: crate::spacetimedsl::written_message_value!(id)
+                                        .into(),
                                     child_entries: child_entries,
                                 });
                         }
@@ -1565,7 +1616,8 @@ impl crate::spacetimedsl::internal::References<self::AuthorTable, u64> for BookT
                                     .unwrap_or_else(|| {
                                         panic!(
                                             "every primary key value of a removed row of the referenced table was given a list of rows to delete before its rows were found, which does not hold for {}",
-                                            primary_key_value_of_a_row_of_another_table_to_delete
+                                            crate
+                                            ::spacetimedsl::written_message_value!(primary_key_value_of_a_row_of_another_table_to_delete)
                                         )
                                     })
                                     .push(row.id.clone());
@@ -1595,7 +1647,8 @@ impl crate::spacetimedsl::internal::References<self::AuthorTable, u64> for BookT
                                     .unwrap_or_else(|| {
                                         panic!(
                                             "the referencing tables return child entries only for the primary key values of the rows this table deletes, which does not hold for {}",
-                                            primary_key_value_of_a_row_to_delete
+                                            crate
+                                            ::spacetimedsl::written_message_value!(primary_key_value_of_a_row_to_delete)
                                         )
                                     })
                                     .append(&mut child_entries);
@@ -1613,7 +1666,7 @@ impl crate::spacetimedsl::internal::References<self::AuthorTable, u64> for BookT
                                         .unwrap_or_else(|| {
                                             panic!(
                                                 "every primary key value of a row to delete was given a child entry list before its strategies ran, which does not hold for {}",
-                                                id
+                                                crate ::spacetimedsl::written_message_value!(id)
                                             )
                                         });
                                     entries
@@ -1623,14 +1676,16 @@ impl crate::spacetimedsl::internal::References<self::AuthorTable, u64> for BookT
                                         .unwrap_or_else(|| {
                                             panic!(
                                                 "every primary key value of a removed row of the referenced table was given an entry list before its strategies ran, which does not hold for {}",
-                                                primary_key_value_of_a_row_of_another_table_to_delete
+                                                crate
+                                                ::spacetimedsl::written_message_value!(primary_key_value_of_a_row_of_another_table_to_delete)
                                             )
                                         })
                                         .push(crate::spacetimedsl::delete::DeletionResultEntry {
                                             table_name: "book".into(),
                                             column_name: "author_id".into(),
                                             strategy: crate::spacetimedsl::delete::OnDeleteStrategy::SoftDelete,
-                                            row_value: format!("{}", BookId::new(id.clone())).into(),
+                                            row_value: crate::spacetimedsl::written_message_value!(id)
+                                                .into(),
                                             child_entries: child_entries,
                                         });
                                 }
@@ -1650,7 +1705,8 @@ impl crate::spacetimedsl::internal::References<self::AuthorTable, u64> for BookT
                                     .unwrap_or_else(|| {
                                         panic!(
                                             "the referencing tables return child entries only for the primary key values of the rows this table deletes, which does not hold for {}",
-                                            primary_key_value_of_a_row_to_delete
+                                            crate
+                                            ::spacetimedsl::written_message_value!(primary_key_value_of_a_row_to_delete)
                                         )
                                     })
                                     .append(&mut child_entries);
@@ -1663,7 +1719,7 @@ impl crate::spacetimedsl::internal::References<self::AuthorTable, u64> for BookT
                             .unwrap_or_else(|| {
                                 panic!(
                                     "every primary key value of a row to delete was recorded with its row when the row was found, which does not hold for {}",
-                                    id
+                                    crate ::spacetimedsl::written_message_value!(id)
                                 )
                             });
                         let mut row = old_row.clone();
@@ -1691,7 +1747,8 @@ impl crate::spacetimedsl::internal::References<self::AuthorTable, u64> for BookT
                                     .unwrap_or_else(|| {
                                         panic!(
                                             "the referencing tables return child entries only for the primary key values of the rows this table deletes, which does not hold for {}",
-                                            primary_key_value_of_a_row_to_delete
+                                            crate
+                                            ::spacetimedsl::written_message_value!(primary_key_value_of_a_row_to_delete)
                                         )
                                     })
                                     .append(&mut child_entries);
@@ -1709,7 +1766,7 @@ impl crate::spacetimedsl::internal::References<self::AuthorTable, u64> for BookT
                                         .unwrap_or_else(|| {
                                             panic!(
                                                 "every primary key value of a row to delete was given a child entry list before its strategies ran, which does not hold for {}",
-                                                id
+                                                crate ::spacetimedsl::written_message_value!(id)
                                             )
                                         });
                                     entries
@@ -1719,14 +1776,16 @@ impl crate::spacetimedsl::internal::References<self::AuthorTable, u64> for BookT
                                         .unwrap_or_else(|| {
                                             panic!(
                                                 "every primary key value of a removed row of the referenced table was given an entry list before its strategies ran, which does not hold for {}",
-                                                primary_key_value_of_a_row_of_another_table_to_delete
+                                                crate
+                                                ::spacetimedsl::written_message_value!(primary_key_value_of_a_row_of_another_table_to_delete)
                                             )
                                         })
                                         .push(crate::spacetimedsl::delete::DeletionResultEntry {
                                             table_name: "book".into(),
                                             column_name: "author_id".into(),
                                             strategy: crate::spacetimedsl::delete::OnDeleteStrategy::SoftDelete,
-                                            row_value: format!("{}", BookId::new(id.clone())).into(),
+                                            row_value: crate::spacetimedsl::written_message_value!(id)
+                                                .into(),
                                             child_entries: child_entries,
                                         });
                                 }
@@ -1746,7 +1805,8 @@ impl crate::spacetimedsl::internal::References<self::AuthorTable, u64> for BookT
                                     .unwrap_or_else(|| {
                                         panic!(
                                             "the referencing tables return child entries only for the primary key values of the rows this table deletes, which does not hold for {}",
-                                            primary_key_value_of_a_row_to_delete
+                                            crate
+                                            ::spacetimedsl::written_message_value!(primary_key_value_of_a_row_to_delete)
                                         )
                                     })
                                     .append(&mut child_entries);
@@ -1768,7 +1828,8 @@ impl crate::spacetimedsl::internal::References<self::AuthorTable, u64> for BookT
                                     .unwrap_or_else(|| {
                                         panic!(
                                             "the referencing tables return child entries only for the primary key values of the rows this table deletes, which does not hold for {}",
-                                            primary_key_value_of_a_row_to_delete
+                                            crate
+                                            ::spacetimedsl::written_message_value!(primary_key_value_of_a_row_to_delete)
                                         )
                                     })
                                     .append(&mut child_entries);
@@ -1786,7 +1847,7 @@ impl crate::spacetimedsl::internal::References<self::AuthorTable, u64> for BookT
                                         .unwrap_or_else(|| {
                                             panic!(
                                                 "every primary key value of a row to delete was given a child entry list before its strategies ran, which does not hold for {}",
-                                                id
+                                                crate ::spacetimedsl::written_message_value!(id)
                                             )
                                         });
                                     entries
@@ -1796,14 +1857,16 @@ impl crate::spacetimedsl::internal::References<self::AuthorTable, u64> for BookT
                                         .unwrap_or_else(|| {
                                             panic!(
                                                 "every primary key value of a removed row of the referenced table was given an entry list before its strategies ran, which does not hold for {}",
-                                                primary_key_value_of_a_row_of_another_table_to_delete
+                                                crate
+                                                ::spacetimedsl::written_message_value!(primary_key_value_of_a_row_of_another_table_to_delete)
                                             )
                                         })
                                         .push(crate::spacetimedsl::delete::DeletionResultEntry {
                                             table_name: "book".into(),
                                             column_name: "author_id".into(),
                                             strategy: crate::spacetimedsl::delete::OnDeleteStrategy::SoftDelete,
-                                            row_value: format!("{}", BookId::new(id.clone())).into(),
+                                            row_value: crate::spacetimedsl::written_message_value!(id)
+                                                .into(),
                                             child_entries: child_entries,
                                         });
                                 }
@@ -1823,7 +1886,8 @@ impl crate::spacetimedsl::internal::References<self::AuthorTable, u64> for BookT
                                     .unwrap_or_else(|| {
                                         panic!(
                                             "the referencing tables return child entries only for the primary key values of the rows this table deletes, which does not hold for {}",
-                                            primary_key_value_of_a_row_to_delete
+                                            crate
+                                            ::spacetimedsl::written_message_value!(primary_key_value_of_a_row_to_delete)
                                         )
                                     })
                                     .append(&mut child_entries);
@@ -1840,7 +1904,7 @@ impl crate::spacetimedsl::internal::References<self::AuthorTable, u64> for BookT
                                 .unwrap_or_else(|| {
                                     panic!(
                                         "every primary key value of a row to delete was given a child entry list before its strategies ran, which does not hold for {}",
-                                        id
+                                        crate ::spacetimedsl::written_message_value!(id)
                                     )
                                 });
                             entries
@@ -1850,14 +1914,16 @@ impl crate::spacetimedsl::internal::References<self::AuthorTable, u64> for BookT
                                 .unwrap_or_else(|| {
                                     panic!(
                                         "every primary key value of a removed row of the referenced table was given an entry list before its strategies ran, which does not hold for {}",
-                                        primary_key_value_of_a_row_of_another_table_to_delete
+                                        crate
+                                        ::spacetimedsl::written_message_value!(primary_key_value_of_a_row_of_another_table_to_delete)
                                     )
                                 })
                                 .push(crate::spacetimedsl::delete::DeletionResultEntry {
                                     table_name: "book".into(),
                                     column_name: "author_id".into(),
                                     strategy: crate::spacetimedsl::delete::OnDeleteStrategy::SoftDelete,
-                                    row_value: format!("{}", BookId::new(id.clone())).into(),
+                                    row_value: crate::spacetimedsl::written_message_value!(id)
+                                        .into(),
                                     child_entries: child_entries,
                                 });
                         }

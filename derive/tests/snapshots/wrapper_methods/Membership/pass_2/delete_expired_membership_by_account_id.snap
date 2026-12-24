@@ -23,7 +23,8 @@ Try to delete a `Membership` row in the `expired_membership` table whose value m
                 return Err(crate::spacetimedsl::error::SpacetimeDSLError::NotFoundError {
                     table_name: "expired_membership".into(),
                     column_names_and_row_values: format!(
-                        "{{ account_id : {} }}", & account_id
+                        "{{ account_id : {} }}", crate
+                        ::spacetimedsl::written_message_value!(account_id)
                     )
                         .into(),
                 });
@@ -34,7 +35,8 @@ Try to delete a `Membership` row in the `expired_membership` table whose value m
             table_name: "expired_membership".into(),
             column_name: "id".into(),
             strategy: crate::spacetimedsl::delete::OnDeleteStrategy::Delete,
-            row_value: format!("{}", MembershipId::new(row_to_delete.id.clone())).into(),
+            row_value: crate::spacetimedsl::written_message_value!(row_to_delete.id)
+                .into(),
             child_entries: vec![],
         };
         match self.db().expired_membership().id().delete(&row_to_delete.id) {

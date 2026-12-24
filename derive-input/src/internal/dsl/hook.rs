@@ -12,7 +12,6 @@ use {
         },
         internal::dsl::method::naming,
     },
-    ident_case::RenameRule,
     proc_macro2::TokenStream,
     quote::{format_ident, quote},
     std::collections::BTreeSet,
@@ -40,7 +39,8 @@ impl InsertedValue {
 }
 
 pub fn build(
-    singular_table_name: &syn::Ident,
+    table_accessor: &syn::Ident,
+    struct_name: &syn::Ident,
     singleton: Option<SingletonKind>,
     declared: &BTreeSet<HookKind>,
 ) -> SpacetimeDSLMethodHooks {
@@ -49,38 +49,39 @@ pub fn build(
     SpacetimeDSLMethodHooks {
         declared: declared
             .iter()
-            .map(|&kind| (kind, build_one(kind, singular_table_name, inserted_value)))
+            .map(|&kind| {
+                (
+                    kind,
+                    build_one(kind, table_accessor, struct_name, inserted_value),
+                )
+            })
             .collect(),
     }
 }
 
 fn build_one(
     HookKind { timing, operation }: HookKind,
-    singular_table_name: &syn::Ident,
+    table_accessor: &syn::Ident,
+    struct_name: &syn::Ident,
     inserted_value: InsertedValue,
 ) -> SpacetimeDSLMethodHook {
-    let singular_table_name_pascal_case = format_ident!(
-        "{}",
-        RenameRule::PascalCase.apply_to_field(singular_table_name.to_string())
-    );
-
-    let function_name = get_function_name(&timing, singular_table_name, &operation);
+    let function_name = get_function_name(&timing, table_accessor, &operation);
 
     SpacetimeDSLMethodHook {
         trait_name: naming::hook_trait_name(&function_name),
         function_name,
         function_args: get_function_args(
             &timing,
-            singular_table_name,
-            &singular_table_name_pascal_case,
+            table_accessor,
+            struct_name,
             &operation,
             inserted_value,
         ),
         return_type: get_return_type(
             &timing,
             &operation,
-            singular_table_name,
-            &singular_table_name_pascal_case,
+            table_accessor,
+            struct_name,
             inserted_value,
         ),
     }
@@ -88,40 +89,53 @@ fn build_one(
 
 fn get_function_name(
     timing: &Timing,
-    singular_table_name: &syn::Ident,
+    table_accessor: &syn::Ident,
     operation: &Operation,
 ) -> syn::Ident {
-    let timing = match timing {
+    format_ident!(
+        "{}_{}_{}",
+        timing_word(*timing),
+        table_accessor,
+        operation_word(*operation)
+    )
+}
+
+/// `before` or `after`, as `#[dsl(hook(...))]` writes `timing`.
+pub fn timing_word(timing: Timing) -> &'static str {
+    match timing {
         Timing::Before => "before",
         Timing::After => "after",
-    };
+    }
+}
 
-    let operation = match operation {
+/// `insert`, `send`, `update`, `delete` or `soft_delete`, as `#[dsl(hook(...))]` writes
+/// `operation`.
+pub fn operation_word(operation: Operation) -> &'static str {
+    match operation {
         Operation::Insert => "insert",
+        Operation::Send => "send",
         Operation::Update => "update",
         Operation::Delete => "delete",
         Operation::SoftDelete => "soft_delete",
-    };
-
-    format_ident!("{}_{}_{}", timing, singular_table_name, operation)
+    }
 }
 
 fn get_function_args(
     timing: &Timing,
-    singular_table_name: &syn::Ident,
-    singular_table_name_pascal_case: &syn::Ident,
+    table_accessor: &syn::Ident,
+    struct_name: &syn::Ident,
     operation: &Operation,
     inserted_value: InsertedValue,
 ) -> Vec<SpacetimeDSLArg> {
     match (timing, operation) {
         (Timing::Before, Operation::Insert) => match inserted_value {
             InsertedValue::CreateRequest => {
-                let arg_type = naming::create_request_struct_name(singular_table_name);
+                let arg_type = naming::create_request_struct_name(table_accessor);
 
                 vec![
                     build_dsl_function_arg(),
                     build_function_arg(
-                        format_ident!("create_{singular_table_name}_request"),
+                        format_ident!("create_{table_accessor}_request"),
                         quote! { #arg_type },
                     ),
                 ]
@@ -129,16 +143,27 @@ fn get_function_args(
             InsertedValue::WholeRow => vec![
                 build_dsl_function_arg(),
                 build_function_arg(
-                    format_ident!("new_{singular_table_name}"),
-                    quote! { #singular_table_name_pascal_case },
+                    format_ident!("new_{table_accessor}"),
+                    quote! { #struct_name },
                 ),
             ],
         },
-        (Timing::After, Operation::Insert) => vec![
+        (Timing::Before, Operation::Send) => {
+            let arg_type = naming::send_request_struct_name(table_accessor);
+
+            vec![
+                build_dsl_function_arg(),
+                build_function_arg(
+                    format_ident!("send_{table_accessor}_request"),
+                    quote! { #arg_type },
+                ),
+            ]
+        }
+        (Timing::After, Operation::Insert | Operation::Send) => vec![
             build_dsl_function_arg(),
             build_function_arg(
-                format_ident!("new_{singular_table_name}"),
-                quote! { &#singular_table_name_pascal_case },
+                format_ident!("new_{table_accessor}"),
+                quote! { &#struct_name },
             ),
         ],
         // A soft deletion writes the row rather than removing it, so both its hooks take
@@ -146,30 +171,30 @@ fn get_function_args(
         (Timing::Before, Operation::Update | Operation::SoftDelete) => vec![
             build_dsl_function_arg(),
             build_function_arg(
-                format_ident!("old_{singular_table_name}"),
-                quote! { &#singular_table_name_pascal_case },
+                format_ident!("old_{table_accessor}"),
+                quote! { &#struct_name },
             ),
             build_function_arg(
-                format_ident!("new_{singular_table_name}"),
-                quote! { #singular_table_name_pascal_case },
+                format_ident!("new_{table_accessor}"),
+                quote! { #struct_name },
             ),
         ],
         (Timing::After, Operation::Update | Operation::SoftDelete) => vec![
             build_dsl_function_arg(),
             build_function_arg(
-                format_ident!("old_{singular_table_name}"),
-                quote! { &#singular_table_name_pascal_case },
+                format_ident!("old_{table_accessor}"),
+                quote! { &#struct_name },
             ),
             build_function_arg(
-                format_ident!("new_{singular_table_name}"),
-                quote! { &#singular_table_name_pascal_case },
+                format_ident!("new_{table_accessor}"),
+                quote! { &#struct_name },
             ),
         ],
         (_, Operation::Delete) => vec![
             build_dsl_function_arg(),
             build_function_arg(
-                format_ident!("old_{singular_table_name}"),
-                quote! { &#singular_table_name_pascal_case },
+                format_ident!("old_{table_accessor}"),
+                quote! { &#struct_name },
             ),
         ],
     }
@@ -178,8 +203,8 @@ fn get_function_args(
 fn get_return_type(
     timing: &Timing,
     operation: &Operation,
-    singular_table_name: &syn::Ident,
-    singular_table_name_pascal_case: &syn::Ident,
+    table_accessor: &syn::Ident,
+    struct_name: &syn::Ident,
     inserted_value: InsertedValue,
 ) -> TokenStream {
     let error_type = runtime::spacetimedsl_error_type();
@@ -187,17 +212,22 @@ fn get_return_type(
     match (timing, operation) {
         (Timing::Before, Operation::Insert) => {
             let returned_type = match inserted_value {
-                InsertedValue::CreateRequest => {
-                    naming::create_request_struct_name(singular_table_name)
-                }
-                InsertedValue::WholeRow => singular_table_name_pascal_case.clone(),
+                InsertedValue::CreateRequest => naming::create_request_struct_name(table_accessor),
+                InsertedValue::WholeRow => struct_name.clone(),
             };
             quote! {
                 Result<#returned_type, #error_type>
             }
         }
+        (Timing::Before, Operation::Send) => {
+            let returned_type = naming::send_request_struct_name(table_accessor);
+
+            quote! {
+                Result<#returned_type, #error_type>
+            }
+        }
         (Timing::Before, Operation::Update | Operation::SoftDelete) => quote! {
-            Result<#singular_table_name_pascal_case, #error_type>
+            Result<#struct_name, #error_type>
         },
         _ => quote! {
             Result<(), #error_type>

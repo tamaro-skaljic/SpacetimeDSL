@@ -3,7 +3,7 @@
 //! The soft-delete hooks are pinned by `soft_delete_hooks`.
 
 #[spacetimedsl::dsl(
-    plural_name = potions,
+    plural_accessor = potions,
     method(update = true),
     hook(
         before(insert, update, delete),

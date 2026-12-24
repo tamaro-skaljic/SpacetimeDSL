@@ -1,0 +1,5 @@
+error: The `greeting` table is an outbox, whose rows are never soft-deleted, so the `deleted` column can't take the soft-delete marker role: remove the column, or rename it and remove `#[set_on_soft_delete]` from it
+  --> tests/ui/marker_column_on_outbox.rs:23:9
+   |
+23 |         deleted: bool,
+   |         ^^^^^^^

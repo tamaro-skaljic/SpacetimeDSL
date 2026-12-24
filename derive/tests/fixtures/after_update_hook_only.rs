@@ -3,7 +3,7 @@
 //! before-update hook, foreign key check or `#[disallow]` rule does.
 
 #[spacetimedsl::dsl(
-    plural_name = thermostats,
+    plural_accessor = thermostats,
     method(update = true),
     hook(after(update)),
 )]

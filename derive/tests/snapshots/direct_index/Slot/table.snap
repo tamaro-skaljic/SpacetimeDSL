@@ -8,6 +8,7 @@ pub struct SlotTable;
 impl crate::spacetimedsl::internal::AcceptedTable for slot__TableHandle {}
 impl crate::spacetimedsl::internal::HasDeleteMethod for SlotTable {}
 impl crate::spacetimedsl::internal::IsNotSoftDeletable for SlotTable {}
+impl crate::spacetimedsl::internal::IsNotAnOutbox for SlotTable {}
 #[derive(
     Clone,
     Debug,

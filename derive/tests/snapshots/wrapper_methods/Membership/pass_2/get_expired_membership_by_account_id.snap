@@ -23,7 +23,9 @@ Try to get a `Membership` from the `expired_membership` table whose value matche
                 return Err(crate::spacetimedsl::error::SpacetimeDSLError::NotFoundError {
                     table_name: "expired_membership".into(),
                     column_names_and_row_values: format!(
-                        "{{ account_id : {} }}", account_id.clone().into().value()
+                        "{{ account_id : {} }}", crate
+                        ::spacetimedsl::written_message_value!(account_id.clone().into()
+                        .value())
                     )
                         .into(),
                 });
@@ -53,7 +55,9 @@ Try to get a `Membership` from the `expired_membership` table whose value matche
                 return Err(crate::spacetimedsl::error::SpacetimeDSLError::NotFoundError {
                     table_name: "expired_membership".into(),
                     column_names_and_row_values: format!(
-                        "{{ account_id : {} }}", account_id.clone().into().value()
+                        "{{ account_id : {} }}", crate
+                        ::spacetimedsl::written_message_value!(account_id.clone().into()
+                        .value())
                     )
                         .into(),
                 });

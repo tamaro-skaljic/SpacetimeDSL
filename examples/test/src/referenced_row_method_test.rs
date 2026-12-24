@@ -4,7 +4,7 @@
 
 use crate::spacetimedsl::prelude::*;
 
-#[spacetimedsl::dsl(plural_name = lookup_seasons, method(update = false, delete = false))]
+#[spacetimedsl::dsl(plural_accessor = lookup_seasons, method(update = false, delete = false))]
 #[spacetimedb::table(accessor = lookup_season)]
 pub struct LookupSeason {
     #[primary_key]
@@ -20,7 +20,7 @@ pub struct LookupSeason {
     max_alliance_level: u32,
 }
 
-#[spacetimedsl::dsl(plural_name = lookup_servers, method(update = false, delete = false))]
+#[spacetimedsl::dsl(plural_accessor = lookup_servers, method(update = false, delete = false))]
 #[spacetimedb::table(accessor = lookup_server)]
 pub struct LookupServer {
     #[primary_key]
@@ -35,7 +35,7 @@ pub struct LookupServer {
     season_id: u64,
 }
 
-#[spacetimedsl::dsl(plural_name = lookup_alliances, method(update = false, delete = false))]
+#[spacetimedsl::dsl(plural_accessor = lookup_alliances, method(update = false, delete = false))]
 #[spacetimedb::table(accessor = lookup_alliance)]
 pub struct LookupAlliance {
     #[primary_key]
@@ -51,7 +51,7 @@ pub struct LookupAlliance {
 
 /// A tournament runs from one season into another, so it references `lookup_season` twice,
 /// and each of its methods takes the name of its column.
-#[spacetimedsl::dsl(plural_name = lookup_tournaments, method(update = false, delete = false))]
+#[spacetimedsl::dsl(plural_accessor = lookup_tournaments, method(update = false, delete = false))]
 #[spacetimedb::table(accessor = lookup_tournament)]
 pub struct LookupTournament {
     #[primary_key]
@@ -73,7 +73,7 @@ pub struct LookupTournament {
 /// A chain of stages, each naming the one after it through a unique foreign key to its own
 /// table: `LookupStageId` gets `get_lookup_stage_by_next_stage_id`, the stage before, and
 /// `get_next_stage`, the stage after.
-#[spacetimedsl::dsl(plural_name = lookup_stages, method(update = false, delete = false))]
+#[spacetimedsl::dsl(plural_accessor = lookup_stages, method(update = false, delete = false))]
 #[spacetimedb::table(accessor = lookup_stage)]
 pub struct LookupStage {
     #[primary_key]
@@ -92,13 +92,13 @@ pub struct LookupStage {
 /// both, so the struct adds no method for the referenced row; it compiles only while neither
 /// of its two expansions adds one.
 #[spacetimedsl::dsl(
-    plural_name = lookup_active_memberships,
+    plural_accessor = lookup_active_memberships,
     table = lookup_active_membership,
     method(update = false, delete = false)
 )]
 #[spacetimedb::table(accessor = lookup_active_membership)]
 #[spacetimedsl::dsl(
-    plural_name = lookup_expired_memberships,
+    plural_accessor = lookup_expired_memberships,
     table = lookup_expired_membership,
     method(update = false, delete = false)
 )]
@@ -117,7 +117,7 @@ pub struct LookupMembership {
 
 /// A region whose key the caller chooses, so a row may have the key `0`, such as a system row
 /// written at startup.
-#[spacetimedsl::dsl(plural_name = lookup_regions, method(update = false, delete = false))]
+#[spacetimedsl::dsl(plural_accessor = lookup_regions, method(update = false, delete = false))]
 #[spacetimedb::table(accessor = lookup_region)]
 pub struct LookupRegion {
     #[primary_key]
@@ -126,7 +126,7 @@ pub struct LookupRegion {
     id: u64,
 }
 
-#[spacetimedsl::dsl(plural_name = lookup_shops, method(update = false, delete = false))]
+#[spacetimedsl::dsl(plural_accessor = lookup_shops, method(update = false, delete = false))]
 #[spacetimedb::table(accessor = lookup_shop)]
 pub struct LookupShop {
     #[primary_key]
@@ -141,7 +141,7 @@ pub struct LookupShop {
 }
 
 /// A guild whose key is a string, which the lookups by that key take as a `&str`.
-#[spacetimedsl::dsl(plural_name = lookup_guilds, method(update = false, delete = false))]
+#[spacetimedsl::dsl(plural_accessor = lookup_guilds, method(update = false, delete = false))]
 #[spacetimedb::table(accessor = lookup_guild)]
 pub struct LookupGuild {
     #[primary_key]

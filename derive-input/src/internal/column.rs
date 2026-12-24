@@ -19,7 +19,7 @@ use {
         },
         internal::{
             dsl::{
-                column::reject_primary_key_prefixed_with_table_name,
+                accessor::AccessorArgument, column::reject_primary_key_prefixed_with_table_name,
                 method::MethodGenerationContext, singleton,
             },
             error,
@@ -48,6 +48,7 @@ pub fn try_parse(
     spacetimedb_table: &SpacetimeDBTable,
     mut single_column_index_by_column: BTreeMap<Ident, Index>,
     spacetimedsl_table: &SpacetimeDSLTable,
+    unique_indices: &[AccessorArgument],
 ) -> syn::Result<AnalysedColumns> {
     let primary_key_column_name = match get_primary_key_column_name(column_args) {
         Some(primary_key_column_name) => primary_key_column_name,
@@ -79,7 +80,7 @@ pub fn try_parse(
         reject_primary_key_prefixed_with_table_name(
             &rust_field.name,
             is_primary_key,
-            &spacetimedb_table.singular_name,
+            &spacetimedb_table.accessor,
         )?;
 
         if spacetimedsl_table.is_singleton() {
@@ -97,17 +98,18 @@ pub fn try_parse(
             &primary_key_column_name,
         );
 
-        let unique_multi_column_index = spacetimedb_table
-            .multi_column_indices
-            .iter()
-            .find(|index| {
-                index.is_unique
+        // The `unique_index` whose unique multi-column index covers the column.
+        let unique_multi_column_index = unique_indices.iter().find(|unique_index| {
+            spacetimedb_table.multi_column_indices.iter().any(|index| {
+                index.accessor == unique_index.accessor
+                    && index.is_unique
                     && matches!(
                         &index.index_type,
-                        IndexType::BTreeMultiColumn { columns } if columns.contains(&rust_field.name)
+                        IndexType::BTreeMultiColumn { columns } | IndexType::HashMultiColumn { columns }
+                            if columns.contains(&rust_field.name)
                     )
             })
-            .map(|index| &index.name);
+        });
 
         let spacetimedsl_column = SpacetimeDSLColumn::try_parse(
             spacetimedsl_table,
@@ -119,7 +121,7 @@ pub fn try_parse(
         )?;
 
         let internal_column = InternalColumn {
-            spacetimedb_table_singular_name: spacetimedb_table.singular_name.clone(),
+            spacetimedb_table_accessor: spacetimedb_table.accessor.clone(),
             rust_field_visibility: rust_field.visibility.clone(),
             rust_field_name: rust_field.name.clone(),
             rust_field_type_name_or_path: rust_field.type_name_or_path.clone(),
@@ -195,6 +197,9 @@ pub enum ColumnTypeKind {
     // The project spells the acronym `UUID`, as in `NewUUID` and `UUIDVersion`.
     #[allow(clippy::upper_case_acronyms)]
     UUID,
+    /// A read capability of a file, which has no `Default`, and whose `Display` prints its
+    /// secret.
+    FileRef,
     Other,
 }
 
@@ -205,7 +210,8 @@ impl ColumnTypeKind {
     ///   `alloc`), such as `std::string::String` or `core::option::Option<_>`;
     /// - `u8`–`u128`, `i8`–`i128`, `f32`, `f64` and `bool` bare or as `core::primitive::X` /
     ///   `std::primitive::X`, which name the same primitive;
-    /// - `Timestamp` and `Uuid` bare or as `spacetimedb::X`.
+    /// - `Timestamp` and `Uuid` bare or as `spacetimedb::X`;
+    /// - `FileRef` bare, as `spacetimedb::FileRef` or as `spacetimedb::files::FileRef`.
     ///
     /// Every rooted path may start with `::`. Anything else, such as a user's own
     /// `my_crate::String`, is `Other`.
@@ -226,10 +232,15 @@ impl ColumnTypeKind {
         let is_primitive_path =
             segments.len() == 3 && matches!(root, "std" | "core") && segments[1] == "primitive";
         let is_spacetimedb_path = segments.len() == 2 && root == "spacetimedb";
+        let is_spacetimedb_files_path =
+            segments.len() == 3 && root == "spacetimedb" && segments[1] == "files";
 
         match last_segment.as_str() {
             "Uuid" if is_bare || is_spacetimedb_path => ColumnTypeKind::UUID,
             "Timestamp" if is_bare || is_spacetimedb_path => ColumnTypeKind::Timestamp,
+            "FileRef" if is_bare || is_spacetimedb_path || is_spacetimedb_files_path => {
+                ColumnTypeKind::FileRef
+            }
             "u8" | "u16" | "u32" | "u64" | "u128" if is_bare || is_primitive_path => {
                 ColumnTypeKind::UnsignedInteger
             }
@@ -330,7 +341,7 @@ fn canonical_arguments(arguments: &PathArguments) -> String {
 
 #[derive(Clone)]
 pub struct InternalColumn {
-    pub spacetimedb_table_singular_name: Ident,
+    pub spacetimedb_table_accessor: Ident,
     pub rust_field_visibility: RustVisibility,
     pub rust_field_name: Ident,
     pub rust_field_type_name_or_path: Path,

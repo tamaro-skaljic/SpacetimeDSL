@@ -8,7 +8,7 @@ param(
     [Parameter(Position=0)]
     [ArgumentCompleter({
         param($commandName, $parameterName, $wordToComplete)
-        "test", "unit-test", "format", "lint", "debug", "loc" | Where-Object { $_ -like "$wordToComplete*" }
+        "test", "unit-test", "bindings", "format", "lint", "debug", "loc" | Where-Object { $_ -like "$wordToComplete*" }
     })]
     [string]$Command
 )
@@ -35,11 +35,37 @@ switch ($Command) {
         }
         Write-Output ""
 
+        Push-Location examples\test-receiver
+        try {
+            Write-Output "Building the receiver module..."
+            Write-Output ""
+            $receiverPublish = spacetime publish --yes --server local spacetimedsl-receiver 2>&1 | Out-String
+            if ($LASTEXITCODE -ne 0) { throw "'spacetime publish --yes --server local spacetimedsl-receiver' failed with exit code $LASTEXITCODE.`n$receiverPublish" }
+            Write-Output $receiverPublish
+            # The publish names the receiver's identity, which the outbox of the test module sends to.
+            $receiverIdentityMatch = [regex]::Matches($receiverPublish, 'identity: ([0-9a-f]{64})') | Select-Object -Last 1
+            if (-not $receiverIdentityMatch) {
+                throw "The publish of spacetimedsl-receiver names no identity."
+            }
+            $receiverIdentity = $receiverIdentityMatch.Groups[1].Value
+        } catch {
+            spacetime delete --yes --server local spacetimedsl-receiver *> $null
+            throw
+        } finally {
+            Pop-Location
+        }
+
         Push-Location examples\test
         try {
             Write-Output "Building module..."
             Write-Output ""
-            spacetime publish --yes --server local spacetimedsl
+            $previousTestReceiverIdentity = $env:TEST_RECEIVER_IDENTITY
+            $env:TEST_RECEIVER_IDENTITY = $receiverIdentity
+            try {
+                spacetime publish --yes --server local spacetimedsl
+            } finally {
+                $env:TEST_RECEIVER_IDENTITY = $previousTestReceiverIdentity
+            }
             if ($LASTEXITCODE -ne 0) { throw "'spacetime publish --yes --server local spacetimedsl' failed with exit code $LASTEXITCODE." }
             Write-Output ""
 
@@ -61,12 +87,37 @@ switch ($Command) {
                 throw "The logs of spacetimedsl do not contain 'Test executed successfully'."
             }
 
+            Write-Output "Waiting for the outbox's deliveries..."
+            Write-Output ""
+            # SpacetimeDB delivers the greetings that tester sent once its transaction committed:
+            # check_greeting_deliveries fails until the test module recorded every outcome and its
+            # outbox is empty, and the receiver records the greeting that it accepted, "Hello!", which
+            # GREETING_TEXT of examples/test/src/outbox_test.rs gives before its before(send) hook.
+            # The deadline matches the wait for the local server's ping: deliveries take under 5
+            # seconds locally, while a slower machine may need more.
+            $deliveryTimeoutInSeconds = 30
+            $deadline = (Get-Date).AddSeconds($deliveryTimeoutInSeconds)
+            while ($true) {
+                $deliveryCheck = spacetime call --yes --server local spacetimedsl check_greeting_deliveries 2>&1 | Out-String
+                $deliveryCheckExitCode = $LASTEXITCODE
+                $receivedGreetings = spacetime sql --yes --server local spacetimedsl-receiver "SELECT text FROM received_greeting" 2>&1 | Out-String
+                if ($deliveryCheckExitCode -eq 0 -and $LASTEXITCODE -eq 0 -and $receivedGreetings.Contains('"Hello!"')) { break }
+                if ((Get-Date) -gt $deadline) {
+                    throw "The greetings of the outbox are still undelivered after $deliveryTimeoutInSeconds seconds.`n$deliveryCheck`n$receivedGreetings"
+                }
+                Start-Sleep -Seconds 1
+            }
+            Write-Output $receivedGreetings
+
             Write-Output "Cleaning up module..."
             Write-Output ""
             spacetime delete --yes --server local spacetimedsl
             if ($LASTEXITCODE -ne 0) { throw "'spacetime delete --yes --server local spacetimedsl' failed with exit code $LASTEXITCODE." }
+            spacetime delete --yes --server local spacetimedsl-receiver
+            if ($LASTEXITCODE -ne 0) { throw "'spacetime delete --yes --server local spacetimedsl-receiver' failed with exit code $LASTEXITCODE." }
         } catch {
             spacetime delete --yes --server local spacetimedsl *> $null
+            spacetime delete --yes --server local spacetimedsl-receiver *> $null
             throw
         } finally {
             Pop-Location
@@ -109,6 +160,17 @@ switch ($Command) {
         Write-Output ""
         cargo test -p spacetimedsl-compile-tests
         if ($LASTEXITCODE -ne 0) { throw "'cargo test -p spacetimedsl-compile-tests' failed with exit code $LASTEXITCODE." }
+        Write-Output ""
+
+        Write-Output "Running the runtime groups natively, each in a database of its own..."
+        Write-Output ""
+        cargo test -p spacetimedsl_test
+        if ($LASTEXITCODE -ne 0) { throw "'cargo test -p spacetimedsl_test' failed with exit code $LASTEXITCODE." }
+    }
+
+    "bindings" {
+        spacetime generate --lang rust --bindings module --module-path examples\test-receiver --out-dir examples\test\src\test_receiver
+        if ($LASTEXITCODE -ne 0) { throw "'spacetime generate --lang rust --bindings module --module-path examples\test-receiver --out-dir examples\test\src\test_receiver' failed with exit code $LASTEXITCODE." }
     }
 
     "format" {
@@ -210,11 +272,12 @@ switch ($Command) {
     }
 
     default {
-        Write-Output "Usage: .\x.ps1 {test|unit-test|format|lint|debug|loc}"
+        Write-Output "Usage: .\x.ps1 {test|unit-test|bindings|format|lint|debug|loc}"
         Write-Output ""
         Write-Output "Commands:"
-        Write-Output "  test      - Publish and test the 'test' module (fails unless its logs show success), then publish 'blackholio'"
-        Write-Output "  unit-test - Run the snapshot and compile tests of the generator"
+        Write-Output "  test      - Publish the receiver and the 'test' module, test it (fails unless its logs show success and its outbox's greetings reach the receiver in time), then publish 'blackholio'"
+        Write-Output "  unit-test - Run the snapshot and compile tests of the generator, and the runtime groups natively"
+        Write-Output "  bindings  - Regenerate the test module's bindings of the receiver module, which its outbox sends to"
         Write-Output "  format    - Format the code and apply clippy fixes"
         Write-Output "  lint      - Check formatting and fail on any clippy warning, as CI does"
         Write-Output "  debug     - Expand macros and generate AST output"

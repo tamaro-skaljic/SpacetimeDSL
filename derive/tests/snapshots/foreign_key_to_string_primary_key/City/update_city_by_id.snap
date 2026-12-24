@@ -33,7 +33,8 @@ Fails with `ReferenceIntegrityViolation` unless each of these columns references
                     return Err(crate::spacetimedsl::error::SpacetimeDSLError::NotFoundError {
                         table_name: "city".into(),
                         column_names_and_row_values: format!(
-                            "{{ id : {} }}", city.get_id().value()
+                            "{{ id : {} }}", crate
+                            ::spacetimedsl::written_message_value!(city.get_id().value())
                         )
                             .into(),
                     });
@@ -59,7 +60,8 @@ Fails with `ReferenceIntegrityViolation` unless each of these columns references
                             table_name: "city".into(),
                             create_or_update: crate::spacetimedsl::error::CreateOrUpdate::Update,
                             column_names_and_row_values: format!(
-                                "{{ country_code : {} }}", country_code
+                                "{{ country_code : {} }}", crate
+                                ::spacetimedsl::written_message_value!(country_code)
                             )
                                 .into(),
                         }),

@@ -3,7 +3,7 @@
 //! written.
 
 #[spacetimedsl::dsl(
-    plural_name = tickets,
+    plural_accessor = tickets,
     method(update = true, delete = true, soft_delete = true),
     hook(before(soft_delete), after(soft_delete)),
 )]

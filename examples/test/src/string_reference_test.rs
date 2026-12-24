@@ -11,7 +11,7 @@ use crate::spacetimedsl::prelude::*;
 /// A country, keyed by its code. Its before-update hook makes `update_country_by_code` look
 /// the stored row up by that key.
 #[spacetimedsl::dsl(
-    plural_name = countries,
+    plural_accessor = countries,
     method(update = true, delete = true),
     hook(before(update))
 )]
@@ -38,7 +38,7 @@ fn before_country_update(
     Ok(new)
 }
 
-#[spacetimedsl::dsl(plural_name = cities, method(update = true, delete = true))]
+#[spacetimedsl::dsl(plural_accessor = cities, method(update = true, delete = true))]
 #[spacetimedb::table(accessor = city)]
 pub struct City {
     #[primary_key]
@@ -53,7 +53,7 @@ pub struct City {
 }
 
 /// A country has at most one embassy, which keeps the country from being deleted.
-#[spacetimedsl::dsl(plural_name = embassies, method(update = true, delete = true))]
+#[spacetimedsl::dsl(plural_accessor = embassies, method(update = true, delete = true))]
 #[spacetimedb::table(accessor = embassy)]
 pub struct Embassy {
     #[primary_key]
@@ -68,7 +68,7 @@ pub struct Embassy {
 }
 
 /// Keyed by the code of the country it describes.
-#[spacetimedsl::dsl(plural_name = country_profiles, method(update = true, delete = true))]
+#[spacetimedsl::dsl(plural_accessor = country_profiles, method(update = true, delete = true))]
 #[spacetimedb::table(accessor = country_profile)]
 pub struct CountryProfile {
     #[primary_key]
@@ -100,7 +100,7 @@ impl DefaultSingleton for HomeCountry {
 }
 
 #[spacetimedsl::dsl(
-    plural_name = provinces,
+    plural_accessor = provinces,
     method(update = true, delete = true, soft_delete = true)
 )]
 #[spacetimedb::table(accessor = province)]
@@ -115,7 +115,7 @@ pub struct Province {
 
 /// Both referenced and referencing, so a cascade reaching a district goes on to its villages.
 #[spacetimedsl::dsl(
-    plural_name = districts,
+    plural_accessor = districts,
     method(update = true, delete = true, soft_delete = true)
 )]
 #[spacetimedb::table(accessor = district)]
@@ -135,7 +135,7 @@ pub struct District {
 
 /// Its after-delete hook reads the village a cascade has just deleted.
 #[spacetimedsl::dsl(
-    plural_name = villages,
+    plural_accessor = villages,
     method(update = true, delete = true),
     hook(after(delete))
 )]

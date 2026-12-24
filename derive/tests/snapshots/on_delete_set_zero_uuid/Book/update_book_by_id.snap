@@ -34,7 +34,9 @@ Fails with `ReferenceIntegrityViolation` unless each of these columns references
                         return Err(crate::spacetimedsl::error::SpacetimeDSLError::NotFoundError {
                             table_name: "book".into(),
                             column_names_and_row_values: format!(
-                                "{{ id : {} }}", book.get_id().value()
+                                "{{ id : {} }}", crate
+                                ::spacetimedsl::written_message_value!(book.get_id()
+                                .value())
                             )
                                 .into(),
                         });
@@ -60,7 +62,8 @@ Fails with `ReferenceIntegrityViolation` unless each of these columns references
                                 table_name: "book".into(),
                                 create_or_update: crate::spacetimedsl::error::CreateOrUpdate::Update,
                                 column_names_and_row_values: format!(
-                                    "{{ author_id : {} }}", author_id
+                                    "{{ author_id : {} }}", crate
+                                    ::spacetimedsl::written_message_value!(author_id)
                                 )
                                     .into(),
                             }),

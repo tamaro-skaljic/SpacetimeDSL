@@ -3,7 +3,7 @@
 
 use crate::spacetimedsl::prelude::*;
 
-#[spacetimedsl::dsl(plural_name = left_nodes, method(update = true, delete = true))]
+#[spacetimedsl::dsl(plural_accessor = left_nodes, method(update = true, delete = true))]
 #[spacetimedb::table(accessor = left_node)]
 pub struct LeftNode {
     #[primary_key]
@@ -23,7 +23,7 @@ pub struct LeftNode {
     pub right_node_id: u64,
 }
 
-#[spacetimedsl::dsl(plural_name = right_nodes, method(update = false, delete = true))]
+#[spacetimedsl::dsl(plural_accessor = right_nodes, method(update = false, delete = true))]
 #[spacetimedb::table(accessor = right_node)]
 pub struct RightNode {
     #[primary_key]

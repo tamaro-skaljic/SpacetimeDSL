@@ -1,0 +1,13 @@
+error[E0277]: the `greeting` table is an outbox, which no foreign key can reference
+  --> tests/ui/foreign_key_with_on_delete_to_an_outbox.rs:37:55
+   |
+37 |         #[foreign_key(path = crate::greeting, table = greeting, column = id, on_delete = Delete)]
+   |                                                       ^^^^^^^^ SpacetimeDB deletes the rows of the `greeting` table once it has delivered them, outside SpacetimeDSL
+   |
+help: the trait `GreetingTableIsNotAnOutbox` is not implemented for `GreetingTable`
+  --> tests/ui/foreign_key_with_on_delete_to_an_outbox.rs:11:5
+   |
+11 |     #[spacetimedsl::dsl(plural_accessor = greetings, method(update = false, delete = false))]
+   |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+   = note: remove this `#[foreign_key]`
+   = note: this error originates in the attribute macro `spacetimedsl::dsl` (in Nightly builds, run with -Z macro-backtrace for more info)

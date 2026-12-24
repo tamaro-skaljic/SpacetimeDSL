@@ -1,8 +1,8 @@
 //! The rustdoc text which says how a table relates to other tables through `#[foreign_key]`
 //! and `#[referenced_by]`.
 //!
-//! The write and removal methods, the accessors of a foreign key column and the struct show
-//! the same relationships, so each fact is phrased once here.
+//! The write and removal methods, the getter and the setter of a foreign key column and the
+//! struct show the same relationships, so each fact is phrased once here.
 
 use {
     super::{
@@ -38,7 +38,7 @@ pub fn reference_checks(lead: &str, checked_columns: &[&InternalColumn]) -> Stri
             Some(format!(
                 "- `{}`: a row of {}{value_referencing_no_row}",
                 column.rust_field_name,
-                table_and_module(&foreign_key.table_name, &foreign_key.path),
+                table_and_module(&foreign_key.table_accessor, &foreign_key.path),
             ))
         })
         .collect();
@@ -54,7 +54,7 @@ pub fn cascade(removal: Removal, referencing_tables: &[ReferencingTable]) -> Str
         .map(|referencing_table| {
             format!(
                 "- {}",
-                table_and_module(&referencing_table.table_name, &referencing_table.path)
+                table_and_module(&referencing_table.table_accessor, &referencing_table.path)
             )
         })
         .collect();
@@ -79,10 +79,10 @@ pub fn foreign_key(foreign_key: &ForeignKey) -> String {
 }
 
 /// The sections `#[spacetimedsl::dsl]` appends to the struct's documentation: the foreign keys
-/// of the `singular_table_name` table, and the tables its `#[referenced_by]` attributes name.
+/// of the `table_accessor` table, and the tables its `#[referenced_by]` attributes name.
 /// Empty when it has neither.
 pub fn of_struct(
-    singular_table_name: &Ident,
+    table_accessor: &Ident,
     columns: &[Column],
     referencing_tables: &[ReferencingTable],
 ) -> String {
@@ -105,19 +105,19 @@ pub fn of_struct(
         .map(|referencing_table| {
             format!(
                 "- {}",
-                table_and_module(&referencing_table.table_name, &referencing_table.path)
+                table_and_module(&referencing_table.table_accessor, &referencing_table.path)
             )
         })
         .collect();
 
     paragraphs([
         section(
-            &format!("Foreign keys of the `{singular_table_name}` table"),
+            &format!("Foreign keys of the `{table_accessor}` table"),
             None,
             &foreign_keys,
         ),
         section(
-            &format!("Tables referencing the `{singular_table_name}` table"),
+            &format!("Tables referencing the `{table_accessor}` table"),
             None,
             &referencing_tables,
         ),
@@ -129,7 +129,7 @@ fn referenced_column(foreign_key: &ForeignKey) -> String {
     format!(
         "the `{}` column of {}",
         foreign_key.primary_key_column_name,
-        table_and_module(&foreign_key.table_name, &foreign_key.path),
+        table_and_module(&foreign_key.table_accessor, &foreign_key.path),
     )
 }
 
@@ -143,7 +143,7 @@ fn strategies(foreign_key: &ForeignKey) -> [String; 2] {
         Some(strategy) => format!("{name}: `{strategy:?}`"),
         None => format!(
             "{name}: none, the `{}` table is not {capability}",
-            foreign_key.table_name
+            foreign_key.table_accessor
         ),
     };
 

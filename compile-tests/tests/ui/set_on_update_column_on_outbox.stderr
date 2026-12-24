@@ -1,0 +1,5 @@
+error: The `greeting` table is an outbox, whose rows are never updated, so the `modified_at` column can't take the `set_on_update` role: remove the column, or rename it and remove `#[set_on_update]` from it
+  --> tests/ui/set_on_update_column_on_outbox.rs:23:9
+   |
+23 |         modified_at: spacetimedb::Timestamp,
+   |         ^^^^^^^^^^^

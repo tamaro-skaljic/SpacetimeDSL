@@ -1,0 +1,57 @@
+---
+source: derive/src/characterization_tests.rs
+---
+impl<T: crate::spacetimedsl::WriteContext> crate::spacetimedsl::DSL<'_, T> {
+    #[allow(clippy::needless_lifetimes, clippy::too_many_arguments)]
+    /**
+
+Try to get a `Preview` from the `preview` table whose value matches the value from the unique single-column btree index on the `download` column.*/
+    pub fn get_preview_by_download<'a>(
+        &'a self,
+        download: impl Into<PreviewDownload> + Clone,
+    ) -> Result<Preview, crate::spacetimedsl::error::SpacetimeDSLError> {
+        use crate::spacetimedsl::Wrapper;
+        use ::spacetimedb::{CtxDbRead, CtxDbWrite, Table as _};
+        match self.db().preview().download().find(download.clone().into().value()) {
+            Some(preview) => Ok(preview),
+            None => {
+                return Err(crate::spacetimedsl::error::SpacetimeDSLError::NotFoundError {
+                    table_name: "preview".into(),
+                    column_names_and_row_values: format!(
+                        "{{ download : {} }}", crate
+                        ::spacetimedsl::written_message_value!(download.clone().into()
+                        .value())
+                    )
+                        .into(),
+                });
+            }
+        }
+    }
+}
+impl<T: crate::spacetimedsl::ReadContext> crate::spacetimedsl::ReadOnlyDSL<'_, T> {
+    #[allow(clippy::needless_lifetimes, clippy::too_many_arguments)]
+    /**
+
+Try to get a `Preview` from the `preview` table whose value matches the value from the unique single-column btree index on the `download` column.*/
+    pub fn get_preview_by_download<'a>(
+        &'a self,
+        download: impl Into<PreviewDownload> + Clone,
+    ) -> Result<Preview, crate::spacetimedsl::error::SpacetimeDSLError> {
+        use crate::spacetimedsl::Wrapper;
+        use ::spacetimedb::{CtxDbRead, CtxDbWrite, Table as _};
+        match self.db().preview().download().find(download.clone().into().value()) {
+            Some(preview) => Ok(preview),
+            None => {
+                return Err(crate::spacetimedsl::error::SpacetimeDSLError::NotFoundError {
+                    table_name: "preview".into(),
+                    column_names_and_row_values: format!(
+                        "{{ download : {} }}", crate
+                        ::spacetimedsl::written_message_value!(download.clone().into()
+                        .value())
+                    )
+                        .into(),
+                });
+            }
+        }
+    }
+}

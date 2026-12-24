@@ -1,6 +1,6 @@
 //! A struct with two tables, of which the first, `archived_record`, is rejected. The second,
 //! `active_record`, is accepted and still emits what the first one would have emitted for both:
-//! the wrapper type `RecordId` and the accessors its own methods call.
+//! the wrapper type `RecordId` and the getters and setters its own methods call.
 //!
 //! The error after the first follows from it: the `#[referenced_by]` of the `owner` table
 //! reports that the `archived_record` table has to be fixed first.
@@ -8,7 +8,7 @@
 ::spacetimedsl::spacetimedsl!();
 
 pub mod owner {
-    #[spacetimedsl::dsl(plural_name = owners, method(update = false, delete = true))]
+    #[spacetimedsl::dsl(plural_accessor = owners, method(update = false, delete = true))]
     #[spacetimedb::table(accessor = owner, public)]
     pub struct Owner {
         #[primary_key]
@@ -24,7 +24,7 @@ pub mod record {
     #[spacetimedsl::dsl(table = archived_record, method(update = false, delete = true))]
     #[spacetimedb::table(accessor = archived_record, public)]
     #[spacetimedsl::dsl(
-        plural_name = active_records,
+        plural_accessor = active_records,
         table = active_record,
         method(update = false, delete = true)
     )]

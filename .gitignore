@@ -14,3 +14,6 @@ target/
 
 # Compile-test output which did not match the pinned .stderr, written by `trybuild` for review
 /compile-tests/wip
+
+# Scratch files of agents and the files they send
+/.tmp/

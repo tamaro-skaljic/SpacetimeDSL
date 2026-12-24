@@ -11,7 +11,7 @@
 //! All columns are private, which is what `update = false` requires: a non-private column
 //! would get a setter and therefore need an update method.
 
-#[spacetimedsl::dsl(plural_name = audit_entries, method(update = false, delete = false))]
+#[spacetimedsl::dsl(plural_accessor = audit_entries, method(update = false, delete = false))]
 #[spacetimedb::table(accessor = audit_entry, public)]
 pub struct AuditEntry {
     #[primary_key]

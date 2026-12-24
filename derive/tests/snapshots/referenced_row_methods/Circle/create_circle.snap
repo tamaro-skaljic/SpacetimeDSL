@@ -33,7 +33,9 @@ Fails with `ReferenceIntegrityViolation` unless each column references a row:
                             table_name: "circle".into(),
                             create_or_update: crate::spacetimedsl::error::CreateOrUpdate::Create,
                             column_names_and_row_values: format!(
-                                "{{ entity_id : {} }}", circle.get_entity_id().value()
+                                "{{ entity_id : {} }}", crate
+                                ::spacetimedsl::written_message_value!(circle
+                                .get_entity_id().value())
                             )
                                 .into(),
                         }),
@@ -53,7 +55,9 @@ Fails with `ReferenceIntegrityViolation` unless each column references a row:
                             table_name: "circle".into(),
                             create_or_update: crate::spacetimedsl::error::CreateOrUpdate::Create,
                             column_names_and_row_values: format!(
-                                "{{ player_id : {} }}", circle.get_player_id().value()
+                                "{{ player_id : {} }}", crate
+                                ::spacetimedsl::written_message_value!(circle
+                                .get_player_id().value())
                             )
                                 .into(),
                         }),
@@ -73,7 +77,9 @@ Fails with `ReferenceIntegrityViolation` unless each column references a row:
                             error_from: crate::spacetimedsl::error::ErrorFrom::SpacetimeDB,
                             one_or_multiple: crate::spacetimedsl::error::OneOrMultiple::One,
                             column_names_and_row_values: format!(
-                                "{{ entity_id : {} }}", unique_column_values.0
+                                "{{ entity_id : {} }}", crate
+                                ::spacetimedsl::written_message_value!(unique_column_values
+                                .0)
                             )
                                 .into(),
                         })

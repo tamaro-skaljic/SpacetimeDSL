@@ -7,7 +7,7 @@ pub struct ForeignKey {
     /// `self`.
     pub path: Path,
     /// The accessor of the referenced table, from `table = ...`.
-    pub table_name: Ident,
+    pub table_accessor: Ident,
     /// The primary key column of the referenced table, from `column = ...`.
     pub primary_key_column_name: Ident,
     /// What happens to the rows of this table when a row of the referenced table is

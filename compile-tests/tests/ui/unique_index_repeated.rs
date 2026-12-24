@@ -1,13 +1,15 @@
-//! Naming the same index twice in `unique_index(name = …)` says nothing the first one did
-//! not, so it is most likely a copy that should have named another index.
+//! Naming the same index twice in `unique_index(...)` says nothing the first one did not, so
+//! it is most likely a copy that should have named another index. Its deprecated form
+//! `name` names the same index as `accessor` does, and the diagnostic names the repeated one
+//! the way the declaration writes it.
 
 ::spacetimedsl::spacetimedsl!();
 
 pub mod module {
     #[spacetimedsl::dsl(
-        plural_name = modules,
+        plural_accessor = modules,
         method(update = true),
-        unique_index(name = database_and_name),
+        unique_index(accessor = database_and_name),
         unique_index(name = database_and_name)
     )]
     #[spacetimedb::table(

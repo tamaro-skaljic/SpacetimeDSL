@@ -4,7 +4,7 @@
 //!
 //! Every spelling has to be recognised, otherwise the struct generates nothing.
 
-#[::spacetimedsl::dsl(plural_name = gauges, method(update = false))]
+#[::spacetimedsl::dsl(plural_accessor = gauges, method(update = false))]
 #[::spacetimedb::table(accessor = gauge, public)]
 pub struct Gauge {
     #[primary_key]
@@ -13,7 +13,7 @@ pub struct Gauge {
     id: u64,
 }
 
-#[dsl(plural_name = dials, method(update = false))]
+#[dsl(plural_accessor = dials, method(update = false))]
 #[table(accessor = dial, public)]
 pub struct Dial {
     #[primary_key]

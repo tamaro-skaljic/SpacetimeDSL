@@ -4,7 +4,7 @@
 ::spacetimedsl::spacetimedsl!();
 
 pub mod gadget {
-    #[spacetimedsl::dsl(plural_name = gadgets, method(update = false))]
+    #[spacetimedsl::dsl(plural_accessor = gadgets, method(update = false))]
     #[spacetimedb::table(accessor = gadget1, public)]
     #[spacetimedb::table(accessor = gadget2, public)]
     pub struct Gadget {

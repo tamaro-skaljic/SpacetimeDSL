@@ -322,7 +322,8 @@ pub fn accepted_table_trait() -> TokenStream {
     }
 }
 
-/// `internal::HasDeleteMethod`, the fact the table type of a table with a delete method states.
+/// `internal::HasDeleteMethod`, the fact the table type of a table with a delete method states,
+/// and that of an outbox, as [`is_not_an_outbox_trait`] says.
 pub fn has_delete_method_trait() -> TokenStream {
     quote! {
         crate::spacetimedsl::internal::HasDeleteMethod
@@ -337,7 +338,8 @@ pub fn has_no_delete_method_trait() -> TokenStream {
     }
 }
 
-/// `internal::IsSoftDeletable`, the fact the table type of a soft-deletable table states.
+/// `internal::IsSoftDeletable`, the fact the table type of a soft-deletable table states, and
+/// that of an outbox, as [`is_not_an_outbox_trait`] says.
 pub fn is_soft_deletable_trait() -> TokenStream {
     quote! {
         crate::spacetimedsl::internal::IsSoftDeletable
@@ -352,8 +354,18 @@ pub fn is_not_soft_deletable_trait() -> TokenStream {
     }
 }
 
+/// `internal::IsNotAnOutbox`, the fact the table type of every table but an outbox states. An
+/// outbox states every other fact of a table type instead, so that a foreign key to it fails
+/// this check alone.
+pub fn is_not_an_outbox_trait() -> TokenStream {
+    quote! {
+        crate::spacetimedsl::internal::IsNotAnOutbox
+    }
+}
+
 /// `internal::ReferencedBy<#referencing_table_type>`, the fact the table type of a table states
-/// for each table its `#[referenced_by]` attributes name.
+/// for each table its `#[referenced_by]` attributes name, and that of an outbox for every table,
+/// as [`is_not_an_outbox_trait`] says.
 pub fn referenced_by_trait(referencing_table_type: &impl ToTokens) -> TokenStream {
     quote! {
         crate::spacetimedsl::internal::ReferencedBy<#referencing_table_type>
@@ -392,8 +404,8 @@ pub fn wrapper_trait(wrapped_type: &impl ToTokens) -> TokenStream {
     }
 }
 
-/// `use crate::spacetimedsl::Wrapper;`, the import every method body and every accessor
-/// opens with.
+/// `use crate::spacetimedsl::Wrapper;`, the import every method body and every getter and
+/// setter opens with.
 pub fn wrapper_trait_import() -> TokenStream {
     quote! {
         use crate::spacetimedsl::Wrapper;
@@ -413,5 +425,14 @@ pub fn itertools_import() -> TokenStream {
 pub fn spacetimedsl_derive() -> TokenStream {
     quote! {
         crate::spacetimedsl::SpacetimeDSL
+    }
+}
+
+/// `value`, written as a message of the runtime writes the values that it names: a `FileRef`
+/// through its `Debug`, which hides its read secret, and every other value through its
+/// `Display`, which the compiler picks by the value's type.
+pub fn written_message_value(value: &impl ToTokens) -> TokenStream {
+    quote! {
+        crate::spacetimedsl::written_message_value!(#value)
     }
 }

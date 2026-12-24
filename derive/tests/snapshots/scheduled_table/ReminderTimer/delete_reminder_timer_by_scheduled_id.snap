@@ -23,7 +23,8 @@ Try to delete a `ReminderTimer` row in the `reminder_timer` table whose value ma
                 return Err(crate::spacetimedsl::error::SpacetimeDSLError::NotFoundError {
                     table_name: "reminder_timer".into(),
                     column_names_and_row_values: format!(
-                        "{{ scheduled_id : {} }}", & scheduled_id
+                        "{{ scheduled_id : {} }}", crate
+                        ::spacetimedsl::written_message_value!(scheduled_id)
                     )
                         .into(),
                 });
@@ -34,8 +35,8 @@ Try to delete a `ReminderTimer` row in the `reminder_timer` table whose value ma
             table_name: "reminder_timer".into(),
             column_name: "scheduled_id".into(),
             strategy: crate::spacetimedsl::delete::OnDeleteStrategy::Delete,
-            row_value: format!(
-                "{}", ReminderTimerScheduledId::new(row_to_delete.scheduled_id.clone())
+            row_value: crate::spacetimedsl::written_message_value!(
+                row_to_delete.scheduled_id
             )
                 .into(),
             child_entries: vec![],

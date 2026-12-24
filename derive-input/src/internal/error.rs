@@ -9,12 +9,24 @@
 
 use {
     crate::{
-        api::dsl::{soft_delete::SoftDeleteMarkerKind, table::SingletonKind},
-        internal::dsl::column_role,
+        api::dsl::{
+            hook::{HookKind, Timing},
+            reference::ReferencingTable,
+            soft_delete::SoftDeleteMarkerKind,
+            table::SingletonKind,
+        },
+        internal::{
+            StringLiteralTarget,
+            dsl::{
+                accessor::AccessorArgument,
+                column_role,
+                hook::{operation_word, timing_word},
+            },
+        },
     },
     proc_macro2::Span,
     quote::ToTokens,
-    syn::{Error, Ident, Path, Type, Visibility, meta::ParseNestedMeta},
+    syn::{Error, Ident, LitStr, Path, Type, Visibility, meta::ParseNestedMeta},
 };
 
 /// Why a singleton is never soft-deletable, shared by the three shapes it is rejected in.
@@ -22,6 +34,10 @@ const SINGLETON_IS_NEVER_SOFT_DELETABLE: &str = "A singleton holds one row which
 
 /// A visibility the way the user wrote it: `` `pub` ``, `` `pub(crate)` ``,
 /// `` `pub(in path)` ``, or "no visibility modifier" for a private field.
+fn written_path(path: &Path) -> String {
+    path.to_token_stream().to_string().replace(' ', "")
+}
+
 fn written_visibility(visibility: &Visibility) -> String {
     match visibility {
         Visibility::Public(_) => "`pub`".to_string(),
@@ -87,11 +103,11 @@ pub fn generator_bug(struct_name: &Ident, broken_rule: &str) -> Error {
     )
 }
 
-pub fn struct_named_like_its_table_type(struct_name: &Ident, singular_table_name: &Ident) -> Error {
+pub fn struct_named_like_its_table_type(struct_name: &Ident, table_accessor: &Ident) -> Error {
     Error::new_spanned(
         struct_name,
         format!(
-            "`#[dsl]` generates the type `{struct_name}` for the `{singular_table_name}` table, so the struct cannot be called `{struct_name}` as well! Rename the struct, or change `accessor = {singular_table_name}` in its `#[table]`."
+            "`#[dsl]` generates the type `{struct_name}` for the `{table_accessor}` table, so the struct cannot be called `{struct_name}` as well! Rename the struct, or change `accessor = {table_accessor}` in its `#[table]`."
         ),
     )
 }
@@ -153,63 +169,154 @@ pub fn multi_column_index_on_singleton(index_name: &Ident, column_names: &[Ident
     )
 }
 
-// `#[dsl(plural_name)]` and `#[dsl(unique_index)]`
+// `#[dsl(plural_accessor)]` and `#[dsl(unique_index)]`
+//
+// A message that asks for a key names its documented form; a message about a key the
+// declaration writes names it the way the declaration does, which may be its deprecated form.
 
-pub fn missing_plural_name(dsl_arguments: &impl ToTokens) -> Error {
+/// Underlines the deprecated one, which is what to remove.
+pub fn accessor_given_in_both_forms(
+    accessor: &AccessorArgument,
+    deprecated_name: &AccessorArgument,
+) -> Error {
     Error::new_spanned(
-        dsl_arguments,
-        "PluralName must be set in `#[dsl(plural_name = PluralName)]`",
+        deprecated_name,
+        format!(
+            "`{}` and its deprecated form `{}` are both given! Remove `{deprecated_name}`.",
+            accessor.key, deprecated_name.key,
+        ),
     )
 }
 
-pub fn plural_name_on_singleton(plural_name: &Ident) -> Error {
+pub fn missing_plural_accessor(dsl_arguments: &impl ToTokens) -> Error {
     Error::new_spanned(
-        plural_name,
-        "`plural_name` is not allowed on singleton tables! Use `#[dsl(singleton)]` without `plural_name`.",
+        dsl_arguments,
+        "PluralAccessor must be set in `#[dsl(plural_accessor = PluralAccessor)]`",
+    )
+}
+
+pub fn plural_accessor_on_singleton(plural_accessor: &AccessorArgument) -> Error {
+    let key = &plural_accessor.key;
+
+    Error::new_spanned(
+        &plural_accessor.accessor,
+        format!(
+            "`{key}` is not allowed on singleton tables! Use `#[dsl(singleton)]` without `{key}`."
+        ),
     )
 }
 
 /// Built by [`ParseNestedMeta::error`], which underlines `unique_index` together with its
 /// arguments.
-pub fn missing_unique_index_name(meta: &ParseNestedMeta<'_>) -> Error {
+pub fn missing_unique_index_accessor(meta: &ParseNestedMeta<'_>) -> Error {
     meta.error(
-        "IndexName must be set in `#[dsl(unique_index(name = IndexName))]`, e.g. `name = my_index`.",
+        "IndexAccessor must be set in `#[dsl(unique_index(accessor = IndexAccessor))]`, e.g. `accessor = my_index`.",
     )
 }
 
-pub fn unique_index_on_singleton(unique_index_name: &Ident, names_a_declared_index: bool) -> Error {
+pub fn unique_index_on_singleton(
+    unique_index: &AccessorArgument,
+    names_a_declared_index: bool,
+) -> Error {
+    let accessor = &unique_index.accessor;
+
     let removal = match names_a_declared_index {
         true => format!(
-            "Remove `unique_index(name = {unique_index_name})` and the `{unique_index_name}` index from `#[table]`."
+            "Remove `unique_index({unique_index})` and the `{accessor}` index from `#[table]`."
         ),
-        false => format!("Remove `unique_index(name = {unique_index_name})`."),
+        false => format!("Remove `unique_index({unique_index})`."),
     };
 
     Error::new_spanned(
-        unique_index_name,
+        accessor,
         format!("`unique_index` is not allowed on singleton tables! {removal}"),
     )
 }
 
-pub fn unknown_unique_index(unique_index_name: &Ident, declared_indices: &[&Ident]) -> Error {
-    let declared = match declared_indices.is_empty() {
+/// The accessors `unique_index` takes, listed: those of the indices over several columns.
+fn quoted_list_or_none(multi_column_indices: &[&Ident]) -> String {
+    match multi_column_indices.is_empty() {
         true => "none".to_string(),
-        false => quoted_list(declared_indices),
-    };
+        false => quoted_list(multi_column_indices),
+    }
+}
 
+pub fn unknown_unique_index(
+    unique_index_accessor: &Ident,
+    multi_column_indices: &[&Ident],
+) -> Error {
     Error::new_spanned(
-        unique_index_name,
+        unique_index_accessor,
         format!(
-            "No index of this table has the accessor `{unique_index_name}`! Its indices: {declared}."
+            "No index of this table has the accessor `{unique_index_accessor}`! Its indices over several columns: {}.",
+            quoted_list_or_none(multi_column_indices)
         ),
     )
 }
 
-pub fn repeated_unique_index(unique_index_name: &Ident) -> Error {
+pub fn unique_index_with_string_literal(
+    literal: &LitStr,
+    target: StringLiteralTarget<'_>,
+) -> Error {
+    let fix = match target {
+        StringLiteralTarget::IndexOverSeveralColumns { accessor } => {
+            format!("Write `unique_index(accessor = {accessor})`.")
+        }
+        StringLiteralTarget::IndexOverOneColumn { accessor, column } => format!(
+            "The string names `{accessor}`, an index over the one column `{column}`, which `unique_index` doesn't make unique: put `#[unique]` on `{column}`, which makes `{accessor}` unique, and remove this `unique_index`."
+        ),
+        StringLiteralTarget::UniqueIndexOverOneColumn { accessor, column } => format!(
+            "The string names `{accessor}`, an index over the one column `{column}`, which is unique already: remove this `unique_index`."
+        ),
+        StringLiteralTarget::NoIndex {
+            multi_column_indices,
+        } => format!(
+            "The accessors of this table's indices over several columns: {}.",
+            quoted_list_or_none(multi_column_indices)
+        ),
+    };
+
     Error::new_spanned(
-        unique_index_name,
+        literal,
         format!(
-            "`unique_index(name = {unique_index_name})` is given twice! Remove this one, or name another index."
+            "`unique_index` takes the accessor of an index as an identifier, not a string such as its canonical name! {fix}"
+        ),
+    )
+}
+
+pub fn unique_index_on_single_column_index(
+    unique_index: &AccessorArgument,
+    column: &Ident,
+) -> Error {
+    let accessor = &unique_index.accessor;
+
+    Error::new_spanned(
+        accessor,
+        format!(
+            "`{accessor}` is an index over the one column `{column}`, which `unique_index` doesn't make unique! Put `#[unique]` on `{column}`, which makes `{accessor}` unique, and remove `unique_index({unique_index})`."
+        ),
+    )
+}
+
+pub fn unique_index_on_unique_single_column_index(
+    unique_index: &AccessorArgument,
+    column: &Ident,
+) -> Error {
+    let accessor = &unique_index.accessor;
+
+    Error::new_spanned(
+        accessor,
+        format!(
+            "`{accessor}` is an index over the one column `{column}`, which is unique already! Remove `unique_index({unique_index})`."
+        ),
+    )
+}
+
+pub fn repeated_unique_index(unique_index: &AccessorArgument) -> Error {
+    Error::new_spanned(
+        &unique_index.accessor,
+        format!(
+            "`unique_index({unique_index})` is given twice! Remove this one, or name another index."
         ),
     )
 }
@@ -313,6 +420,127 @@ pub fn after_soft_delete_hook_on_table_not_soft_deletable(hook: Span) -> Error {
     )
 }
 
+pub fn send_hook_on_table_that_is_not_an_outbox(hook: Span, timing: Timing) -> Error {
+    let timing = timing_word(timing);
+
+    Error::new(
+        hook,
+        format!(
+            "Only an outbox has a `{timing}_send` hook, since only its insert sends: write `{timing}(insert)`, or make the table an outbox with `outbox(...)` on `#[spacetimedb::table]`"
+        ),
+    )
+}
+
+// An outbox
+
+pub fn singleton_outbox(singleton: Span, table_accessor: &Ident) -> Error {
+    Error::new(
+        singleton,
+        format!(
+            "The `{table_accessor}` table is an outbox, whose rows are messages that SpacetimeDB sends, so it can't be a singleton: remove `singleton`, and write a `plural_accessor`"
+        ),
+    )
+}
+
+pub fn outbox_with_methods_beyond_insert(span: Span, table_accessor: &Ident) -> Error {
+    Error::new(
+        span,
+        format!(
+            "The `{table_accessor}` table is an outbox, whose rows are only inserted, through `send_{table_accessor}`: write `#[dsl(method(update = false, delete = false))]`"
+        ),
+    )
+}
+
+pub fn soft_deletable_outbox(
+    soft_delete_method_path: &impl ToTokens,
+    table_accessor: &Ident,
+) -> Error {
+    Error::new_spanned(
+        soft_delete_method_path,
+        format!(
+            "The `{table_accessor}` table is an outbox, whose rows are only inserted, through `send_{table_accessor}`, so it can't be soft-deletable: remove `soft_delete` from `#[dsl(method(...))]`"
+        ),
+    )
+}
+
+pub fn foreign_key_on_outbox(
+    foreign_key_attribute: &impl ToTokens,
+    table_accessor: &Ident,
+    referenced_table_accessor: &Ident,
+    referenced_table_path: &Path,
+) -> Error {
+    let referenced_table_path = written_path(referenced_table_path);
+
+    Error::new_spanned(
+        foreign_key_attribute,
+        format!(
+            "The `{table_accessor}` table is an outbox, which takes no foreign key: remove `#[foreign_key(...)]` and the `#[referenced_by]` that names the `{table_accessor}` table on the `{referenced_table_accessor}` table in `{referenced_table_path}`, and check the row that a message refers to in a `before(send)` hook"
+        ),
+    )
+}
+
+pub fn referenced_by_on_outbox(
+    referenced_by_attribute: &impl ToTokens,
+    table_accessor: &Ident,
+    referencing_table: &ReferencingTable,
+) -> Error {
+    let ReferencingTable {
+        path,
+        table_accessor: referencing_table_accessor,
+    } = referencing_table;
+
+    let path = written_path(path);
+
+    Error::new_spanned(
+        referenced_by_attribute,
+        format!(
+            "The `{table_accessor}` table is an outbox, whose rows SpacetimeDB deletes once it has delivered them, outside SpacetimeDSL, so no foreign key can reference it: remove `#[referenced_by(...)]`, and the `#[foreign_key]` of the `{referencing_table_accessor}` table in `{path}` that references it"
+        ),
+    )
+}
+
+pub fn set_on_update_column_on_outbox(column_name: &Ident, table_accessor: &Ident) -> Error {
+    Error::new_spanned(
+        column_name,
+        format!(
+            "The `{table_accessor}` table is an outbox, whose rows are never updated, so the `{column_name}` column can't take the `set_on_update` role: remove the column, or rename it and remove `#[set_on_update]` from it"
+        ),
+    )
+}
+
+pub fn marker_column_on_outbox(column_name: &Ident, table_accessor: &Ident) -> Error {
+    Error::new_spanned(
+        column_name,
+        format!(
+            "The `{table_accessor}` table is an outbox, whose rows are never soft-deleted, so the `{column_name}` column can't take the soft-delete marker role: remove the column, or rename it and remove `#[set_on_soft_delete]` from it"
+        ),
+    )
+}
+
+pub fn hook_beyond_send_on_outbox(hook: Span, kind: HookKind, table_accessor: &Ident) -> Error {
+    let HookKind { timing, operation } = kind;
+
+    let written_hook = format!("{}({})", timing_word(timing), operation_word(operation));
+
+    Error::new(
+        hook,
+        format!(
+            "The `{table_accessor}` table is an outbox, whose rows are only inserted, through `send_{table_accessor}`, so it takes no `{written_hook}` hook: remove it from `hook(...)`"
+        ),
+    )
+}
+
+pub fn insert_hook_on_outbox(hook: Span, timing: Timing, table_accessor: &Ident) -> Error {
+    let timing = timing_word(timing);
+
+    Error::new(
+        hook,
+        format!(
+            "The `{table_accessor}` table is an outbox, whose insert is `send_{table_accessor}`: write `{timing}(send)` in place of `{timing}(insert)`"
+        ),
+    )
+}
+
 // `#[primary_key]`, `#[index]` and `#[unique]`
 
 pub fn missing_primary_key(struct_name: &Ident) -> Error {
@@ -322,17 +550,14 @@ pub fn missing_primary_key(struct_name: &Ident) -> Error {
     )
 }
 
-pub fn primary_key_prefixed_with_table_name(
-    column_name: &Ident,
-    singular_table_name: &Ident,
-) -> Error {
+pub fn primary_key_prefixed_with_table_name(column_name: &Ident, table_accessor: &Ident) -> Error {
     Error::new_spanned(
         column_name,
         format!(
             "A #[primary_key] column must not be prefixed with the table's name! Use `{}` instead of `{}`.",
             column_name
                 .to_string()
-                .strip_prefix(&format!("{singular_table_name}_"))
+                .strip_prefix(&format!("{table_accessor}_"))
                 .unwrap_or("id"),
             column_name,
         ),
@@ -866,7 +1091,7 @@ pub fn missing_foreign_key_path(foreign_key_meta: &impl ToTokens) -> Error {
 pub fn missing_foreign_key_table(foreign_key_meta: &impl ToTokens) -> Error {
     Error::new_spanned(
         foreign_key_meta,
-        "TableName must be set in `#[foreign_key(table = TableName)]`, e.g. `table = my_table`. Supply the name of the referenced table.",
+        "TableAccessor must be set in `#[foreign_key(table = TableAccessor)]`, e.g. `table = my_table`. Supply the accessor of the referenced table.",
     )
 }
 
@@ -910,12 +1135,14 @@ pub fn set_zero_strategy_on_unique_column(foreign_key_meta: &impl ToTokens) -> E
 
 pub fn set_zero_strategy_on_unique_multi_column_index_column(
     foreign_key_meta: &impl ToTokens,
-    unique_index_name: &Ident,
+    unique_index: &AccessorArgument,
 ) -> Error {
+    let accessor = &unique_index.accessor;
+
     Error::new_spanned(
         foreign_key_meta,
         format!(
-            "`OnDeleteStrategy::SetZero` is not allowed on a column of the unique multi-column index `{unique_index_name}`!\nTwo cleared rows which agree in the index's other columns would repeat its values, and SpacetimeDSL checks the index only when a row is created or updated. Remove `unique_index(name = {unique_index_name})`, or choose another strategy, such as `on_delete = Delete`."
+            "`OnDeleteStrategy::SetZero` is not allowed on a column of the unique multi-column index `{accessor}`!\nTwo cleared rows which agree in the index's other columns would repeat its values, and SpacetimeDSL checks the index only when a row is created or updated. Remove `unique_index({unique_index})`, or choose another strategy, such as `on_delete = Delete`."
         ),
     )
 }
@@ -1039,6 +1266,6 @@ pub fn missing_referenced_by_path(referenced_by_meta: &impl ToTokens) -> Error {
 pub fn missing_referenced_by_table(referenced_by_meta: &impl ToTokens) -> Error {
     Error::new_spanned(
         referenced_by_meta,
-        "TableName must be set in `#[referenced_by(table = TableName)]`, e.g. `table = my_table`.",
+        "TableAccessor must be set in `#[referenced_by(table = TableAccessor)]`, e.g. `table = my_table`. Supply the accessor of the referencing table.",
     )
 }

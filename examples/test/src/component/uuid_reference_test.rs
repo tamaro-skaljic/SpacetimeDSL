@@ -10,7 +10,7 @@ use {
 };
 
 #[spacetimedsl::dsl(
-    plural_name = uuid_references,
+    plural_accessor = uuid_references,
     method(update = false),
 )]
 #[spacetimedb::table(
@@ -32,7 +32,7 @@ pub struct UUIDReference {
 /// Like `UUIDReference`, but deleting the referenced record resets the key to `Uuid::NIL`,
 /// the `Uuid` that references no row.
 #[spacetimedsl::dsl(
-    plural_name = uuid_set_zero_references,
+    plural_accessor = uuid_set_zero_references,
     method(update = true),
 )]
 #[spacetimedb::table(

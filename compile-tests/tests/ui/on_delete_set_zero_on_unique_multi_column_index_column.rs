@@ -8,7 +8,7 @@
 ::spacetimedsl::spacetimedsl!();
 
 pub mod warehouse {
-    #[spacetimedsl::dsl(plural_name = warehouses, method(update = false, delete = true))]
+    #[spacetimedsl::dsl(plural_accessor = warehouses, method(update = false, delete = true))]
     #[spacetimedb::table(accessor = warehouse, public)]
     pub struct Warehouse {
         #[primary_key]
@@ -21,9 +21,9 @@ pub mod warehouse {
 
 pub mod shipment {
     #[spacetimedsl::dsl(
-        plural_name = shipments,
+        plural_accessor = shipments,
         method(update = true, delete = true),
-        unique_index(name = warehouse_and_slot),
+        unique_index(accessor = warehouse_and_slot),
     )]
     #[spacetimedb::table(
         accessor = shipment,

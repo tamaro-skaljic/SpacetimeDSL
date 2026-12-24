@@ -7,7 +7,7 @@
 //!
 //! The fixture is only expanded, never compiled, so `other_crate` does not have to exist.
 
-#[spacetimedsl::dsl(plural_name = shipments, method(update = true))]
+#[spacetimedsl::dsl(plural_accessor = shipments, method(update = true))]
 #[spacetimedb::table(accessor = shipment, public)]
 pub struct Shipment {
     #[primary_key]
@@ -26,7 +26,7 @@ pub struct Shipment {
     pub destination_warehouse_id: core::primitive::u64,
 }
 
-#[spacetimedsl::dsl(plural_name = transfers, method(update = true))]
+#[spacetimedsl::dsl(plural_accessor = transfers, method(update = true))]
 #[spacetimedb::table(accessor = transfer, public)]
 pub struct Transfer {
     #[primary_key]

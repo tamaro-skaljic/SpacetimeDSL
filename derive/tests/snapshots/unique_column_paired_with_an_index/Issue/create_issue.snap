@@ -1,0 +1,46 @@
+---
+source: derive/src/characterization_tests.rs
+---
+impl<T: crate::spacetimedsl::WriteContext> crate::spacetimedsl::DSL<'_, T> {
+    #[allow(clippy::needless_lifetimes, clippy::too_many_arguments)]
+    ///Create a row in the `issue` table.
+    pub fn create_issue<'a>(
+        &'a self,
+        issue: CreateIssue,
+    ) -> Result<Issue, crate::spacetimedsl::error::SpacetimeDSLError> {
+        use crate::spacetimedsl::Wrapper;
+        use ::spacetimedb::{CtxDbRead, CtxDbWrite, Table as _};
+        let id = u64::default();
+        let number = issue.number;
+        let issue = Issue { id, number };
+        let unique_column_values = (issue.id.clone(), issue.number.clone());
+        match self.db().issue().try_insert(issue) {
+            Ok(entity) => Ok(entity),
+            Err(error) => {
+                match error {
+                    ::spacetimedb::TryInsertError::UniqueConstraintViolation(_) => {
+                        Err(crate::spacetimedsl::error::SpacetimeDSLError::UniqueConstraintViolation {
+                            table_name: "issue".into(),
+                            action: crate::spacetimedsl::error::Action::Create,
+                            error_from: crate::spacetimedsl::error::ErrorFrom::SpacetimeDB,
+                            one_or_multiple: crate::spacetimedsl::error::OneOrMultiple::One,
+                            column_names_and_row_values: format!(
+                                "{{ id : {}, number : {} }}", crate
+                                ::spacetimedsl::written_message_value!(unique_column_values
+                                .0), crate
+                                ::spacetimedsl::written_message_value!(unique_column_values
+                                .1)
+                            )
+                                .into(),
+                        })
+                    }
+                    ::spacetimedb::TryInsertError::AutoIncOverflow(_) => {
+                        Err(crate::spacetimedsl::error::SpacetimeDSLError::AutoIncOverflow {
+                            table_name: "issue".into(),
+                        })
+                    }
+                }
+            }
+        }
+    }
+}

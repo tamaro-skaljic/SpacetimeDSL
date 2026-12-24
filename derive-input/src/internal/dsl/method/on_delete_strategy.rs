@@ -7,7 +7,7 @@
 
 use {
     super::{
-        context::{self, MethodGenerationContext},
+        context::MethodGenerationContext,
         disallow::{self, GuardedWrite},
         hook_call::hook_use_and_call,
         naming::{cascade_binding, referenced_table_function_name},
@@ -67,9 +67,8 @@ pub fn on_delete_strategy_implementation(
     let MethodGenerationContext {
         spacetimedsl_table,
         internal_columns,
-        primary_key_column,
-        singular_table_name,
-        singular_table_name_as_string,
+        table_accessor,
+        table_accessor_as_string,
         primary_key_column_name,
         ..
     } = context;
@@ -90,7 +89,7 @@ pub fn on_delete_strategy_implementation(
     let spacetimedb_call_prefix = quote! {
         #dsl
             .db()
-            .#singular_table_name()
+            .#table_accessor()
     };
     let entry_list_or_panic = unwrap_or_panic_naming_the_key(
         ENTRY_LIST_PREPARED,
@@ -123,68 +122,53 @@ pub fn on_delete_strategy_implementation(
         let column_name = &column.rust_field.name;
         let column_name_as_string = column_name.to_string();
 
-        // A singleton has no index on a foreign key column, so find its one row by the
-        // injected primary key and check the column afterwards.
-        let index_uniqueness = if is_singleton {
-            // Singleton has at most 1 row, treat as unique
-            IndexUniqueness::Unique
-        } else {
-            match column
-                .spacetimedb_column
-                .single_column_index
-                .as_ref()
-                .expect("A foreign key column always has a single-column index, except in singleton-tables")
-                .is_unique
-            {
-                true => IndexUniqueness::Unique,
-                false => IndexUniqueness::NonUnique,
-            }
-        };
-
-        let row_finder = if is_singleton {
-            // For singletons, find the single row by PK and check FK column manually
+        let (index_uniqueness, row_finder) = if is_singleton {
+            // A singleton has no index on a foreign key column, but at most one row, so find
+            // that row by the injected primary key and check the column afterwards.
             let primary_key = singleton::primary_key_ident();
             let primary_key_value = singleton::primary_key_value();
 
-            quote! {
-                #spacetimedb_call_prefix.#primary_key().find(&#primary_key_value).filter(|row| row.#column_name == *#primary_key_value_of_a_row_of_another_table_to_delete)
-            }
+            (
+                IndexUniqueness::Unique,
+                quote! {
+                    #spacetimedb_call_prefix.#primary_key().find(&#primary_key_value).filter(|row| row.#column_name == *#primary_key_value_of_a_row_of_another_table_to_delete)
+                },
+            )
         } else {
-            // The index is reached through its own accessor, which is the column's name only
-            // when the index was declared on the field rather than in `#[table]`.
-            let index_name = &column
+            let index = column
                 .spacetimedb_column
                 .single_column_index
                 .as_ref()
-                .expect("A foreign key column always has a single-column index, except in singleton-tables")
-                .name;
+                .expect("A foreign key column always has a single-column index, except in singleton-tables");
 
-            match index_uniqueness {
-                IndexUniqueness::Unique => {
+            let table_handle_method = &index.table_handle_method;
+
+            match index.is_unique {
+                true => (
+                    IndexUniqueness::Unique,
                     quote! {
-                        #spacetimedb_call_prefix.#index_name().find(#primary_key_value_of_a_row_of_another_table_to_delete)
-                    }
-                }
-                IndexUniqueness::NonUnique => {
+                        #spacetimedb_call_prefix.#table_handle_method().find(#primary_key_value_of_a_row_of_another_table_to_delete)
+                    },
+                ),
+                false => (
+                    IndexUniqueness::NonUnique,
                     quote! {
-                        #spacetimedb_call_prefix.#index_name().filter(#primary_key_value_of_a_row_of_another_table_to_delete)
-                    }
-                }
+                        #spacetimedb_call_prefix.#table_handle_method().filter(#primary_key_value_of_a_row_of_another_table_to_delete)
+                    },
+                ),
             }
         };
         let row_value_format = if is_singleton {
-            // The injected primary key has no wrapper type to render it.
+            // The injected primary key's value is known now, and is no `FileRef`.
             let rendered_primary_key_value = singleton::rendered_primary_key_value();
 
             quote! { #rendered_primary_key_value.to_string() }
         } else {
-            let wrapper_type_struct_name_or_path =
-                context::primary_key_wrapper_type(primary_key_column);
-            quote! { format!("{}", #wrapper_type_struct_name_or_path::new(#primary_key_column_name.clone())) }
+            runtime::written_message_value(&quote! { #primary_key_column_name })
         };
 
         let create_entry = runtime::deletion_result_entry(
-            singular_table_name_as_string,
+            table_accessor_as_string,
             &column_name_as_string,
             on_delete_strategy,
             &row_value_format,
@@ -305,7 +289,7 @@ pub fn on_delete_strategy_implementation(
                         let error_strategy =
                             referenced_table_function_call_for_strategy_implementation(
                                 Removal::Hard,
-                                singular_table_name,
+                                table_accessor,
                                 OnDeleteStrategy::Error,
                                 &on_error_handler,
                             );
@@ -313,7 +297,7 @@ pub fn on_delete_strategy_implementation(
                         let delete_strategy =
                             referenced_table_function_call_for_strategy_implementation(
                                 Removal::Hard,
-                                singular_table_name,
+                                table_accessor,
                                 OnDeleteStrategy::Delete,
                                 &on_error_handler,
                             );
@@ -322,8 +306,8 @@ pub fn on_delete_strategy_implementation(
                         let set_none_strategy =
                             referenced_table_function_call_for_strategy_implementation(
                                 Removal::Hard,
-                                singular_table_name,
-                                &singular_table_name_as_string,
+                                table_accessor,
+                                &table_accessor_as_string,
                                 OnDeleteStrategy::SetNone,
                                 &on_error_handler
                             );
@@ -332,7 +316,7 @@ pub fn on_delete_strategy_implementation(
                         let set_zero_strategy =
                             referenced_table_function_call_for_strategy_implementation(
                                 Removal::Hard,
-                                singular_table_name,
+                                table_accessor,
                                 OnDeleteStrategy::SetZero,
                                 &on_error_handler,
                             );
@@ -340,7 +324,7 @@ pub fn on_delete_strategy_implementation(
                         let ignore_strategy =
                             referenced_table_function_call_for_strategy_implementation(
                                 Removal::Hard,
-                                singular_table_name,
+                                table_accessor,
                                 OnDeleteStrategy::Ignore,
                                 &on_error_handler,
                             );
@@ -570,7 +554,7 @@ pub fn on_delete_strategy_implementation(
                         let error_strategy =
                             referenced_table_function_call_for_strategy_implementation(
                                 Removal::Soft,
-                                singular_table_name,
+                                table_accessor,
                                 OnDeleteStrategy::Error,
                                 &on_error_handler,
                             );
@@ -578,7 +562,7 @@ pub fn on_delete_strategy_implementation(
                         let soft_delete_strategy =
                             referenced_table_function_call_for_strategy_implementation(
                                 Removal::Soft,
-                                singular_table_name,
+                                table_accessor,
                                 OnDeleteStrategy::SoftDelete,
                                 &on_error_handler,
                             );
@@ -586,7 +570,7 @@ pub fn on_delete_strategy_implementation(
                         let ignore_strategy =
                             referenced_table_function_call_for_strategy_implementation(
                                 Removal::Soft,
-                                singular_table_name,
+                                table_accessor,
                                 OnDeleteStrategy::Ignore,
                                 &on_error_handler,
                             );
@@ -922,7 +906,7 @@ fn store_the_row(
 
 fn referenced_table_function_call_for_strategy_implementation(
     removal: Removal,
-    singular_table_name: &Ident,
+    table_accessor: &Ident,
     on_delete_strategy: OnDeleteStrategy,
     on_error_handler: &TokenStream,
 ) -> TokenStream {
@@ -936,7 +920,7 @@ fn referenced_table_function_call_for_strategy_implementation(
         cascade_binding::primary_key_value_of_a_row_to_delete();
     let child_entries_or_panic = child_entries_of_a_row_to_delete_or_panic();
     let referenced_table_function_name =
-        referenced_table_function_name(removal, &OneOrMultiple::Multiple, singular_table_name);
+        referenced_table_function_name(removal, &OneOrMultiple::Multiple, table_accessor);
     let referenced_table_call = runtime::dsl_internals_call(
         &referenced_table_function_name,
         &quote! { #dsl, #on_delete_strategy, &#primary_key_values_of_rows_to_delete[..] },
@@ -989,8 +973,10 @@ const CHILD_ENTRIES_ONLY_FOR_ROWS_TO_DELETE: &str = "the referencing tables retu
 fn unwrap_or_panic_naming_the_key(invariant: &str, key: &impl ToTokens) -> TokenStream {
     let message = format!("{invariant}, which does not hold for {{}}");
 
+    let written_key = runtime::written_message_value(key);
+
     quote! {
-        .unwrap_or_else(|| panic!(#message, #key))
+        .unwrap_or_else(|| panic!(#message, #written_key))
     }
 }
 

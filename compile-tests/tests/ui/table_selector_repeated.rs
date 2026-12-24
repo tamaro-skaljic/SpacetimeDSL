@@ -4,7 +4,7 @@
 
 pub mod gadget {
     #[spacetimedsl::dsl(
-        plural_name = gadgets,
+        plural_accessor = gadgets,
         table = gadget1,
         table = gadget2,
         method(update = false)

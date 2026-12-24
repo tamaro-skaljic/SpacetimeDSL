@@ -179,10 +179,10 @@ impl SpacetimeDSLTableMethods {
         context: &MethodGenerationContext,
         columns: &[Column],
     ) -> syn::Result<(SpacetimeDSLTableMethods, TableContributions)> {
-        if context.struct_name == naming::table_type_name(&context.singular_table_name) {
+        if context.struct_name == naming::table_type_name(&context.table_accessor) {
             return Err(error::struct_named_like_its_table_type(
                 &context.struct_name,
-                &context.singular_table_name,
+                &context.table_accessor,
             ));
         }
 
@@ -205,7 +205,7 @@ impl SpacetimeDSLTableMethods {
 
         contributions.merge(TableContributions {
             struct_doc_comment: relationship_doc::of_struct(
-                &context.singular_table_name,
+                &context.table_accessor,
                 columns,
                 &context.spacetimedsl_table.referencing_tables,
             ),
@@ -344,7 +344,7 @@ fn foreign_key_columns_by_referenced_table(
         };
 
         let columns_of_the_referenced_table = columns_by_referenced_table
-            .entry(&foreign_key.table_name)
+            .entry(&foreign_key.table_accessor)
             .or_default();
 
         if let Some(first_column) = columns_of_the_referenced_table.first() {
@@ -489,7 +489,7 @@ fn get_by_primary_key(
     Ok(Some(SpacetimeDSLMethod {
         doc_comment: format!(
             "Look a row of the `{}` table up by its primary key, for the tables whose foreign keys reference it.",
-            context.singular_table_name
+            context.table_accessor
         ),
         method_name: naming::get_by_primary_key_method_name(),
         method_args,

@@ -23,7 +23,9 @@ Try to get a `Stage` from the `stage` table whose value matches the value from t
                 return Err(crate::spacetimedsl::error::SpacetimeDSLError::NotFoundError {
                     table_name: "stage".into(),
                     column_names_and_row_values: format!(
-                        "{{ next_stage_id : {} }}", next_stage_id.clone().into().value()
+                        "{{ next_stage_id : {} }}", crate
+                        ::spacetimedsl::written_message_value!(next_stage_id.clone()
+                        .into().value())
                     )
                         .into(),
                 });
@@ -53,7 +55,9 @@ Try to get a `Stage` from the `stage` table whose value matches the value from t
                 return Err(crate::spacetimedsl::error::SpacetimeDSLError::NotFoundError {
                     table_name: "stage".into(),
                     column_names_and_row_values: format!(
-                        "{{ next_stage_id : {} }}", next_stage_id.clone().into().value()
+                        "{{ next_stage_id : {} }}", crate
+                        ::spacetimedsl::written_message_value!(next_stage_id.clone()
+                        .into().value())
                     )
                         .into(),
                 });

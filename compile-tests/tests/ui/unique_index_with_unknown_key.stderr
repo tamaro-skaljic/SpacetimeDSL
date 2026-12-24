@@ -1,0 +1,5 @@
+error: expected `accessor`
+  --> tests/ui/unique_index_with_unknown_key.rs:10:22
+   |
+10 |         unique_index(accesor = row_and_number),
+   |                      ^^^^^^^

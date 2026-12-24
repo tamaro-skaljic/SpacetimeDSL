@@ -1,7 +1,7 @@
 ::spacetimedsl::spacetimedsl!();
 
 pub mod session {
-    #[spacetimedsl::dsl(plural_name = sessions, method(update = false))]
+    #[spacetimedsl::dsl(plural_accessor = sessions, method(update = false))]
     #[spacetimedb::table(accessor = session, public)]
     pub struct Session {
         #[primary_key]

@@ -25,8 +25,11 @@ impl<T: crate::spacetimedsl::WriteContext> crate::spacetimedsl::DSL<'_, T> {
                             error_from: crate::spacetimedsl::error::ErrorFrom::SpacetimeDB,
                             one_or_multiple: crate::spacetimedsl::error::OneOrMultiple::One,
                             column_names_and_row_values: format!(
-                                "{{ id : {}, external_id : {} }}", unique_column_values.0,
-                                unique_column_values.1
+                                "{{ id : {}, external_id : {} }}", crate
+                                ::spacetimedsl::written_message_value!(unique_column_values
+                                .0), crate
+                                ::spacetimedsl::written_message_value!(unique_column_values
+                                .1)
                             )
                                 .into(),
                         })

@@ -4,7 +4,7 @@
 
 use spacetimedb::Uuid;
 
-#[spacetimedsl::dsl(plural_name = licenses, method(update = true))]
+#[spacetimedsl::dsl(plural_accessor = licenses, method(update = true))]
 #[spacetimedb::table(accessor = license, public)]
 pub struct License {
     #[primary_key]

@@ -28,7 +28,10 @@ Use it like `loan_id.get_branch(&dsl)`.*/
         if loan.branch_id == 0 {
             return Err(crate::spacetimedsl::error::SpacetimeDSLError::NotFoundError {
                 table_name: "branch".into(),
-                column_names_and_row_values: format!("{{ id : {} }}", 0).into(),
+                column_names_and_row_values: format!(
+                    "{{ id : {} }}", crate ::spacetimedsl::written_message_value!(0)
+                )
+                    .into(),
             });
         }
         self::BranchTable::get_by_primary_key(&dsl, loan.get_branch_id())

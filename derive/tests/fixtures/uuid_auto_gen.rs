@@ -7,7 +7,7 @@
 
 use spacetimedb::Uuid;
 
-#[spacetimedsl::dsl(plural_name = accounts, method(update = true))]
+#[spacetimedsl::dsl(plural_accessor = accounts, method(update = true))]
 #[spacetimedb::table(accessor = account, public)]
 pub struct Account {
     #[primary_key]
@@ -19,7 +19,7 @@ pub struct Account {
     pub name: String,
 }
 
-#[spacetimedsl::dsl(plural_name = session_tokens, method(update = true))]
+#[spacetimedsl::dsl(plural_accessor = session_tokens, method(update = true))]
 #[spacetimedb::table(accessor = session_token, public)]
 pub struct SessionToken {
     #[primary_key]

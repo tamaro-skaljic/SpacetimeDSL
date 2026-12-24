@@ -1,0 +1,27 @@
+---
+source: derive/src/characterization_tests.rs
+---
+impl<T: crate::spacetimedsl::WriteContext> crate::spacetimedsl::DSL<'_, T> {
+    #[allow(clippy::needless_lifetimes, clippy::too_many_arguments)]
+    ///Get a `Attachment` iterator that contains all rows in the `attachment` table whose value matches the value from the single-column btree index on the `preview` column.
+    pub fn get_attachments_by_preview<'a>(
+        &'a self,
+        preview: &'a FileRef,
+    ) -> impl Iterator<Item = Attachment> {
+        use crate::spacetimedsl::Wrapper;
+        use ::spacetimedb::{CtxDbRead, CtxDbWrite, Table as _};
+        self.db().attachment().preview().filter(preview)
+    }
+}
+impl<T: crate::spacetimedsl::ReadContext> crate::spacetimedsl::ReadOnlyDSL<'_, T> {
+    #[allow(clippy::needless_lifetimes, clippy::too_many_arguments)]
+    ///Get a `Attachment` iterator that contains all rows in the `attachment` table whose value matches the value from the single-column btree index on the `preview` column.
+    pub fn get_attachments_by_preview<'a>(
+        &'a self,
+        preview: &'a FileRef,
+    ) -> impl Iterator<Item = Attachment> {
+        use crate::spacetimedsl::Wrapper;
+        use ::spacetimedb::{CtxDbRead, CtxDbWrite, Table as _};
+        self.db().attachment().preview().filter(preview)
+    }
+}

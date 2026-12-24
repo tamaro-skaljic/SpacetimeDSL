@@ -1,0 +1,71 @@
+---
+source: derive/src/characterization_tests.rs
+---
+impl<T: crate::spacetimedsl::WriteContext> crate::spacetimedsl::DSL<'_, T> {
+    #[allow(clippy::needless_lifetimes, clippy::too_many_arguments)]
+    /**Create a row in the `shared_file_comment` table.
+
+# Foreign keys
+
+Fails with `ReferenceIntegrityViolation` unless each column references a row:
+
+- `download`: a row of the `shared_file` table (`self`)*/
+    pub fn create_shared_file_comment<'a>(
+        &'a self,
+        shared_file_comment: CreateSharedFileComment,
+    ) -> Result<SharedFileComment, crate::spacetimedsl::error::SpacetimeDSLError> {
+        use crate::spacetimedsl::Wrapper;
+        use ::spacetimedb::{CtxDbRead, CtxDbWrite, Table as _};
+        let id = u64::default();
+        let download = shared_file_comment.download.value();
+        let shared_file_comment = SharedFileComment { id, download };
+        let mut the_same_or_another_shared_file_comment: Option<SharedFileComment> = None;
+        match self::SharedFileTable::get_by_primary_key(
+            &crate::spacetimedsl::read_only_dsl(self.ctx()),
+            shared_file_comment.get_download(),
+        ) {
+            Ok(_) => {}
+            Err(_) => {
+                return Err(
+                    crate::spacetimedsl::error::SpacetimeDSLError::ReferenceIntegrityViolation(crate::spacetimedsl::error::ReferenceIntegrityViolationError::OnCreateOrUpdate {
+                        table_name: "shared_file_comment".into(),
+                        create_or_update: crate::spacetimedsl::error::CreateOrUpdate::Create,
+                        column_names_and_row_values: format!(
+                            "{{ download : {} }}", crate
+                            ::spacetimedsl::written_message_value!(shared_file_comment
+                            .get_download().value())
+                        )
+                            .into(),
+                    }),
+                );
+            }
+        };
+        let unique_column_values = (shared_file_comment.id.clone(),);
+        match self.db().shared_file_comment().try_insert(shared_file_comment) {
+            Ok(entity) => Ok(entity),
+            Err(error) => {
+                match error {
+                    ::spacetimedb::TryInsertError::UniqueConstraintViolation(_) => {
+                        Err(crate::spacetimedsl::error::SpacetimeDSLError::UniqueConstraintViolation {
+                            table_name: "shared_file_comment".into(),
+                            action: crate::spacetimedsl::error::Action::Create,
+                            error_from: crate::spacetimedsl::error::ErrorFrom::SpacetimeDB,
+                            one_or_multiple: crate::spacetimedsl::error::OneOrMultiple::One,
+                            column_names_and_row_values: format!(
+                                "{{ id : {} }}", crate
+                                ::spacetimedsl::written_message_value!(unique_column_values
+                                .0)
+                            )
+                                .into(),
+                        })
+                    }
+                    ::spacetimedb::TryInsertError::AutoIncOverflow(_) => {
+                        Err(crate::spacetimedsl::error::SpacetimeDSLError::AutoIncOverflow {
+                            table_name: "shared_file_comment".into(),
+                        })
+                    }
+                }
+            }
+        }
+    }
+}

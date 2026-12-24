@@ -1,0 +1,5 @@
+error: unexpected end of input, expected identifier
+  --> tests/ui/unique_index_with_accessor_but_no_value.rs:11:33
+   |
+11 |         unique_index(accessor = ),
+   |                                 ^

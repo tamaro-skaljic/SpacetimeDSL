@@ -1,0 +1,87 @@
+---
+source: derive/src/characterization_tests.rs
+---
+impl<T: crate::spacetimedsl::WriteContext> crate::spacetimedsl::DSL<'_, T> {
+    #[allow(clippy::needless_lifetimes, clippy::too_many_arguments)]
+    ///Create a row in the `seat` table.
+    pub fn create_seat<'a>(
+        &'a self,
+        seat: CreateSeat,
+    ) -> Result<Seat, crate::spacetimedsl::error::SpacetimeDSLError> {
+        use crate::spacetimedsl::Wrapper;
+        use ::spacetimedb::{CtxDbRead, CtxDbWrite, Table as _};
+        use crate::spacetimedsl::itertools::Itertools;
+        let id = u64::default();
+        let row_id = seat.row_id;
+        let number = seat.number;
+        let seat = Seat { id, row_id, number };
+        let mut the_same_or_another_seat: Option<Seat> = None;
+        the_same_or_another_seat = match self
+            .db()
+            .seat()
+            .row_and_number()
+            .filter((seat.row_id, seat.number))
+            .at_most_one()
+        {
+            Ok(seat) => seat,
+            Err(_) => {
+                return Err(crate::spacetimedsl::error::SpacetimeDSLError::UniqueConstraintViolation {
+                    table_name: "seat".into(),
+                    action: crate::spacetimedsl::error::Action::Create,
+                    error_from: crate::spacetimedsl::error::ErrorFrom::SpacetimeDSL,
+                    one_or_multiple: crate::spacetimedsl::error::OneOrMultiple::Multiple,
+                    column_names_and_row_values: format!(
+                        "{{ row_id : {}, number : {} }}", crate
+                        ::spacetimedsl::written_message_value!(seat.row_id), crate
+                        ::spacetimedsl::written_message_value!(seat.number)
+                    )
+                        .into(),
+                });
+            }
+        };
+        match &the_same_or_another_seat {
+            Some(the_same_or_another_seat) => {
+                return Err(crate::spacetimedsl::error::SpacetimeDSLError::UniqueConstraintViolation {
+                    table_name: "seat".into(),
+                    action: crate::spacetimedsl::error::Action::Create,
+                    error_from: crate::spacetimedsl::error::ErrorFrom::SpacetimeDSL,
+                    one_or_multiple: crate::spacetimedsl::error::OneOrMultiple::Multiple,
+                    column_names_and_row_values: format!(
+                        "{{ row_id : {}, number : {} }}", crate
+                        ::spacetimedsl::written_message_value!(seat.row_id), crate
+                        ::spacetimedsl::written_message_value!(seat.number)
+                    )
+                        .into(),
+                });
+            }
+            _ => {}
+        };
+        let unique_column_values = (seat.id.clone(),);
+        match self.db().seat().try_insert(seat) {
+            Ok(entity) => Ok(entity),
+            Err(error) => {
+                match error {
+                    ::spacetimedb::TryInsertError::UniqueConstraintViolation(_) => {
+                        Err(crate::spacetimedsl::error::SpacetimeDSLError::UniqueConstraintViolation {
+                            table_name: "seat".into(),
+                            action: crate::spacetimedsl::error::Action::Create,
+                            error_from: crate::spacetimedsl::error::ErrorFrom::SpacetimeDB,
+                            one_or_multiple: crate::spacetimedsl::error::OneOrMultiple::One,
+                            column_names_and_row_values: format!(
+                                "{{ id : {} }}", crate
+                                ::spacetimedsl::written_message_value!(unique_column_values
+                                .0)
+                            )
+                                .into(),
+                        })
+                    }
+                    ::spacetimedb::TryInsertError::AutoIncOverflow(_) => {
+                        Err(crate::spacetimedsl::error::SpacetimeDSLError::AutoIncOverflow {
+                            table_name: "seat".into(),
+                        })
+                    }
+                }
+            }
+        }
+    }
+}

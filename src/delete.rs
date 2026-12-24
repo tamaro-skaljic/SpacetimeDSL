@@ -113,10 +113,10 @@ impl DeletionResultEntry {
         let table_name = &self.table_name;
         let column_name = &self.column_name;
         let strategy = &self.strategy;
-        let row_value = &self.row_value;
+        let row_value = csv_field(&self.row_value);
 
         message.push_str(&format!(
-            "{entry_id}, {parent_entry_id}, {table_name}, {column_name}, {strategy}, {row_value}\n"
+            "{entry_id},{parent_entry_id},{table_name},{column_name},{strategy},{row_value}\n"
         ));
 
         parent_entry_id = entry_id;
@@ -148,8 +148,7 @@ impl DeletionResult {
     pub fn to_csv(&self) -> String {
         let mut message: String = String::new();
 
-        message
-            .push_str("entry_id, parent_entry_id, table_name, column_name, strategy, row_value,\n");
+        message.push_str("entry_id,parent_entry_id,table_name,column_name,strategy,row_value\n");
 
         let mut entry_id: u128 = 0;
 
@@ -158,5 +157,14 @@ impl DeletionResult {
         }
 
         message
+    }
+}
+
+/// `value` as a field of the CSV of a deletion result: in quotes, with its quotes doubled, where
+/// it holds a comma, a quote or a line break, such as the row value of a `FileRef` key.
+fn csv_field(value: &str) -> std::borrow::Cow<'_, str> {
+    match value.contains([',', '"', '\n', '\r']) {
+        true => format!("\"{}\"", value.replace('"', "\"\"")).into(),
+        false => value.into(),
     }
 }

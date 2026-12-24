@@ -21,6 +21,7 @@ impl crate::spacetimedsl::internal::AcceptedTable for book__TableHandle {}
 impl crate::spacetimedsl::internal::HasDeleteMethod for BookTable {}
 impl crate::spacetimedsl::internal::IsSoftDeletable for BookTable {}
 impl crate::spacetimedsl::internal::ReferencedBy<self::ReviewTable> for BookTable {}
+impl crate::spacetimedsl::internal::IsNotAnOutbox for BookTable {}
 const _: () = {
     const _: () = {
         #[diagnostic::on_unimplemented(
@@ -34,6 +35,20 @@ const _: () = {
         impl<T: crate::spacetimedsl::internal::AcceptedTable> AuthorTableIsAccepted
         for T {}
         const _: () = <self::author__TableHandle as AuthorTableIsAccepted>::HOLDS;
+    };
+    const _: () = {
+        #[diagnostic::on_unimplemented(
+            message = "the `author` table is an outbox, which no foreign key can reference",
+            label = "SpacetimeDB deletes the rows of the `author` table once it has delivered them, outside SpacetimeDSL",
+            note = "remove this `#[foreign_key]`"
+        )]
+        trait AuthorTableIsNotAnOutbox {
+            const HOLDS: () = ();
+        }
+        #[diagnostic::do_not_recommend]
+        impl<T: crate::spacetimedsl::internal::IsNotAnOutbox> AuthorTableIsNotAnOutbox
+        for T {}
+        const _: () = <self::AuthorTable as AuthorTableIsNotAnOutbox>::HOLDS;
     };
     const _: () = {
         #[diagnostic::on_unimplemented(

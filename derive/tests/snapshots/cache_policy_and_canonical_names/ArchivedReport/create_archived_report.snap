@@ -1,0 +1,93 @@
+---
+source: derive/src/characterization_tests.rs
+---
+impl<T: crate::spacetimedsl::WriteContext> crate::spacetimedsl::DSL<'_, T> {
+    #[allow(clippy::needless_lifetimes, clippy::too_many_arguments)]
+    ///Create a row in the `archived_report` table.
+    pub fn create_archived_report<'a>(
+        &'a self,
+        archived_report: CreateArchivedReport,
+    ) -> Result<ArchivedReport, crate::spacetimedsl::error::SpacetimeDSLError> {
+        use crate::spacetimedsl::Wrapper;
+        use ::spacetimedb::{CtxDbRead, CtxDbWrite, Table as _};
+        use crate::spacetimedsl::itertools::Itertools;
+        let id = u64::default();
+        let author = archived_report.author;
+        let title = archived_report.title;
+        let archived_report = ArchivedReport {
+            id,
+            author,
+            title,
+        };
+        let mut the_same_or_another_archived_report: Option<ArchivedReport> = None;
+        the_same_or_another_archived_report = match self
+            .db()
+            .archived_report()
+            .author_and_title()
+            .filter((&archived_report.author, &archived_report.title))
+            .at_most_one()
+        {
+            Ok(archived_report) => archived_report,
+            Err(_) => {
+                return Err(crate::spacetimedsl::error::SpacetimeDSLError::UniqueConstraintViolation {
+                    table_name: "archived_report".into(),
+                    action: crate::spacetimedsl::error::Action::Create,
+                    error_from: crate::spacetimedsl::error::ErrorFrom::SpacetimeDSL,
+                    one_or_multiple: crate::spacetimedsl::error::OneOrMultiple::Multiple,
+                    column_names_and_row_values: format!(
+                        "{{ author : {}, title : {} }}", crate
+                        ::spacetimedsl::written_message_value!(& archived_report.author),
+                        crate ::spacetimedsl::written_message_value!(& archived_report
+                        .title)
+                    )
+                        .into(),
+                });
+            }
+        };
+        match &the_same_or_another_archived_report {
+            Some(the_same_or_another_archived_report) => {
+                return Err(crate::spacetimedsl::error::SpacetimeDSLError::UniqueConstraintViolation {
+                    table_name: "archived_report".into(),
+                    action: crate::spacetimedsl::error::Action::Create,
+                    error_from: crate::spacetimedsl::error::ErrorFrom::SpacetimeDSL,
+                    one_or_multiple: crate::spacetimedsl::error::OneOrMultiple::Multiple,
+                    column_names_and_row_values: format!(
+                        "{{ author : {}, title : {} }}", crate
+                        ::spacetimedsl::written_message_value!(& archived_report.author),
+                        crate ::spacetimedsl::written_message_value!(& archived_report
+                        .title)
+                    )
+                        .into(),
+                });
+            }
+            _ => {}
+        };
+        let unique_column_values = (archived_report.id.clone(),);
+        match self.db().archived_report().try_insert(archived_report) {
+            Ok(entity) => Ok(entity),
+            Err(error) => {
+                match error {
+                    ::spacetimedb::TryInsertError::UniqueConstraintViolation(_) => {
+                        Err(crate::spacetimedsl::error::SpacetimeDSLError::UniqueConstraintViolation {
+                            table_name: "archived_report".into(),
+                            action: crate::spacetimedsl::error::Action::Create,
+                            error_from: crate::spacetimedsl::error::ErrorFrom::SpacetimeDB,
+                            one_or_multiple: crate::spacetimedsl::error::OneOrMultiple::One,
+                            column_names_and_row_values: format!(
+                                "{{ id : {} }}", crate
+                                ::spacetimedsl::written_message_value!(unique_column_values
+                                .0)
+                            )
+                                .into(),
+                        })
+                    }
+                    ::spacetimedb::TryInsertError::AutoIncOverflow(_) => {
+                        Err(crate::spacetimedsl::error::SpacetimeDSLError::AutoIncOverflow {
+                            table_name: "archived_report".into(),
+                        })
+                    }
+                }
+            }
+        }
+    }
+}

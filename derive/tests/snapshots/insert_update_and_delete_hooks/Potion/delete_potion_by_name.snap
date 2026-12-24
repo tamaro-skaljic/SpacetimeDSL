@@ -22,7 +22,10 @@ Try to delete a `Potion` row in the `potion` table whose value matches the value
             None => {
                 return Err(crate::spacetimedsl::error::SpacetimeDSLError::NotFoundError {
                     table_name: "potion".into(),
-                    column_names_and_row_values: format!("{{ name : {} }}", & name)
+                    column_names_and_row_values: format!(
+                        "{{ name : {} }}", crate
+                        ::spacetimedsl::written_message_value!(name)
+                    )
                         .into(),
                 });
             }
@@ -32,7 +35,8 @@ Try to delete a `Potion` row in the `potion` table whose value matches the value
             table_name: "potion".into(),
             column_name: "id".into(),
             strategy: crate::spacetimedsl::delete::OnDeleteStrategy::Delete,
-            row_value: format!("{}", PotionId::new(row_to_delete.id.clone())).into(),
+            row_value: crate::spacetimedsl::written_message_value!(row_to_delete.id)
+                .into(),
             child_entries: vec![],
         };
         use self::BeforePotionDeleteHook;

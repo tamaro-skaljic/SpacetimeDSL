@@ -17,11 +17,30 @@ case "${1:-}" in
         done
         echo
 
+        echo "Building the receiver module..."
+        echo
+        pushd examples/test-receiver > /dev/null
+        trap 'spacetime delete --yes --server local spacetimedsl-receiver > /dev/null 2>&1 || true' EXIT
+        receiver_publish=$(spacetime publish --yes --server local spacetimedsl-receiver 2>&1) || {
+            echo "$receiver_publish" >&2
+            echo "'spacetime publish --yes --server local spacetimedsl-receiver' failed." >&2
+            exit 1
+        }
+        echo "$receiver_publish"
+        # The publish names the receiver's identity, which the outbox of the test module sends to.
+        receiver_identity=$(grep -o -E 'identity: [0-9a-f]{64}' <<< "$receiver_publish" | tail -n 1 | cut -d ' ' -f 2 || true)
+        if [ -z "$receiver_identity" ]; then
+            echo "The publish of spacetimedsl-receiver names no identity." >&2
+            exit 1
+        fi
+        popd > /dev/null
+        echo
+
         echo "Building module..."
         echo
         pushd examples/test > /dev/null
-        trap 'spacetime delete --yes --server local spacetimedsl > /dev/null 2>&1 || true' EXIT
-        spacetime publish --yes --server local spacetimedsl
+        trap 'spacetime delete --yes --server local spacetimedsl > /dev/null 2>&1 || true; spacetime delete --yes --server local spacetimedsl-receiver > /dev/null 2>&1 || true' EXIT
+        TEST_RECEIVER_IDENTITY="$receiver_identity" spacetime publish --yes --server local spacetimedsl
         echo
 
         echo "Testing module..."
@@ -43,9 +62,36 @@ case "${1:-}" in
             exit 1
         fi
 
+        echo "Waiting for the outbox's deliveries..."
+        echo
+        # SpacetimeDB delivers the greetings that tester sent once its transaction committed:
+        # check_greeting_deliveries fails until the test module recorded every outcome and its
+        # outbox is empty, and the receiver records the greeting that it accepted, "Hello!", which
+        # GREETING_TEXT of examples/test/src/outbox_test.rs gives before its before(send) hook.
+        # The deadline matches the wait for the local server's ping: deliveries take under 5
+        # seconds locally, while a slower machine may need more.
+        delivery_timeout_in_seconds=30
+        deadline=$((SECONDS + delivery_timeout_in_seconds))
+        delivery_check=""
+        received_greetings=""
+        until delivery_check=$(spacetime call --yes --server local spacetimedsl check_greeting_deliveries 2>&1) \
+            && received_greetings=$(spacetime sql --yes --server local spacetimedsl-receiver "SELECT text FROM received_greeting" 2>&1) \
+            && grep -qF '"Hello!"' <<< "$received_greetings"; do
+            if [ "$SECONDS" -ge "$deadline" ]; then
+                echo "$delivery_check" >&2
+                echo "$received_greetings" >&2
+                echo "The greetings of the outbox are still undelivered after $delivery_timeout_in_seconds seconds." >&2
+                exit 1
+            fi
+            sleep 1
+        done
+        echo "$received_greetings"
+        echo
+
         echo "Cleaning up module..."
         echo
         spacetime delete --yes --server local spacetimedsl
+        spacetime delete --yes --server local spacetimedsl-receiver
         trap - EXIT
         popd > /dev/null
 
@@ -77,6 +123,15 @@ case "${1:-}" in
         echo "Checking the diagnostics for rejected tables..."
         echo
         cargo test -p spacetimedsl-compile-tests
+        echo
+
+        echo "Running the runtime groups natively, each in a database of its own..."
+        echo
+        cargo test -p spacetimedsl_test
+        ;;
+
+    bindings)
+        spacetime generate --lang rust --bindings module --module-path examples/test-receiver --out-dir examples/test/src/test_receiver
         ;;
 
     format)
@@ -152,11 +207,12 @@ case "${1:-}" in
         ;;
 
     *)
-        echo "Usage: ./x.sh {test|unit-test|format|lint|debug|loc}"
+        echo "Usage: ./x.sh {test|unit-test|bindings|format|lint|debug|loc}"
         echo
         echo "Commands:"
-        echo "  test      - Publish and test the 'test' module (fails unless its logs show success), then publish 'blackholio'"
-        echo "  unit-test - Run the snapshot and compile tests of the generator"
+        echo "  test      - Publish the receiver and the 'test' module, test it (fails unless its logs show success and its outbox's greetings reach the receiver in time), then publish 'blackholio'"
+        echo "  unit-test - Run the snapshot and compile tests of the generator, and the runtime groups natively"
+        echo "  bindings  - Regenerate the test module's bindings of the receiver module, which its outbox sends to"
         echo "  format    - Format the code and apply clippy fixes"
         echo "  lint      - Check formatting and fail on any clippy warning, as CI does"
         echo "  debug     - Expand macros and generate AST output"

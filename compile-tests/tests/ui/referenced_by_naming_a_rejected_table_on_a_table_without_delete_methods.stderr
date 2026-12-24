@@ -1,4 +1,4 @@
-error: PluralName must be set in `#[dsl(plural_name = PluralName)]`
+error: PluralAccessor must be set in `#[dsl(plural_accessor = PluralAccessor)]`
   --> tests/ui/referenced_by_naming_a_rejected_table_on_a_table_without_delete_methods.rs:22:25
    |
 22 |     #[spacetimedsl::dsl(method(update = false, delete = true))]

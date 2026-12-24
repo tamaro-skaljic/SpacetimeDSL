@@ -43,7 +43,7 @@ impl crate::spacetimedsl::internal::References<
                                 table_name: "shipment".into(),
                                 column_name: "origin_warehouse_id".into(),
                                 strategy: crate::spacetimedsl::delete::OnDeleteStrategy::Delete,
-                                row_value: format!("{}", ShipmentId::new(id.clone()))
+                                row_value: crate::spacetimedsl::written_message_value!(id)
                                     .into(),
                                 child_entries: child_entries,
                             });
@@ -62,7 +62,7 @@ impl crate::spacetimedsl::internal::References<
                                 table_name: "shipment".into(),
                                 column_name: "destination_warehouse_id".into(),
                                 strategy: crate::spacetimedsl::delete::OnDeleteStrategy::Delete,
-                                row_value: format!("{}", ShipmentId::new(id.clone()))
+                                row_value: crate::spacetimedsl::written_message_value!(id)
                                     .into(),
                                 child_entries: child_entries,
                             });
@@ -136,14 +136,15 @@ impl crate::spacetimedsl::internal::References<
                                 .unwrap_or_else(|| {
                                     panic!(
                                         "every primary key value of a removed row of the referenced table was given an entry list before its strategies ran, which does not hold for {}",
-                                        primary_key_value_of_a_row_of_another_table_to_delete
+                                        crate
+                                        ::spacetimedsl::written_message_value!(primary_key_value_of_a_row_of_another_table_to_delete)
                                     )
                                 })
                                 .push(crate::spacetimedsl::delete::DeletionResultEntry {
                                     table_name: "shipment".into(),
                                     column_name: "origin_warehouse_id".into(),
                                     strategy: crate::spacetimedsl::delete::OnDeleteStrategy::Delete,
-                                    row_value: format!("{}", ShipmentId::new(id.clone()))
+                                    row_value: crate::spacetimedsl::written_message_value!(id)
                                         .into(),
                                     child_entries: child_entries,
                                 });
@@ -166,14 +167,15 @@ impl crate::spacetimedsl::internal::References<
                                 .unwrap_or_else(|| {
                                     panic!(
                                         "every primary key value of a removed row of the referenced table was given an entry list before its strategies ran, which does not hold for {}",
-                                        primary_key_value_of_a_row_of_another_table_to_delete
+                                        crate
+                                        ::spacetimedsl::written_message_value!(primary_key_value_of_a_row_of_another_table_to_delete)
                                     )
                                 })
                                 .push(crate::spacetimedsl::delete::DeletionResultEntry {
                                     table_name: "shipment".into(),
                                     column_name: "destination_warehouse_id".into(),
                                     strategy: crate::spacetimedsl::delete::OnDeleteStrategy::Delete,
-                                    row_value: format!("{}", ShipmentId::new(id.clone()))
+                                    row_value: crate::spacetimedsl::written_message_value!(id)
                                         .into(),
                                     child_entries: child_entries,
                                 });

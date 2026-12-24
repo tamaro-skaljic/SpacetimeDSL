@@ -23,7 +23,8 @@ Try to delete a `Slot` row in the `slot` table whose value matches the unique si
                 return Err(crate::spacetimedsl::error::SpacetimeDSLError::NotFoundError {
                     table_name: "slot".into(),
                     column_names_and_row_values: format!(
-                        "{{ position : {} }}", & position
+                        "{{ position : {} }}", crate
+                        ::spacetimedsl::written_message_value!(position)
                     )
                         .into(),
                 });
@@ -34,7 +35,8 @@ Try to delete a `Slot` row in the `slot` table whose value matches the unique si
             table_name: "slot".into(),
             column_name: "id".into(),
             strategy: crate::spacetimedsl::delete::OnDeleteStrategy::Delete,
-            row_value: format!("{}", SlotId::new(row_to_delete.id.clone())).into(),
+            row_value: crate::spacetimedsl::written_message_value!(row_to_delete.id)
+                .into(),
             child_entries: vec![],
         };
         match self.db().slot().id().delete(&row_to_delete.id) {

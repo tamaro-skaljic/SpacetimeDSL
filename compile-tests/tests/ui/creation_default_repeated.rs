@@ -1,7 +1,7 @@
 ::spacetimedsl::spacetimedsl!();
 
 pub mod player {
-    #[spacetimedsl::dsl(plural_name = players, method(update = true))]
+    #[spacetimedsl::dsl(plural_accessor = players, method(update = true))]
     #[spacetimedb::table(accessor = player, public)]
     pub struct Player {
         #[primary_key]

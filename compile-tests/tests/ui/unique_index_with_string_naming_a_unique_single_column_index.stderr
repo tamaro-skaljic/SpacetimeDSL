@@ -1,0 +1,5 @@
+error: `unique_index` takes the accessor of an index as an identifier, not a string such as its canonical name! The string names `id`, an index over the one column `id`, which is unique already: remove this `unique_index`.
+  --> tests/ui/unique_index_with_string_naming_a_unique_single_column_index.rs:11:33
+   |
+11 |         unique_index(accessor = "id"),
+   |                                 ^^^^

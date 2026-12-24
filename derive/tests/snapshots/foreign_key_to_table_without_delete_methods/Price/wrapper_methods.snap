@@ -28,7 +28,10 @@ Use it like `price_id.get_currency(&dsl)`.*/
         if price.currency_id == 0 {
             return Err(crate::spacetimedsl::error::SpacetimeDSLError::NotFoundError {
                 table_name: "currency".into(),
-                column_names_and_row_values: format!("{{ id : {} }}", 0).into(),
+                column_names_and_row_values: format!(
+                    "{{ id : {} }}", crate ::spacetimedsl::written_message_value!(0)
+                )
+                    .into(),
             });
         }
         self::CurrencyTable::get_by_primary_key(&dsl, price.get_currency_id())

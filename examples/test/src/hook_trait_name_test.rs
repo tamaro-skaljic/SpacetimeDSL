@@ -8,7 +8,7 @@
 use crate::spacetimedsl::prelude::*;
 
 #[spacetimedsl::dsl(
-    plural_name = hook_tables_2_b,
+    plural_accessor = hook_tables_2_b,
     method(update = false),
     hook(before(insert))
 )]

@@ -76,7 +76,9 @@ Fails with `ReferenceIntegrityViolation` unless each column references a row:
                             table_name: "pallet".into(),
                             create_or_update: crate::spacetimedsl::error::CreateOrUpdate::Create,
                             column_names_and_row_values: format!(
-                                "{{ warehouse_id : {} }}", pallet.get_warehouse_id().value()
+                                "{{ warehouse_id : {} }}", crate
+                                ::spacetimedsl::written_message_value!(pallet
+                                .get_warehouse_id().value())
                             )
                                 .into(),
                         }),
@@ -96,7 +98,9 @@ Fails with `ReferenceIntegrityViolation` unless each column references a row:
                             error_from: crate::spacetimedsl::error::ErrorFrom::SpacetimeDB,
                             one_or_multiple: crate::spacetimedsl::error::OneOrMultiple::One,
                             column_names_and_row_values: format!(
-                                "{{ id : {} }}", unique_column_values.0
+                                "{{ id : {} }}", crate
+                                ::spacetimedsl::written_message_value!(unique_column_values
+                                .0)
                             )
                                 .into(),
                         })

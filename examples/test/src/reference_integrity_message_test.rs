@@ -4,7 +4,7 @@
 
 use crate::spacetimedsl::prelude::*;
 
-#[spacetimedsl::dsl(plural_name = integrity_depots, method(update = false, delete = true))]
+#[spacetimedsl::dsl(plural_accessor = integrity_depots, method(update = false, delete = true))]
 #[spacetimedb::table(accessor = integrity_depot)]
 pub struct IntegrityDepot {
     #[primary_key]
@@ -14,7 +14,7 @@ pub struct IntegrityDepot {
     id: u64,
 }
 
-#[spacetimedsl::dsl(plural_name = integrity_parcels, method(update = true, delete = true))]
+#[spacetimedsl::dsl(plural_accessor = integrity_parcels, method(update = true, delete = true))]
 #[spacetimedb::table(accessor = integrity_parcel)]
 pub struct IntegrityParcel {
     #[primary_key]

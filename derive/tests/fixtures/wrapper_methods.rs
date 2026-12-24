@@ -12,7 +12,7 @@
 //!
 //! The fixture is only expanded, never compiled, so `crate::accounts` does not have to exist.
 
-#[spacetimedsl::dsl(plural_name = accounts, method(update = true))]
+#[spacetimedsl::dsl(plural_accessor = accounts, method(update = true))]
 #[spacetimedb::table(accessor = account, public)]
 pub struct Account {
     #[primary_key]
@@ -25,7 +25,7 @@ pub struct Account {
     id: u64,
 }
 
-#[spacetimedsl::dsl(plural_name = categories, method(update = true))]
+#[spacetimedsl::dsl(plural_accessor = categories, method(update = true))]
 #[spacetimedb::table(accessor = category, public)]
 pub struct Category {
     #[primary_key]
@@ -40,7 +40,7 @@ pub struct Category {
     pub parent_category_id: u64,
 }
 
-#[spacetimedsl::dsl(plural_name = profiles, method(update = true))]
+#[spacetimedsl::dsl(plural_accessor = profiles, method(update = true))]
 #[spacetimedb::table(accessor = profile, public)]
 pub struct Profile {
     #[primary_key]
@@ -51,7 +51,7 @@ pub struct Profile {
     pub display_name: String,
 }
 
-#[spacetimedsl::dsl(plural_name = account_notes, method(update = true))]
+#[spacetimedsl::dsl(plural_accessor = account_notes, method(update = true))]
 #[spacetimedb::table(accessor = account_note, public)]
 pub struct AccountNote {
     #[primary_key]
@@ -66,13 +66,13 @@ pub struct AccountNote {
 }
 
 #[spacetimedsl::dsl(
-    plural_name = active_memberships,
+    plural_accessor = active_memberships,
     table = active_membership,
     method(update = true)
 )]
 #[spacetimedb::table(accessor = active_membership, public)]
 #[spacetimedsl::dsl(
-    plural_name = expired_memberships,
+    plural_accessor = expired_memberships,
     table = expired_membership,
     method(update = true)
 )]

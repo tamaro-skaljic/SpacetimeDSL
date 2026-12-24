@@ -1,0 +1,5 @@
+error: IndexAccessor must be set in `#[dsl(unique_index(accessor = IndexAccessor))]`, e.g. `accessor = my_index`.
+ --> tests/ui/unique_index_without_accessor.rs:6:73
+  |
+6 |     #[spacetimedsl::dsl(plural_accessor = seats, method(update = true), unique_index())]
+  |                                                                         ^^^^^^^^^^^^^^

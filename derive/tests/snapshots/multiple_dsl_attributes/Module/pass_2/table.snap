@@ -8,6 +8,7 @@ pub struct Module2Table;
 impl crate::spacetimedsl::internal::AcceptedTable for module2__TableHandle {}
 impl crate::spacetimedsl::internal::HasDeleteMethod for Module2Table {}
 impl crate::spacetimedsl::internal::IsNotSoftDeletable for Module2Table {}
+impl crate::spacetimedsl::internal::IsNotAnOutbox for Module2Table {}
 impl Module {}
 ///
 pub struct CreateModule2 {

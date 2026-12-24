@@ -2,7 +2,7 @@
 //! name from the struct and the column. One plain column and one indexed column, because
 //! the wrapper reaches the generated methods only through the indexed one.
 
-#[spacetimedsl::dsl(plural_name = labels, method(update = true))]
+#[spacetimedsl::dsl(plural_accessor = labels, method(update = true))]
 #[spacetimedb::table(accessor = label, public)]
 pub struct Label {
     #[primary_key]

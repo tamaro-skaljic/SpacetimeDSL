@@ -1,0 +1,81 @@
+---
+source: derive/src/characterization_tests.rs
+---
+/// The type through which the tables on the other side of this table's foreign keys
+/// reach it.
+#[doc(hidden)]
+pub struct PreviewTable;
+impl crate::spacetimedsl::internal::AcceptedTable for preview__TableHandle {}
+impl crate::spacetimedsl::internal::HasNoDeleteMethod for PreviewTable {}
+impl crate::spacetimedsl::internal::IsNotSoftDeletable for PreviewTable {}
+impl crate::spacetimedsl::internal::IsNotAnOutbox for PreviewTable {}
+#[derive(
+    Clone,
+    Debug,
+    PartialEq,
+    PartialOrd,
+    Eq,
+    Ord,
+    Hash,
+    ::spacetimedb::SpacetimeType
+)]
+pub struct PreviewDownload {
+    value: spacetimedb::files::FileRef,
+}
+impl std::fmt::Display for PreviewDownload {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        write!(f, "{} {{ id: {:?} }}", "PreviewDownload", self.value)
+    }
+}
+impl crate::spacetimedsl::Wrapper<spacetimedb::files::FileRef> for PreviewDownload {
+    fn new(value: spacetimedb::files::FileRef) -> Self {
+        Self { value }
+    }
+    fn value(&self) -> spacetimedb::files::FileRef {
+        self.value.clone()
+    }
+}
+impl From<&Preview> for PreviewDownload {
+    fn from(value: &Preview) -> Self {
+        PreviewDownload {
+            value: value.download.clone(),
+        }
+    }
+}
+impl From<&Preview> for Option<PreviewDownload> {
+    fn from(value: &Preview) -> Option<PreviewDownload> {
+        Some(PreviewDownload {
+            value: value.download.clone(),
+        })
+    }
+}
+impl From<&PreviewDownload> for Option<PreviewDownload> {
+    fn from(value: &PreviewDownload) -> Option<PreviewDownload> {
+        use crate::spacetimedsl::Wrapper;
+        Some(PreviewDownload::new(value.value()))
+    }
+}
+impl From<&PreviewDownload> for PreviewDownload {
+    fn from(value: &PreviewDownload) -> Self {
+        use crate::spacetimedsl::Wrapper;
+        PreviewDownload::new(value.value())
+    }
+}
+impl Preview {
+    ///
+    pub fn get_download(&self) -> PreviewDownload {
+        use crate::spacetimedsl::Wrapper;
+        PreviewDownload::new(self.download.clone())
+    }
+}
+///
+pub struct CreatePreview {
+    pub download: spacetimedb::files::FileRef,
+}
+
+// Generated DSL methods:
+// count_of_all_previews
+// create_preview
+// get_all_previews
+// get_by_primary_key
+// get_preview_by_download

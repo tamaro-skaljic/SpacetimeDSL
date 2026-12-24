@@ -1,0 +1,39 @@
+---
+source: derive/src/characterization_tests.rs
+---
+impl OwnerId {
+    /**Get the `Mailbox` whose `owner_id` column references this `OwnerId`.
+
+Use it like `owner_id.get_mailbox(&dsl)`.*/
+    pub fn get_mailbox<'a, T: 'a + crate::spacetimedsl::ReadContext>(
+        &self,
+        dsl: impl Into<crate::spacetimedsl::ReadOnlyDSL<'a, T>>,
+    ) -> Result<Mailbox, crate::spacetimedsl::error::SpacetimeDSLError> {
+        dsl.into().get_mailbox_by_owner_id(self)
+    }
+}
+impl MailboxId {
+    /**Get the row of the `owner` table which the `owner_id` column of the `Mailbox` row with this `MailboxId` references.
+
+Use it like `mailbox_id.get_owner(&dsl)`.*/
+    pub fn get_owner<'a, T: 'a + crate::spacetimedsl::ReadContext>(
+        &self,
+        dsl: impl Into<crate::spacetimedsl::ReadOnlyDSL<'a, T>>,
+    ) -> Result<
+        <self::owner__TableHandle as ::spacetimedb::Table>::Row,
+        crate::spacetimedsl::error::SpacetimeDSLError,
+    > {
+        let dsl = dsl.into();
+        let mailbox = dsl.get_mailbox_by_id(self)?;
+        if mailbox.owner_id == 0 {
+            return Err(crate::spacetimedsl::error::SpacetimeDSLError::NotFoundError {
+                table_name: "owner".into(),
+                column_names_and_row_values: format!(
+                    "{{ id : {} }}", crate ::spacetimedsl::written_message_value!(0)
+                )
+                    .into(),
+            });
+        }
+        self::OwnerTable::get_by_primary_key(&dsl, mailbox.get_owner_id())
+    }
+}

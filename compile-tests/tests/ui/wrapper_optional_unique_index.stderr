@@ -1,18 +1,31 @@
-error[E0277]: `Option<spacetimedb::Timestamp>` doesn't implement `std::fmt::Display`
+error[E0599]: the method `written` exists for reference `&spacetimedsl::error::message_value::MessageValue<'_, Option<spacetimedb::Timestamp>>`, but its trait bounds were not satisfied
   --> tests/ui/wrapper_optional_unique_index.rs:22:5
    |
-22 |     #[spacetimedsl::dsl(plural_name = reminders, method(update = true))]
-   |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ `Option<spacetimedb::Timestamp>` cannot be formatted with the default formatter
+22 |     #[spacetimedsl::dsl(plural_accessor = reminders, method(update = true))]
+   |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ method cannot be called due to unsatisfied trait bounds
    |
-   = help: the trait `std::fmt::Display` is not implemented for `Option<spacetimedb::Timestamp>`
-   = note: in format strings you may be able to use `{:?}` (or {:#?} for pretty-print) instead
-   = note: this error originates in the macro `$crate::__export::format_args` which comes from the expansion of the attribute macro `spacetimedsl::dsl` (in Nightly builds, run with -Z macro-backtrace for more info)
+  ::: $WORKSPACE/src/error/message_value.rs
+   |
+   | pub struct MessageValue<'value, T: ?Sized>(pub &'value T);
+   | ------------------------------------------ doesn't satisfy `_: WrittenThroughDebug`
+   |
+  ::: $RUST/core/src/option.rs
+   |
+   | pub enum Option<T> {
+   | ------------------ doesn't satisfy `Option<spacetimedb::Timestamp>: std::fmt::Display` or `_: NamesAFileRef`
+   |
+   = note: the following trait bounds were not satisfied:
+           `Option<spacetimedb::Timestamp>: spacetimedsl::error::message_value::NamesAFileRef`
+           which is required by `spacetimedsl::error::message_value::MessageValue<'_, Option<spacetimedb::Timestamp>>: spacetimedsl::error::message_value::WrittenThroughDebug`
+           `Option<spacetimedb::Timestamp>: std::fmt::Display`
+           which is required by `&spacetimedsl::error::message_value::MessageValue<'_, Option<spacetimedb::Timestamp>>: spacetimedsl::error::message_value::WrittenThroughDisplay`
+   = note: this error originates in the macro `crate::spacetimedsl::written_message_value` which comes from the expansion of the attribute macro `spacetimedsl::dsl` (in Nightly builds, run with -Z macro-backtrace for more info)
 
 error[E0277]: the trait bound `ReminderAcknowledgedAt: From<&impl Into<Option<ReminderAcknowledgedAt>>>` is not satisfied
   --> tests/ui/wrapper_optional_unique_index.rs:32:13
    |
-22 |     #[spacetimedsl::dsl(plural_name = reminders, method(update = true))]
-   |     -------------------------------------------------------------------- required by a bound introduced by this call
+22 |     #[spacetimedsl::dsl(plural_accessor = reminders, method(update = true))]
+   |     ------------------------------------------------------------------------ required by a bound introduced by this call
 ...
 32 |         pub acknowledged_at: Option<Timestamp>,
    |             ^^^^^^^^^^^^^^^ unsatisfied trait bound
@@ -20,28 +33,28 @@ error[E0277]: the trait bound `ReminderAcknowledgedAt: From<&impl Into<Option<Re
 help: the trait `From<&impl Into<Option<ReminderAcknowledgedAt>>>` is not implemented for `ReminderAcknowledgedAt`
   --> tests/ui/wrapper_optional_unique_index.rs:22:5
    |
-22 |     #[spacetimedsl::dsl(plural_name = reminders, method(update = true))]
-   |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+22 |     #[spacetimedsl::dsl(plural_accessor = reminders, method(update = true))]
+   |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
    = note: required for `&impl Into<Option<ReminderAcknowledgedAt>>` to implement `Into<ReminderAcknowledgedAt>`
    = note: this error originates in the attribute macro `spacetimedsl::dsl` (in Nightly builds, run with -Z macro-backtrace for more info)
 
 error[E0277]: `&'a Option<spacetimedb::Timestamp>` cannot appear as an argument to an index filtering operation
   --> tests/ui/wrapper_optional_unique_index.rs:22:5
    |
-22 |     #[spacetimedsl::dsl(plural_name = reminders, method(update = true))]
-   |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ should be an integer type, `bool`, `String`, `&str`, `Identity`, `Uuid`, `Timestamp`, `ConnectionId`, `Hash` or a no-payload enum which derives `SpacetimeType`, not `&'a Option<spacetimedb::Timestamp>`
+22 |     #[spacetimedsl::dsl(plural_accessor = reminders, method(update = true))]
+   |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ should be an integer type, `bool`, `String`, `&str`, `Identity`, `Uuid`, `Timestamp`, `ConnectionId`, `Hash` or a no-payload enum which derives `SpacetimeType`, not `&'a Option<spacetimedb::Timestamp>`
    |
    = help: the trait `for<'a> FilterableValue` is not implemented for `&'a Option<spacetimedb::Timestamp>`
-   = note: The allowed set of types are limited to integers, bool, strings, `Identity`, `Uuid`, `Timestamp`, `ConnectionId`, `Hash` and no-payload enums which derive `SpacetimeType`,
+   = note: The allowed set of types are limited to integers, bool, strings, `Identity`, `Uuid`, `Timestamp`, `ConnectionId`, `Hash`, `FileId`, `FileRef` and no-payload enums which derive `SpacetimeType`,
    = help: the following other types implement trait `FilterableValue`:
              &ConnectionId
+             &FileId
+             &FileRef
              &FunctionVisibility
              &Identity
              &Lifecycle
              &TableAccess
              &TableCachePolicy
-             &TableType
-             &bool
            and $N others
 note: required by a bound in `UniqueColumn::<Tbl, <Col as spacetimedb::table::Column>::ColType, Col>::find`
   --> $CARGO/spacetimedb-$VERSION/src/table.rs
@@ -53,36 +66,23 @@ note: required by a bound in `UniqueColumn::<Tbl, <Col as spacetimedb::table::Co
    |                                   ^^^^^^^^^^^^^^^ required by this bound in `UniqueColumn::<Tbl, <Col as Column>::ColType, Col>::find`
    = note: this error originates in the attribute macro `spacetimedsl::dsl` (in Nightly builds, run with -Z macro-backtrace for more info)
 
-error[E0277]: `Option<spacetimedb::Timestamp>` doesn't implement `std::fmt::Display`
-  --> tests/ui/wrapper_optional_unique_index.rs:32:13
-   |
-22 |     #[spacetimedsl::dsl(plural_name = reminders, method(update = true))]
-   |     -------------------------------------------------------------------- in this attribute macro expansion
-...
-32 |         pub acknowledged_at: Option<Timestamp>,
-   |             ^^^^^^^^^^^^^^^ `Option<spacetimedb::Timestamp>` cannot be formatted with the default formatter
-   |
-   = help: the trait `std::fmt::Display` is not implemented for `Option<spacetimedb::Timestamp>`
-   = note: in format strings you may be able to use `{:?}` (or {:#?} for pretty-print) instead
-   = note: this error originates in the macro `$crate::__export::format_args` which comes from the expansion of the attribute macro `spacetimedsl::dsl` (in Nightly builds, run with -Z macro-backtrace for more info)
-
 error[E0277]: `&'a Option<spacetimedb::Timestamp>` cannot appear as an argument to an index filtering operation
   --> tests/ui/wrapper_optional_unique_index.rs:22:5
    |
-22 |     #[spacetimedsl::dsl(plural_name = reminders, method(update = true))]
-   |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ should be an integer type, `bool`, `String`, `&str`, `Identity`, `Uuid`, `Timestamp`, `ConnectionId`, `Hash` or a no-payload enum which derives `SpacetimeType`, not `&'a Option<spacetimedb::Timestamp>`
+22 |     #[spacetimedsl::dsl(plural_accessor = reminders, method(update = true))]
+   |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ should be an integer type, `bool`, `String`, `&str`, `Identity`, `Uuid`, `Timestamp`, `ConnectionId`, `Hash` or a no-payload enum which derives `SpacetimeType`, not `&'a Option<spacetimedb::Timestamp>`
    |
    = help: the trait `for<'a> FilterableValue` is not implemented for `&'a Option<spacetimedb::Timestamp>`
-   = note: The allowed set of types are limited to integers, bool, strings, `Identity`, `Uuid`, `Timestamp`, `ConnectionId`, `Hash` and no-payload enums which derive `SpacetimeType`,
+   = note: The allowed set of types are limited to integers, bool, strings, `Identity`, `Uuid`, `Timestamp`, `ConnectionId`, `Hash`, `FileId`, `FileRef` and no-payload enums which derive `SpacetimeType`,
    = help: the following other types implement trait `FilterableValue`:
              &ConnectionId
+             &FileId
+             &FileRef
              &FunctionVisibility
              &Identity
              &Lifecycle
              &TableAccess
              &TableCachePolicy
-             &TableType
-             &bool
            and $N others
 note: required by a bound in `UniqueColumnReadOnly::<Tbl, <Col as spacetimedb::table::Column>::ColType, Col>::find`
   --> $CARGO/spacetimedb-$VERSION/src/table.rs
@@ -93,14 +93,3 @@ note: required by a bound in `UniqueColumnReadOnly::<Tbl, <Col as spacetimedb::t
    |         for<'a> &'a Col::ColType: FilterableValue,
    |                                   ^^^^^^^^^^^^^^^ required by this bound in `UniqueColumnReadOnly::<Tbl, <Col as Column>::ColType, Col>::find`
    = note: this error originates in the attribute macro `spacetimedsl::dsl` (in Nightly builds, run with -Z macro-backtrace for more info)
-
-error[E0277]: `Option<spacetimedb::Timestamp>` doesn't implement `std::fmt::Display`
-  --> tests/ui/wrapper_optional_unique_index.rs:22:5
-   |
-22 |     #[spacetimedsl::dsl(plural_name = reminders, method(update = true))]
-   |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ `Option<spacetimedb::Timestamp>` cannot be formatted with the default formatter
-   |
-   = help: the trait `std::fmt::Display` is not implemented for `Option<spacetimedb::Timestamp>`
-   = note: in format strings you may be able to use `{:?}` (or {:#?} for pretty-print) instead
-   = note: required for `&Option<spacetimedb::Timestamp>` to implement `std::fmt::Display`
-   = note: this error originates in the macro `$crate::__export::format_args` which comes from the expansion of the attribute macro `spacetimedsl::dsl` (in Nightly builds, run with -Z macro-backtrace for more info)

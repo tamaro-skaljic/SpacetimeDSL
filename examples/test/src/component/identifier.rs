@@ -2,7 +2,7 @@ use {crate::spacetimedsl::prelude::*, spacetimedb::Timestamp};
 
 /// A Identifier is a developer-friendly String.
 #[spacetimedsl::dsl(
-    plural_name = identifiers,
+    plural_accessor = identifiers,
     method(update = true),
 )]
 #[spacetimedb::table(
@@ -33,7 +33,7 @@ pub struct Identifier {
 }
 
 #[spacetimedsl::dsl(
-    plural_name = identifier_references,
+    plural_accessor = identifier_references,
     method(update = false),
 )]
 #[spacetimedb::table(

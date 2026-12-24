@@ -7,7 +7,7 @@
 ::spacetimedsl::spacetimedsl!();
 
 pub mod owner {
-    #[spacetimedsl::dsl(plural_name = owners, method(update = false, delete = false))]
+    #[spacetimedsl::dsl(plural_accessor = owners, method(update = false, delete = false))]
     #[spacetimedb::table(accessor = owner, public)]
     pub struct Owner {
         #[primary_key]

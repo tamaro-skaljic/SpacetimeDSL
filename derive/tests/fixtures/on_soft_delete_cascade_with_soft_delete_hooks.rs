@@ -6,7 +6,7 @@
 //! than in the bulk shape `on_soft_delete_cascade` pins.
 
 #[spacetimedsl::dsl(
-    plural_name = authors,
+    plural_accessor = authors,
     method(update = true, delete = true, soft_delete = true),
 )]
 #[spacetimedb::table(accessor = author, public)]
@@ -23,7 +23,7 @@ pub struct Author {
 }
 
 #[spacetimedsl::dsl(
-    plural_name = books,
+    plural_accessor = books,
     method(update = true, delete = true, soft_delete = true),
     hook(before(soft_delete), after(soft_delete)),
 )]

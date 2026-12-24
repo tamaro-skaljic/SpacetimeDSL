@@ -1,0 +1,5 @@
+error: `by_email` is an index over the one column `email`, which is unique already! Remove `unique_index(accessor = by_email)`.
+  --> tests/ui/unique_index_on_unique_single_column_index.rs:10:33
+   |
+10 |         unique_index(accessor = by_email),
+   |                                 ^^^^^^^^

@@ -8,18 +8,18 @@
 //! a `compile_fail` case.
 //!
 //! Maintenance note: unlike every other `.stderr` here, this one quotes source lines out
-//! of SpacetimeDB's own `src/table.rs` - the signature of `UniqueColumn::find` and the
-//! bound it requires. `trybuild` normalizes the path and drops the line numbers, so the
-//! version does not leak in, but a reworded signature does. This file therefore churns on
-//! SpacetimeDB upgrades, independently of the compiler pinned in `rust-toolchain.toml`,
-//! and regenerating it with `TRYBUILD=overwrite` is part of the upgrade routine.
+//! of SpacetimeDB's `src/table.rs`, the signature of `UniqueColumn::find` and its bound,
+//! and out of the standard library's `Option`, which rustc quotes only where `rust-src`
+//! is installed, so `rust-toolchain.toml` names it. `trybuild` drops their versions and
+//! line numbers, but a reworded signature changes this file, which therefore churns on
+//! SpacetimeDB upgrades: regenerating it with `TRYBUILD=overwrite` is part of that routine.
 
 ::spacetimedsl::spacetimedsl!();
 
 pub mod reminder {
     use spacetimedb::Timestamp;
 
-    #[spacetimedsl::dsl(plural_name = reminders, method(update = true))]
+    #[spacetimedsl::dsl(plural_accessor = reminders, method(update = true))]
     #[spacetimedb::table(accessor = reminder, public)]
     pub struct Reminder {
         #[primary_key]

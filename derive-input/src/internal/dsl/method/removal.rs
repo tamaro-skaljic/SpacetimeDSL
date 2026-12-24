@@ -8,11 +8,11 @@
 
 use {
     super::{
-        context::{self, MethodGenerationContext},
+        context::MethodGenerationContext,
         disallow::{self, CheckedRules, GuardedWrite},
         doc,
         hook_call::hook_tokens,
-        index::{IndexColumnArguments, IndexShape, index_accessor, index_column_arguments},
+        index::{IndexColumnArguments, IndexShape, index_column_arguments, index_handle},
         message, naming,
         reference_integrity::{Action, unique_multi_column_index_check},
         referenced_by::referenced_table_function_call_for_dsl_method,
@@ -184,7 +184,7 @@ fn marker_of(spacetimedsl_table: &SpacetimeDSLTable) -> &SoftDeleteMarker {
 fn retire_row(row: &syn::Ident, context: &MethodGenerationContext) -> TokenStream {
     let MethodGenerationContext {
         spacetimedsl_table,
-        singular_table_name,
+        table_accessor,
         primary_key_column_name,
         ..
     } = context;
@@ -239,10 +239,10 @@ fn retire_row(row: &syn::Ident, context: &MethodGenerationContext) -> TokenStrea
     // Only the after hook reads the stored row, so only then is it worth naming.
     let store_row = match after_hook.is_empty() {
         true => quote! {
-            self.db().#singular_table_name().#primary_key_column_name().update(new_row);
+            self.db().#table_accessor().#primary_key_column_name().update(new_row);
         },
         false => quote! {
-            let new_row = self.db().#singular_table_name().#primary_key_column_name().update(new_row);
+            let new_row = self.db().#table_accessor().#primary_key_column_name().update(new_row);
         },
     };
 
@@ -273,12 +273,12 @@ pub fn for_removal_many(
     let MethodGenerationContext {
         spacetimedsl_table,
         struct_name,
-        singular_table_name,
-        singular_table_name_as_string,
+        table_accessor,
+        table_accessor_as_string,
         ..
     } = context;
 
-    let index_name = &shape.index_name;
+    let table_handle_method = &shape.table_handle_method;
 
     let IndexColumnArguments {
         method_args,
@@ -286,19 +286,19 @@ pub fn for_removal_many(
         wrapper_option_mappers,
     } = index_column_arguments(shape, &OneOrMultiple::Multiple, context);
 
-    let index_accessor = index_accessor(singular_table_name, index_name);
+    let index_handle = index_handle(table_accessor, table_handle_method);
 
-    let let_index_name = match shape.is_multi_column {
+    let lookup_value_binding = match shape.is_multi_column {
         true => quote! {
-            let #index_name = (#(#row_value_getters),*);
+            let #table_handle_method = (#(#row_value_getters),*);
         },
         false => quote! {
-            let #index_name = #(#row_value_getters),*;
+            let #table_handle_method = #(#row_value_getters),*;
         },
     };
 
     let empty_deletion_result = runtime::deletion_result(
-        singular_table_name_as_string,
+        table_accessor_as_string,
         &OneOrMultiple::Multiple,
         &quote! { vec![] },
         &quote! { None },
@@ -321,10 +321,10 @@ pub fn for_removal_many(
 
         #(#wrapper_option_mappers)*
 
-        #let_index_name
+        #lookup_value_binding
 
-        let rows_to_delete: Vec<#struct_name> = #index_accessor
-            .filter(#index_name)
+        let rows_to_delete: Vec<#struct_name> = #index_handle
+            .filter(#table_handle_method)
             #skip_already_retired
             .collect();
 
@@ -354,13 +354,13 @@ pub fn for_removal_one(
         spacetimedsl_table,
         internal_columns,
         struct_name,
-        singular_table_name,
-        singular_table_name_as_string,
+        table_accessor,
+        table_accessor_as_string,
         field_name_for_found_value,
         ..
     } = context;
 
-    let index_name = &shape.index_name;
+    let table_handle_method = &shape.table_handle_method;
 
     let IndexColumnArguments {
         method_args,
@@ -368,7 +368,7 @@ pub fn for_removal_one(
         wrapper_option_mappers,
     } = index_column_arguments(shape, &OneOrMultiple::One, context);
 
-    let index_accessor = index_accessor(singular_table_name, index_name);
+    let index_handle = index_handle(table_accessor, table_handle_method);
 
     let get_row_to_delete;
     let return_error_on_is_none;
@@ -377,9 +377,9 @@ pub fn for_removal_one(
         true => {
             let multi_column_index_check = unique_multi_column_index_check(
                 &Action::Delete,
-                singular_table_name,
+                table_accessor,
                 field_name_for_found_value,
-                index_name,
+                table_handle_method,
                 &shape.index_columns,
                 &row_value_getters,
             );
@@ -393,7 +393,7 @@ pub fn for_removal_one(
             };
 
             let not_found_error = runtime::not_found_error(
-                singular_table_name_as_string,
+                table_accessor_as_string,
                 &message::column_names_and_row_values(&shape.index_columns, &row_value_getters),
             );
 
@@ -414,23 +414,23 @@ pub fn for_removal_one(
 
             if column_type_kind == ColumnTypeKind::String {
                 get_row_to_delete = quote! {
-                    let #index_name = #(#row_value_getters),*;
+                    let #table_handle_method = #(#row_value_getters),*;
 
-                    let row_to_delete = #index_accessor.find(&#index_name);
+                    let row_to_delete = #index_handle.find(&#table_handle_method);
                 }
             } else {
                 get_row_to_delete = quote! {
-                    let #index_name = #(#row_value_getters),*;
+                    let #table_handle_method = #(#row_value_getters),*;
 
-                    let row_to_delete = #index_accessor.find(#index_name);
+                    let row_to_delete = #index_handle.find(#table_handle_method);
                 }
             }
 
             let not_found_error = runtime::not_found_error(
-                singular_table_name_as_string,
+                table_accessor_as_string,
                 &message::column_names_and_row_values(
                     &shape.index_columns,
-                    &[quote! { &#index_name }],
+                    &[quote! { #table_handle_method }],
                 ),
             );
 
@@ -454,7 +454,7 @@ pub fn for_removal_one(
                 soft_delete::is_marked(marker_of(spacetimedsl_table), &quote! { row_to_delete });
 
             let empty_deletion_result = runtime::deletion_result(
-                singular_table_name_as_string,
+                table_accessor_as_string,
                 &OneOrMultiple::One,
                 &quote! { vec![] },
                 &quote! { None },
@@ -505,20 +505,17 @@ fn removal_method(
     let MethodGenerationContext {
         spacetimedsl_table,
         internal_columns,
-        primary_key_column,
         struct_name,
-        singular_table_name,
-        singular_table_name_as_string,
-        plural_table_name,
+        table_accessor,
+        table_accessor_as_string,
+        plural_accessor,
         primary_key_column_name,
         primary_key_column_name_as_string,
         ..
     } = context;
 
-    let index_name = &shape.index_name;
+    let table_handle_method = &shape.table_handle_method;
     let described_as = &shape.described_as;
-
-    let wrapper_type_struct_name_or_path = context::primary_key_wrapper_type(primary_key_column);
 
     // Variation point: the strategy the entry reports.
     let reported_strategy = match removal {
@@ -527,12 +524,10 @@ fn removal_method(
     };
 
     let deletion_result_entry_for_row = runtime::deletion_result_entry(
-        singular_table_name_as_string,
+        table_accessor_as_string,
         primary_key_column_name_as_string,
         &reported_strategy,
-        &quote! {
-            format!("{}", #wrapper_type_struct_name_or_path::new(row_to_delete.#primary_key_column_name.clone()))
-        },
+        &runtime::written_message_value(&quote! { row_to_delete.#primary_key_column_name }),
         &quote! { vec![] },
     );
 
@@ -560,14 +555,14 @@ fn removal_method(
     };
 
     let deletion_result = runtime::deletion_result(
-        singular_table_name_as_string,
+        table_accessor_as_string,
         one_or_multiple,
         &entries,
         &quote! { None },
     );
 
     let deletion_result_with_error_from_hook = runtime::deletion_result(
-        singular_table_name_as_string,
+        table_accessor_as_string,
         one_or_multiple,
         &entries,
         &quote! { error_from_hook },
@@ -595,7 +590,7 @@ fn removal_method(
             quote! {
                 match self
                         .db()
-                        .#singular_table_name()
+                        .#table_accessor()
                         .#primary_key_column_name()
                         .delete(&row_to_delete.#primary_key_column_name) {
                     false => {
@@ -606,7 +601,7 @@ fn removal_method(
             }
         }
         (Removal::Hard, OneOrMultiple::Multiple) => {
-            let index_accessor = index_accessor(singular_table_name, index_name);
+            let index_handle = index_handle(table_accessor, table_handle_method);
 
             let count_mismatch_error = runtime::generic_error(&quote! {
                 format!(
@@ -622,7 +617,7 @@ fn removal_method(
                     .try_into()
                     .unwrap_or(u64::MAX);
 
-                let count_of_deleted_rows = #index_accessor.delete(#index_name);
+                let count_of_deleted_rows = #index_handle.delete(#table_handle_method);
 
                 if count_of_rows_to_delete.ne(&count_of_deleted_rows) {
                     return Err(#count_mismatch_error);
@@ -687,7 +682,7 @@ fn removal_method(
 
         let error_strategy = referenced_table_function_call_for_dsl_method(
             removal,
-            singular_table_name,
+            table_accessor,
             primary_key_column_name,
             OnDeleteStrategy::Error,
             *one_or_multiple,
@@ -703,7 +698,7 @@ fn removal_method(
             .map(|strategy| {
                 referenced_table_function_call_for_dsl_method(
                     removal,
-                    singular_table_name,
+                    table_accessor,
                     primary_key_column_name,
                     strategy.clone(),
                     *one_or_multiple,
@@ -740,16 +735,16 @@ fn removal_method(
     let (doc_comment, method_name) = match one_or_multiple {
         OneOrMultiple::One => (
             format!(
-                "{}\n\nTry to {verb} a `{struct_name}` row in the `{singular_table_name}` table {described_as}.",
+                "{}\n\nTry to {verb} a `{struct_name}` row in the `{table_accessor}` table {described_as}.",
                 shape.unique_multi_column_hint
             ),
-            format_ident!("{method_prefix}_{singular_table_name}_by_{index_name}"),
+            format_ident!("{method_prefix}_{table_accessor}_by_{table_handle_method}"),
         ),
         OneOrMultiple::Multiple => (
             format!(
-                "Try to {verb} all `{struct_name}` rows in the `{singular_table_name}` table {described_as}."
+                "Try to {verb} all `{struct_name}` rows in the `{table_accessor}` table {described_as}."
             ),
-            format_ident!("{method_prefix}_{plural_table_name}_by_{index_name}"),
+            format_ident!("{method_prefix}_{plural_accessor}_by_{table_handle_method}"),
         ),
     };
 

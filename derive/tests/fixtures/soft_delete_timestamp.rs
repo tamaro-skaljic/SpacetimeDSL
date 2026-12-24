@@ -1,7 +1,7 @@
 //! Covers a marker claimed by `#[set_on_soft_delete]` rather than by its name, with the
 //! `Option<Timestamp>` shape, on a table with a unique and a non-unique index.
 
-#[spacetimedsl::dsl(plural_name = tickets, method(update = true, delete = true, soft_delete = true))]
+#[spacetimedsl::dsl(plural_accessor = tickets, method(update = true, delete = true, soft_delete = true))]
 #[spacetimedb::table(accessor = ticket, public)]
 pub struct Ticket {
     #[primary_key]

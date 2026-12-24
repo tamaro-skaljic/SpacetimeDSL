@@ -28,7 +28,10 @@ Use it like `category_id.get_parent_category(&dsl)`.*/
         if category.parent_category_id == 0 {
             return Err(crate::spacetimedsl::error::SpacetimeDSLError::NotFoundError {
                 table_name: "category".into(),
-                column_names_and_row_values: format!("{{ id : {} }}", 0).into(),
+                column_names_and_row_values: format!(
+                    "{{ id : {} }}", crate ::spacetimedsl::written_message_value!(0)
+                )
+                    .into(),
             });
         }
         self::CategoryTable::get_by_primary_key(&dsl, category.get_parent_category_id())

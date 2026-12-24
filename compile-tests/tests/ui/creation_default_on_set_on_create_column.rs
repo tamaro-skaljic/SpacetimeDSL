@@ -1,7 +1,7 @@
 ::spacetimedsl::spacetimedsl!();
 
 pub mod ticket {
-    #[spacetimedsl::dsl(plural_name = tickets, method(update = false))]
+    #[spacetimedsl::dsl(plural_accessor = tickets, method(update = false))]
     #[spacetimedb::table(accessor = ticket, public)]
     pub struct Ticket {
         #[primary_key]

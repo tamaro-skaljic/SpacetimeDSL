@@ -31,7 +31,7 @@ use {
 
 pub fn referenced_table_function_call_for_dsl_method(
     removal: Removal,
-    singular_table_name: &Ident,
+    table_accessor: &Ident,
     primary_key_column_name: &Ident,
     on_delete_strategy: OnDeleteStrategy,
     one_or_multiple: OneOrMultiple,
@@ -40,7 +40,7 @@ pub fn referenced_table_function_call_for_dsl_method(
     match one_or_multiple {
         OneOrMultiple::One => {
             let referenced_table_function_name =
-                referenced_table_function_name(removal, &OneOrMultiple::One, singular_table_name);
+                referenced_table_function_name(removal, &OneOrMultiple::One, table_accessor);
             let referenced_table_call = runtime::dsl_internals_call(
                 &referenced_table_function_name,
                 &quote! { self, #on_delete_strategy, &row_to_delete.#primary_key_column_name },
@@ -63,11 +63,8 @@ pub fn referenced_table_function_call_for_dsl_method(
             }
         }
         OneOrMultiple::Multiple => {
-            let referenced_table_function_name = referenced_table_function_name(
-                removal,
-                &OneOrMultiple::Multiple,
-                singular_table_name,
-            );
+            let referenced_table_function_name =
+                referenced_table_function_name(removal, &OneOrMultiple::Multiple, table_accessor);
             // Cloned rather than copied out of the borrowed rows, because a `String` key is not
             // `Copy`.
             let referenced_table_call = runtime::dsl_internals_call(
@@ -117,24 +114,23 @@ pub fn for_referenced_by(
     let primary_key_values_of_rows_to_delete =
         cascade_binding::primary_key_values_of_rows_to_delete();
 
-    let singular_table_name = &spacetimedb_table.singular_name;
+    let table_accessor = &spacetimedb_table.accessor;
     let primary_key_column_type = &primary_key_column.rust_field_type_name_or_path;
 
-    let function_name =
-        referenced_table_function_name(removal, one_or_multiple, singular_table_name);
+    let function_name = referenced_table_function_name(removal, one_or_multiple, table_accessor);
 
     let past_tense = removal.past_tense(one_or_multiple);
 
     let (doc_comment, arg_name) = match one_or_multiple {
         OneOrMultiple::One => (
             format!(
-                "Execute On Delete Strategies of all referencing tables after one row of the referenced table `{singular_table_name}` {past_tense}."
+                "Execute On Delete Strategies of all referencing tables after one row of the referenced table `{table_accessor}` {past_tense}."
             ),
             primary_key_value_of_a_row_to_delete.clone(),
         ),
         OneOrMultiple::Multiple => (
             format!(
-                "Execute On Delete Strategies of all referencing tables after multiple rows of the referenced table `{singular_table_name}` {past_tense}."
+                "Execute On Delete Strategies of all referencing tables after multiple rows of the referenced table `{table_accessor}` {past_tense}."
             ),
             primary_key_values_of_rows_to_delete.clone(),
         ),
@@ -178,8 +174,8 @@ pub fn for_referenced_by(
 
     for referencing_table in &spacetimedsl_table.referencing_tables {
         let referencing_table_path = &referencing_table.path;
-        let referencing_table_type = table_type_name(&referencing_table.table_name);
-        let cascade = cascade_into(referencing_table, singular_table_name, &cascade_method_name);
+        let referencing_table_type = table_type_name(&referencing_table.table_accessor);
+        let cascade = cascade_into(referencing_table, table_accessor, &cascade_method_name);
 
         let referencing_table_call = quote! {
             #cascade(

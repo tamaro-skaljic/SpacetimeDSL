@@ -1,2 +1,8 @@
 # Auto detect text files and perform LF normalization
 * text=auto
+
+# The recorded outputs of the snapshot and compile tests, which their runs write, stay out of
+# GitHub's diffs by default. `binary` would hide them from `git diff` as well, which reviewing
+# them before a commit relies on, and would turn off the normalization above.
+*.snap linguist-generated
+*.stderr linguist-generated

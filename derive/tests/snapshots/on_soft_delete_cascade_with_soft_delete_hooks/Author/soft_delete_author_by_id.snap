@@ -28,7 +28,10 @@ Runs the `on_soft_delete` strategies which the foreign keys of these tables decl
             None => {
                 return Err(crate::spacetimedsl::error::SpacetimeDSLError::NotFoundError {
                     table_name: "author".into(),
-                    column_names_and_row_values: format!("{{ id : {} }}", & id).into(),
+                    column_names_and_row_values: format!(
+                        "{{ id : {} }}", crate ::spacetimedsl::written_message_value!(id)
+                    )
+                        .into(),
                 });
             }
             Some(row_to_delete) => row_to_delete,
@@ -45,7 +48,8 @@ Runs the `on_soft_delete` strategies which the foreign keys of these tables decl
             table_name: "author".into(),
             column_name: "id".into(),
             strategy: crate::spacetimedsl::delete::OnDeleteStrategy::SoftDelete,
-            row_value: format!("{}", AuthorId::new(row_to_delete.id.clone())).into(),
+            row_value: crate::spacetimedsl::written_message_value!(row_to_delete.id)
+                .into(),
             child_entries: vec![],
         };
         match crate::spacetimedsl::internal::DSLInternals::execute_on_delete_strategies_of_referencing_tables_after_one_row_of_the_author_table_was_soft_deleted(

@@ -1,0 +1,27 @@
+---
+source: derive/src/characterization_tests.rs
+---
+impl<T: crate::spacetimedsl::WriteContext> crate::spacetimedsl::DSL<'_, T> {
+    #[allow(clippy::needless_lifetimes, clippy::too_many_arguments)]
+    ///Get a `SharedFileComment` iterator that contains all rows in the `shared_file_comment` table whose value matches the value from the single-column btree index on the `download` column.
+    pub fn get_shared_file_comments_by_download<'a>(
+        &'a self,
+        download: impl Into<SharedFileDownload>,
+    ) -> impl Iterator<Item = SharedFileComment> {
+        use crate::spacetimedsl::Wrapper;
+        use ::spacetimedb::{CtxDbRead, CtxDbWrite, Table as _};
+        self.db().shared_file_comment().download().filter(download.into().value())
+    }
+}
+impl<T: crate::spacetimedsl::ReadContext> crate::spacetimedsl::ReadOnlyDSL<'_, T> {
+    #[allow(clippy::needless_lifetimes, clippy::too_many_arguments)]
+    ///Get a `SharedFileComment` iterator that contains all rows in the `shared_file_comment` table whose value matches the value from the single-column btree index on the `download` column.
+    pub fn get_shared_file_comments_by_download<'a>(
+        &'a self,
+        download: impl Into<SharedFileDownload>,
+    ) -> impl Iterator<Item = SharedFileComment> {
+        use crate::spacetimedsl::Wrapper;
+        use ::spacetimedb::{CtxDbRead, CtxDbWrite, Table as _};
+        self.db().shared_file_comment().download().filter(download.into().value())
+    }
+}

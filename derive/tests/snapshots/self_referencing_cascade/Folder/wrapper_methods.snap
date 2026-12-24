@@ -28,7 +28,10 @@ Use it like `folder_id.get_parent_folder(&dsl)`.*/
         if folder.parent_folder_id == 0 {
             return Err(crate::spacetimedsl::error::SpacetimeDSLError::NotFoundError {
                 table_name: "folder".into(),
-                column_names_and_row_values: format!("{{ id : {} }}", 0).into(),
+                column_names_and_row_values: format!(
+                    "{{ id : {} }}", crate ::spacetimedsl::written_message_value!(0)
+                )
+                    .into(),
             });
         }
         self::FolderTable::get_by_primary_key(&dsl, folder.get_parent_folder_id())

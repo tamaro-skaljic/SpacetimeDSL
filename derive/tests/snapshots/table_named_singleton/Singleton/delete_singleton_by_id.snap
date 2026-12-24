@@ -22,7 +22,10 @@ Try to delete a `Singleton` row in the `singleton` table whose value matches the
             None => {
                 return Err(crate::spacetimedsl::error::SpacetimeDSLError::NotFoundError {
                     table_name: "singleton".into(),
-                    column_names_and_row_values: format!("{{ id : {} }}", & id).into(),
+                    column_names_and_row_values: format!(
+                        "{{ id : {} }}", crate ::spacetimedsl::written_message_value!(id)
+                    )
+                        .into(),
                 });
             }
             Some(row_to_delete) => row_to_delete,
@@ -31,7 +34,8 @@ Try to delete a `Singleton` row in the `singleton` table whose value matches the
             table_name: "singleton".into(),
             column_name: "id".into(),
             strategy: crate::spacetimedsl::delete::OnDeleteStrategy::Delete,
-            row_value: format!("{}", SingletonId::new(row_to_delete.id.clone())).into(),
+            row_value: crate::spacetimedsl::written_message_value!(row_to_delete.id)
+                .into(),
             child_entries: vec![],
         };
         match self.db().singleton().id().delete(&row_to_delete.id) {

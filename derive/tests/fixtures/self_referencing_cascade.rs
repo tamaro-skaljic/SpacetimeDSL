@@ -3,7 +3,7 @@
 //! reaches itself again through the strategy which removes the subfolders.
 
 #[spacetimedsl::dsl(
-    plural_name = folders,
+    plural_accessor = folders,
     method(update = true, delete = true, soft_delete = true),
 )]
 #[spacetimedb::table(accessor = folder, public)]

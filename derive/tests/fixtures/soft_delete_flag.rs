@@ -3,7 +3,7 @@
 //! The marker is private, so it earns a getter and no setter, and the create method fills
 //! it in rather than asking for it.
 
-#[spacetimedsl::dsl(plural_name = tickets, method(update = true, delete = true, soft_delete = true))]
+#[spacetimedsl::dsl(plural_accessor = tickets, method(update = true, delete = true, soft_delete = true))]
 #[spacetimedb::table(accessor = ticket, public)]
 pub struct Ticket {
     #[primary_key]

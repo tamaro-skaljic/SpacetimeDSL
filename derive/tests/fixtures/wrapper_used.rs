@@ -5,7 +5,7 @@
 //! No wrapper type may be generated here - that is the difference to
 //! `wrapper_created_unnamed`.
 
-#[spacetimedsl::dsl(plural_name = shipments, method(update = true))]
+#[spacetimedsl::dsl(plural_accessor = shipments, method(update = true))]
 #[spacetimedb::table(accessor = shipment, public)]
 pub struct Shipment {
     #[primary_key]

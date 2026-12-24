@@ -22,7 +22,10 @@ Try to delete a `Thing` row in the `thing` table whose value matches the value f
             None => {
                 return Err(crate::spacetimedsl::error::SpacetimeDSLError::NotFoundError {
                     table_name: "thing".into(),
-                    column_names_and_row_values: format!("{{ id : {} }}", & id).into(),
+                    column_names_and_row_values: format!(
+                        "{{ id : {} }}", crate ::spacetimedsl::written_message_value!(id)
+                    )
+                        .into(),
                 });
             }
             Some(row_to_delete) => row_to_delete,
@@ -31,7 +34,8 @@ Try to delete a `Thing` row in the `thing` table whose value matches the value f
             table_name: "thing".into(),
             column_name: "id".into(),
             strategy: crate::spacetimedsl::delete::OnDeleteStrategy::Delete,
-            row_value: format!("{}", ThingId::new(row_to_delete.id.clone())).into(),
+            row_value: crate::spacetimedsl::written_message_value!(row_to_delete.id)
+                .into(),
             child_entries: vec![],
         };
         match self.db().thing().id().delete(&row_to_delete.id) {

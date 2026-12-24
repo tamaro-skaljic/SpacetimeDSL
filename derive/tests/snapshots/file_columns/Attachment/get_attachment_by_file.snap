@@ -1,0 +1,57 @@
+---
+source: derive/src/characterization_tests.rs
+---
+impl<T: crate::spacetimedsl::WriteContext> crate::spacetimedsl::DSL<'_, T> {
+    #[allow(clippy::needless_lifetimes, clippy::too_many_arguments)]
+    /**
+
+Try to get a `Attachment` from the `attachment` table whose value matches the value from the unique single-column btree index on the `file` column.*/
+    pub fn get_attachment_by_file<'a>(
+        &'a self,
+        file: impl Into<AttachmentFile> + Clone,
+    ) -> Result<Attachment, crate::spacetimedsl::error::SpacetimeDSLError> {
+        use crate::spacetimedsl::Wrapper;
+        use ::spacetimedb::{CtxDbRead, CtxDbWrite, Table as _};
+        match self.db().attachment().file().find(file.clone().into().value()) {
+            Some(attachment) => Ok(attachment),
+            None => {
+                return Err(crate::spacetimedsl::error::SpacetimeDSLError::NotFoundError {
+                    table_name: "attachment".into(),
+                    column_names_and_row_values: format!(
+                        "{{ file : {} }}", crate
+                        ::spacetimedsl::written_message_value!(file.clone().into()
+                        .value())
+                    )
+                        .into(),
+                });
+            }
+        }
+    }
+}
+impl<T: crate::spacetimedsl::ReadContext> crate::spacetimedsl::ReadOnlyDSL<'_, T> {
+    #[allow(clippy::needless_lifetimes, clippy::too_many_arguments)]
+    /**
+
+Try to get a `Attachment` from the `attachment` table whose value matches the value from the unique single-column btree index on the `file` column.*/
+    pub fn get_attachment_by_file<'a>(
+        &'a self,
+        file: impl Into<AttachmentFile> + Clone,
+    ) -> Result<Attachment, crate::spacetimedsl::error::SpacetimeDSLError> {
+        use crate::spacetimedsl::Wrapper;
+        use ::spacetimedb::{CtxDbRead, CtxDbWrite, Table as _};
+        match self.db().attachment().file().find(file.clone().into().value()) {
+            Some(attachment) => Ok(attachment),
+            None => {
+                return Err(crate::spacetimedsl::error::SpacetimeDSLError::NotFoundError {
+                    table_name: "attachment".into(),
+                    column_names_and_row_values: format!(
+                        "{{ file : {} }}", crate
+                        ::spacetimedsl::written_message_value!(file.clone().into()
+                        .value())
+                    )
+                        .into(),
+                });
+            }
+        }
+    }
+}

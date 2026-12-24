@@ -7,7 +7,7 @@ error[E0277]: the `warehouse` table has a delete method, so this foreign key nee
 help: the trait `WarehouseTableHasNoDeleteMethod` is not implemented for `WarehouseTable`
   --> tests/ui/foreign_key_without_strategy_to_deletable_table.rs:8:5
    |
- 8 |     #[spacetimedsl::dsl(plural_name = warehouses, method(update = true, delete = true))]
-   |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+ 8 |     #[spacetimedsl::dsl(plural_accessor = warehouses, method(update = true, delete = true))]
+   |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
    = note: `on_delete` takes `Error`, `Delete`, `SoftDelete`, `SetZero` or `Ignore`
    = note: this error originates in the attribute macro `spacetimedsl::dsl` (in Nightly builds, run with -Z macro-backtrace for more info)

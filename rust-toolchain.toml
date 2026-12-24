@@ -2,5 +2,7 @@
 # Pinned exactly so the `trybuild` `.stderr` files in `compile-tests/` stay reproducible
 # between local development and CI. Bumping this means they must be regenerated.
 channel = "1.97.1"
-components = ["clippy", "rustfmt", "rust-analyzer"]
+# `rust-src` for the same reason: rustc quotes the standard library's source in its
+# diagnostics only where that component is installed.
+components = ["clippy", "rustfmt", "rust-analyzer", "rust-src"]
 targets = ["wasm32-unknown-unknown"]

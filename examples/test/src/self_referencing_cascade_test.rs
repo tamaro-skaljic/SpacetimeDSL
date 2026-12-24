@@ -3,7 +3,7 @@ use crate::spacetimedsl::prelude::*;
 /// A `Folder` references its own table, so deleting or retiring one cascades into the
 /// same table again, down to the folders which no other folder references.
 #[spacetimedsl::dsl(
-    plural_name = folders,
+    plural_accessor = folders,
     method(update = true, delete = true, soft_delete = true),
 )]
 #[spacetimedb::table(

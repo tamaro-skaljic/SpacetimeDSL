@@ -10,6 +10,7 @@ Code must be self-documenting through clear naming:
 
 - **No abbreviations**: Use `InputOutput` not `Io`, `FileSystemWatcher` not `Watcher`, `DirectoryWalker` not `Walk`.
 - **Descriptive identifiers**: Names should convey meaning without requiring comments.
+- **One word per concept**: an *accessor* is only what **SpacetimeDB** calls one, such as the Rust name of a table or an index, while a column's methods are its getters, mut getters and setters, since both meanings meet in the same files.
 - **No redundant comments**: Never document "how" — the code shows that. Only document "what" and "why" when not obvious from the code itself.
 - **Remove comments that repeat the code**: A comment like `/// IO error.` above `Io(io::Error)` adds no value.
 - **Don't document the past**: A comment states what the code does, never how it came to look that way. Drop "now fixed", "this used to panic", "the plan moved this here", etc. and every reference to the task, issue or review behind a change — git holds that history, and a comment repeating it goes stale the moment the next change lands. A leftover `todo!("Task 8 fills this in")` is worse than no comment at all: it names a step no reader of the code can look up.
@@ -20,17 +21,21 @@ Red and green are **observations, not intentions**. A step is red once its failu
 
 #### Never invoke `cargo` directly
 
-Building a workspace member on its own fails to link against **SpacetimeDB**. `x.ps1` is the only supported entry point. A linker error is a sign that a raw `cargo` command was used, not a problem to investigate.
+`x.ps1` is the only supported entry point: it runs each check with the packages, toolchains and flags that CI runs, such as the formatter's import settings on nightly. A workspace member builds and links on its own natively too, since **SpacetimeDB**'s system bindings ship native stubs, but a raw `cargo` command skips what `x.ps1` sets.
 
 #### The two gates
 
-`.\x.ps1 unit-test` runs the snapshot harness (`derive`) and the diagnostics harness (`compile-tests`). It reports its own result honestly, so filter it rather than reading it whole:
+`.\x.ps1 unit-test` runs the snapshot harness (`derive`), the diagnostics harness (`compile-tests`) and the runtime groups natively (`examples/test`), each in a database of its own. It reports its own result honestly, so filter it rather than reading it whole:
 
 ```powershell
 .\x.ps1 unit-test 2>&1 | Select-String -Pattern "test result:|FAILED|^error|^warning: " | Select-Object -First 20
 ```
 
-`.\x.ps1 test` waits for the local server, publishes the example modules to it and runs the `tester` reducer. It fails on its own: every `spacetime` command is checked, and the run fails unless the logs contain the reducer's success marker `Test executed successfully`. A failed run deletes the modules it published. Its exit code is the signal:
+The native runs need **SpacetimeDB**'s engine and datastore, which its `test-utils` feature builds: with 2.19.0, about 275 crates instead of about 100, a cold build of the test binary of 1 min 13 s on 16 cores and a binary of about 100 MB, while the groups run in 1.43 s.
+
+They stay, since they run everything that the DSL generates, each group in a database of its own, and only they show where **SpacetimeDB**'s native contexts differ from a server's, such as the view contexts that `read_only_database_and_environment_of` in `src/as_view_context.rs` works around.
+
+`.\x.ps1 test` waits for the local server, publishes the example modules to it and runs the `tester` reducer. It fails on its own: every `spacetime` command is checked, and the run fails unless the logs contain the reducer's success marker `Test executed successfully`, and unless the greetings of the test module's outbox reach the receiver module within its deadline. A failed run deletes the modules it published. `gen-x.sh` writes the steps of this case once per shell; a Rust program that both scripts call would hold them once, which is left for later. Its exit code is the signal:
 
 ```powershell
 $output = .\x.ps1 test 2>&1 | Out-String
@@ -88,9 +93,10 @@ fn soft_delete_flag() {
 
 **Runtime — `examples/test/src`**
 
-The only gate that compiles, links and runs generated code against a real **SpacetimeDB**. Put tables which belong together in a file of their own, with their hooks and a `pub(crate) fn run_tests` holding their assertions, and add it to `TEST_GROUPS` in `lib.rs`. Return `Err(String)` naming what should have happened. The `tester` reducer runs every group, also after one failed, and reports all failures together.
+The gate that compiles, links and runs generated code: natively in `unit-test`, each group in a database of its own through **SpacetimeDB**'s `TestContext`, and in `test` against a real **SpacetimeDB** server. Put tables which belong together in a file of their own, with their hooks and a `pub(crate) fn run_tests` holding their assertions, and add it to the `test_groups!` list in `lib.rs`, which gives it its native test as well. Return `Err(String)` naming what should have happened. On the server, the `tester` reducer runs every group, also after one failed, and reports all failures together.
 
-- The groups share one database, so a count a group asserts is relative to a count it took before its act, never absolute.
+- On the server, the groups share one database, so a count a group asserts is relative to a count it took before its act, never absolute.
+- Natively, the sender is `Identity::ZERO` without a connection id, the clock stands at the Unix epoch and the random generator has a fixed seed, unless a test sets them, so only the server run tells how a group that depends on them behaves there.
 
 - Use it for what no token stream can show: a value actually written, a cascade actually reaching a row, an operation actually being idempotent.
 - Blind spot: it is one **SpacetimeDB** module, so table and accessor names are global across all of its files and collide.
@@ -136,6 +142,60 @@ Accepting `*.snap.new` files one batch at a time costs a whole harness run per m
 `.\x.ps1 format` runs `cargo fmt` on the nightly toolchain, whose unstable options merge the imports into one `use` item, and `clippy --fix`. Anything it rewrites is a finding to review and commit, not a pass. A task is done when a second run changes nothing.
 
 `.\x.ps1 lint` checks the formatting and runs clippy over the whole workspace with warnings denied, changing no file. It is the command CI runs, so it must exit 0 before a task counts as done. It checks the formatting with the pinned toolchain, the one CI installs, so it does not check how the imports are grouped.
+
+Markdown has no command of `x.ps1`: each changed Markdown file goes through `markdownlint-cli2 --fix <file>`, which formats it and reports what it couldn't fix, and through `./format-tables.sh <file>`, which aligns the pipes of its tables.
+
+#### The guide's examples compile
+
+Nothing compiles the Rust examples of `docs/DOCUMENTATION.md`, so a new or changed one gets compiled in a throwaway module against the workspace's crates before it goes in.
+
+Otherwise, a signature that doesn't compile stays unnoticed until a module copies it.
+
+### The DSL's Input
+
+#### What it accepts
+
+Every input that **SpacetimeDB** accepts, the DSL accepts too, unless it can't work, such as an update of an outbox's row, which it then refuses with a diagnostic that names the fix.
+
+A refusal is no way out of supporting what **SpacetimeDB** accepts, which is why a `#[unique]` column that an `index(...)` over the same column pairs with gets its DSL methods.
+
+A table that compiles keeps the names of its DSL methods, unless a change of what they do renames them, with a note in [`docs/MIGRATION.md`](docs/MIGRATION.md).
+
+#### Renaming an argument
+
+An argument of `#[spacetimedsl::dsl]` that gets a new name keeps its old form working, with a compiler warning at its key that names the new one, until a later release removes it, as `plural_name` and `unique_index(name = ...)` do through `deprecation_warning` in `derive-input/src/internal/dsl/accessor.rs`.
+
+A deprecation that only the docs announce reaches only the readers of the migration notes, so the compiler shows it.
+
+The repository's own code writes only the new form, apart from the tests that pin the warning.
+
+The API of `spacetimedsl_derive-input`, which crates rather than modules use, gets renamed outright, with a note in `docs/MIGRATION.md`.
+
+### Following SpacetimeDB
+
+#### When it has a bug
+
+A bug of **SpacetimeDB** that breaks what SpacetimeDSL offers gets a workaround in SpacetimeDSL's runtime, whose comment links the upstream issue and says that the workaround goes once a **SpacetimeDB** release has the fix, as `read_only_database_and_environment_of` in `src/as_view_context.rs` does.
+
+Upstream, it gets an issue and a pull request on **SpacetimeDB**'s `master`, whose first commit is a test that fails without the fix, and whose second is the fix.
+
+An end-to-end branch of this repository takes `spacetimedb` from a fork's branch that carries the fix on the released version, drops the workaround and runs the gates, and it goes once the fix is released.
+
+SpacetimeDSL itself never depends on a fork, since a crate on crates.io depends only on published crates.
+
+A bug that breaks only **SpacetimeDB**'s own API, such as one of `TestContext`, gets no workaround, but a limit in the guide that links its issue.
+
+#### Upgrading it
+
+`spacetimedb` and `spacetime-bindings-macro-input` move together, both pinned with `=` in the root `Cargo.toml`, since `#[spacetimedsl::dsl]` parses `#[spacetimedb::table]` through the input crate, and an older one refuses what a newer **SpacetimeDB** accepts.
+
+The pin keeps a module on SpacetimeDSL from using a newer **SpacetimeDB** anywhere until SpacetimeDSL upgrades, so an upgrade comes with a release of SpacetimeDSL:
+
+- Its version moves in the root `Cargo.toml`, in its `[package]` and in the pins of the workspace's crates, in the `version` of every other manifest, in the installation snippets of `README.md`, `docs/DOCUMENTATION.md` and `examples/complete/docs/spacetimedsl/Summary.md`, and in the guide's header.
+- The guide's mentions of **SpacetimeDB**'s version move too: its header, its links to docs.rs and to **SpacetimeDB**'s sources, and its `test-utils` snippet.
+- The recorded outputs get regenerated, as "Regenerating the recorded output" says, since some `.stderr` files quote **SpacetimeDB**'s sources, and so do the receiver module's bindings, through `.\x.ps1 bindings`, since they hold the type checks that the test module's outbox calls.
+- `docs/MIGRATION.md` gets a section, which tells a module to move a requirement of `spacetimedb` that leaves out the new version, with a note for every public field that the API of `spacetimedsl_derive-input` gains, for the crates that destructure its types.
+- `.\x.ps1 test` runs against a local server of the new version, which `spacetime version upgrade` installs, while CI installs the latest **SpacetimeDB** on each run.
 
 ## Programming Principles
 

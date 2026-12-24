@@ -16,6 +16,7 @@ pub struct ActiveMembershipTable;
 impl crate::spacetimedsl::internal::AcceptedTable for active_membership__TableHandle {}
 impl crate::spacetimedsl::internal::HasDeleteMethod for ActiveMembershipTable {}
 impl crate::spacetimedsl::internal::IsNotSoftDeletable for ActiveMembershipTable {}
+impl crate::spacetimedsl::internal::IsNotAnOutbox for ActiveMembershipTable {}
 const _: () = {
     const _: () = {
         #[diagnostic::on_unimplemented(
@@ -29,6 +30,20 @@ const _: () = {
         impl<T: crate::spacetimedsl::internal::AcceptedTable> AccountTableIsAccepted
         for T {}
         const _: () = <self::account__TableHandle as AccountTableIsAccepted>::HOLDS;
+    };
+    const _: () = {
+        #[diagnostic::on_unimplemented(
+            message = "the `account` table is an outbox, which no foreign key can reference",
+            label = "SpacetimeDB deletes the rows of the `account` table once it has delivered them, outside SpacetimeDSL",
+            note = "remove this `#[foreign_key]`"
+        )]
+        trait AccountTableIsNotAnOutbox {
+            const HOLDS: () = ();
+        }
+        #[diagnostic::do_not_recommend]
+        impl<T: crate::spacetimedsl::internal::IsNotAnOutbox> AccountTableIsNotAnOutbox
+        for T {}
+        const _: () = <self::AccountTable as AccountTableIsNotAnOutbox>::HOLDS;
     };
     const _: () = {
         #[diagnostic::on_unimplemented(

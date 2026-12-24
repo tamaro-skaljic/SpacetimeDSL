@@ -22,7 +22,10 @@ Try to delete a `SessionToken` row in the `session_token` table whose value matc
             None => {
                 return Err(crate::spacetimedsl::error::SpacetimeDSLError::NotFoundError {
                     table_name: "session_token".into(),
-                    column_names_and_row_values: format!("{{ id : {} }}", & id).into(),
+                    column_names_and_row_values: format!(
+                        "{{ id : {} }}", crate ::spacetimedsl::written_message_value!(id)
+                    )
+                        .into(),
                 });
             }
             Some(row_to_delete) => row_to_delete,
@@ -31,7 +34,7 @@ Try to delete a `SessionToken` row in the `session_token` table whose value matc
             table_name: "session_token".into(),
             column_name: "id".into(),
             strategy: crate::spacetimedsl::delete::OnDeleteStrategy::Delete,
-            row_value: format!("{}", SessionTokenId::new(row_to_delete.id.clone()))
+            row_value: crate::spacetimedsl::written_message_value!(row_to_delete.id)
                 .into(),
             child_entries: vec![],
         };

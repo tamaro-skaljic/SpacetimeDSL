@@ -1,0 +1,5 @@
+error: `unique_index` takes the accessor of an index as an identifier, not a string such as its canonical name! Write `unique_index(accessor = row_and_number)`.
+  --> tests/ui/unique_index_with_string_literal.rs:11:33
+   |
+11 |         unique_index(accessor = "seat_by_row_and_number"),
+   |                                 ^^^^^^^^^^^^^^^^^^^^^^^^

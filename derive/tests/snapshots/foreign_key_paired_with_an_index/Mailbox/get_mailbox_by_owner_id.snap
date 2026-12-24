@@ -1,0 +1,57 @@
+---
+source: derive/src/characterization_tests.rs
+---
+impl<T: crate::spacetimedsl::WriteContext> crate::spacetimedsl::DSL<'_, T> {
+    #[allow(clippy::needless_lifetimes, clippy::too_many_arguments)]
+    /**
+
+Try to get a `Mailbox` from the `mailbox` table whose value matches the value from the unique single-column btree index on the `owner_id` column.*/
+    pub fn get_mailbox_by_owner_id<'a>(
+        &'a self,
+        owner_id: impl Into<OwnerId> + Clone,
+    ) -> Result<Mailbox, crate::spacetimedsl::error::SpacetimeDSLError> {
+        use crate::spacetimedsl::Wrapper;
+        use ::spacetimedb::{CtxDbRead, CtxDbWrite, Table as _};
+        match self.db().mailbox().owner_id().find(owner_id.clone().into().value()) {
+            Some(mailbox) => Ok(mailbox),
+            None => {
+                return Err(crate::spacetimedsl::error::SpacetimeDSLError::NotFoundError {
+                    table_name: "mailbox".into(),
+                    column_names_and_row_values: format!(
+                        "{{ owner_id : {} }}", crate
+                        ::spacetimedsl::written_message_value!(owner_id.clone().into()
+                        .value())
+                    )
+                        .into(),
+                });
+            }
+        }
+    }
+}
+impl<T: crate::spacetimedsl::ReadContext> crate::spacetimedsl::ReadOnlyDSL<'_, T> {
+    #[allow(clippy::needless_lifetimes, clippy::too_many_arguments)]
+    /**
+
+Try to get a `Mailbox` from the `mailbox` table whose value matches the value from the unique single-column btree index on the `owner_id` column.*/
+    pub fn get_mailbox_by_owner_id<'a>(
+        &'a self,
+        owner_id: impl Into<OwnerId> + Clone,
+    ) -> Result<Mailbox, crate::spacetimedsl::error::SpacetimeDSLError> {
+        use crate::spacetimedsl::Wrapper;
+        use ::spacetimedb::{CtxDbRead, CtxDbWrite, Table as _};
+        match self.db().mailbox().owner_id().find(owner_id.clone().into().value()) {
+            Some(mailbox) => Ok(mailbox),
+            None => {
+                return Err(crate::spacetimedsl::error::SpacetimeDSLError::NotFoundError {
+                    table_name: "mailbox".into(),
+                    column_names_and_row_values: format!(
+                        "{{ owner_id : {} }}", crate
+                        ::spacetimedsl::written_message_value!(owner_id.clone().into()
+                        .value())
+                    )
+                        .into(),
+                });
+            }
+        }
+    }
+}

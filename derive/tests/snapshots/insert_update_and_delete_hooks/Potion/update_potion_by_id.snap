@@ -26,7 +26,9 @@ Try to update a `Potion` row of the `potion` table whose value matches the value
                     return Err(crate::spacetimedsl::error::SpacetimeDSLError::NotFoundError {
                         table_name: "potion".into(),
                         column_names_and_row_values: format!(
-                            "{{ id : {} }}", potion.get_id().value()
+                            "{{ id : {} }}", crate
+                            ::spacetimedsl::written_message_value!(potion.get_id()
+                            .value())
                         )
                             .into(),
                     });

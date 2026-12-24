@@ -7,7 +7,7 @@
 //! the stored row. A broken rule stops a cascade the way an error of a hook does.
 
 #[spacetimedsl::dsl(
-    plural_name = guilds,
+    plural_accessor = guilds,
     method(update = false, delete = true, soft_delete = true)
 )]
 #[spacetimedb::table(accessor = guild, public)]
@@ -23,7 +23,7 @@ pub struct Guild {
 }
 
 #[spacetimedsl::dsl(
-    plural_name = members,
+    plural_accessor = members,
     method(update = true, delete = false, soft_delete = true),
     hook(before(update, soft_delete))
 )]
@@ -46,7 +46,7 @@ pub struct Member {
     deleted: bool,
 }
 
-#[spacetimedsl::dsl(plural_name = badges, method(update = false, delete = true))]
+#[spacetimedsl::dsl(plural_accessor = badges, method(update = false, delete = true))]
 #[spacetimedb::table(accessor = badge, public)]
 pub struct Badge {
     #[primary_key]
@@ -61,7 +61,7 @@ pub struct Badge {
 }
 
 #[spacetimedsl::dsl(
-    plural_name = guests,
+    plural_accessor = guests,
     method(update = true, delete = false, soft_delete = true)
 )]
 #[spacetimedb::table(accessor = guest, public)]

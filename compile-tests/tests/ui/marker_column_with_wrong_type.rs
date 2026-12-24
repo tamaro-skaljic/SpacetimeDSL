@@ -6,7 +6,7 @@
 
 pub mod ticket {
     #[spacetimedsl::dsl(
-        plural_name = tickets,
+        plural_accessor = tickets,
         method(update = true, delete = true, soft_delete = true),
     )]
     #[spacetimedb::table(accessor = ticket, public)]

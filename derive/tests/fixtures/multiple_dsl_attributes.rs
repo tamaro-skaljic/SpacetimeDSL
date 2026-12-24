@@ -1,16 +1,16 @@
 //! Covers two `#[dsl]` attributes on one struct, which the compiler expands one after the
 //! other. The second pass finds the `derive(SpacetimeDSL)` helper the first pass added, so
-//! `first_dsl_attribute` is false and the wrapper types and the accessors are emitted only
-//! once.
+//! `first_dsl_attribute` is false and the wrapper types, getters and setters are emitted
+//! only once.
 //!
 //! Snapshotted as `pass_1` and `pass_2`; the difference between the two directories is
 //! exactly what `first_dsl_attribute` controls.
 
 #[spacetimedsl::dsl(
-    plural_name = modules1,
+    plural_accessor = modules1,
     table = module1,
     method(update = true),
-    unique_index(name = database_and_name),
+    unique_index(accessor = database_and_name),
 )]
 #[spacetimedb::table(
     accessor = module1,
@@ -18,10 +18,10 @@
     public,
 )]
 #[spacetimedsl::dsl(
-    plural_name = modules2,
+    plural_accessor = modules2,
     table = module2,
     method(update = true),
-    unique_index(name = name_and_database),
+    unique_index(accessor = name_and_database),
 )]
 #[spacetimedb::table(
     accessor = module2,

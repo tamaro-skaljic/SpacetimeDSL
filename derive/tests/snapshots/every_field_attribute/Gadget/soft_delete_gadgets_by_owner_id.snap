@@ -45,7 +45,9 @@ Fails with a *Disallowed Value Error* if a column holds what its `#[disallow]` f
                         table_name: "gadget".into(),
                         column_name: "id".into(),
                         strategy: crate::spacetimedsl::delete::OnDeleteStrategy::SoftDelete,
-                        row_value: format!("{}", GadgetId::new(row_to_delete.id.clone()))
+                        row_value: crate::spacetimedsl::written_message_value!(
+                            row_to_delete.id
+                        )
                             .into(),
                         child_entries: vec![],
                     },
@@ -58,7 +60,8 @@ Fails with a *Disallowed Value Error* if a column holds what its `#[disallow]` f
                     crate::spacetimedsl::error::SpacetimeDSLError::Error(
                         format!(
                             "Disallowed Value Error while trying to soft delete the row `{}` in the `gadget` table because `rating` is `0`, which `#[disallow(zero)]` forbids!",
-                            format!("{{ id : {} }}", new_row.id)
+                            format!("{{ id : {} }}", crate
+                            ::spacetimedsl::written_message_value!(new_row.id))
                         ),
                     ),
                 );

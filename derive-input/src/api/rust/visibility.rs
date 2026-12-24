@@ -1,6 +1,6 @@
 use syn::Path;
 
-/// The visibility of a struct, a field or a generated accessor.
+/// The visibility of a struct, a field, a generated setter or a generated mut getter.
 #[derive(Clone)]
 pub enum RustVisibility {
     /// `pub`

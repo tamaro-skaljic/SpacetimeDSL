@@ -7,7 +7,7 @@
 ::spacetimedsl::spacetimedsl!();
 
 pub mod account {
-    #[spacetimedsl::dsl(plural_name = accounts, method(update = false, delete = false))]
+    #[spacetimedsl::dsl(plural_accessor = accounts, method(update = false, delete = false))]
     #[spacetimedb::table(accessor = account, public)]
     pub struct Account {
         #[primary_key]
@@ -19,7 +19,7 @@ pub mod account {
 }
 
 pub mod profile {
-    #[spacetimedsl::dsl(plural_name = profiles, method(update = true, delete = false))]
+    #[spacetimedsl::dsl(plural_accessor = profiles, method(update = true, delete = false))]
     #[spacetimedb::table(accessor = profile, public)]
     pub struct Profile {
         #[primary_key]

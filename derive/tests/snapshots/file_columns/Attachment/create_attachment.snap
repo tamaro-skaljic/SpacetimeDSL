@@ -1,0 +1,54 @@
+---
+source: derive/src/characterization_tests.rs
+---
+impl<T: crate::spacetimedsl::WriteContext> crate::spacetimedsl::DSL<'_, T> {
+    #[allow(clippy::needless_lifetimes, clippy::too_many_arguments)]
+    ///Create a row in the `attachment` table.
+    pub fn create_attachment<'a>(
+        &'a self,
+        attachment: CreateAttachment,
+    ) -> Result<Attachment, crate::spacetimedsl::error::SpacetimeDSLError> {
+        use crate::spacetimedsl::Wrapper;
+        use ::spacetimedb::{CtxDbRead, CtxDbWrite, Table as _};
+        let file = attachment.file;
+        let download = attachment.download;
+        let preview = attachment.preview;
+        let attachment = Attachment {
+            file,
+            download,
+            preview,
+        };
+        let unique_column_values = (
+            attachment.file.clone(),
+            attachment.download.clone(),
+        );
+        match self.db().attachment().try_insert(attachment) {
+            Ok(entity) => Ok(entity),
+            Err(error) => {
+                match error {
+                    ::spacetimedb::TryInsertError::UniqueConstraintViolation(_) => {
+                        Err(crate::spacetimedsl::error::SpacetimeDSLError::UniqueConstraintViolation {
+                            table_name: "attachment".into(),
+                            action: crate::spacetimedsl::error::Action::Create,
+                            error_from: crate::spacetimedsl::error::ErrorFrom::SpacetimeDB,
+                            one_or_multiple: crate::spacetimedsl::error::OneOrMultiple::One,
+                            column_names_and_row_values: format!(
+                                "{{ file : {}, download : {} }}", crate
+                                ::spacetimedsl::written_message_value!(unique_column_values
+                                .0), crate
+                                ::spacetimedsl::written_message_value!(unique_column_values
+                                .1)
+                            )
+                                .into(),
+                        })
+                    }
+                    ::spacetimedb::TryInsertError::AutoIncOverflow(_) => {
+                        Err(crate::spacetimedsl::error::SpacetimeDSLError::AutoIncOverflow {
+                            table_name: "attachment".into(),
+                        })
+                    }
+                }
+            }
+        }
+    }
+}

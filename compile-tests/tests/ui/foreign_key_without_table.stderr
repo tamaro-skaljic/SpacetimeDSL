@@ -1,0 +1,18 @@
+error: TableAccessor must be set in `#[foreign_key(table = TableAccessor)]`, e.g. `table = my_table`. Supply the accessor of the referenced table.
+  --> tests/ui/foreign_key_without_table.rs:31:11
+   |
+31 |         #[foreign_key(path = crate::warehouse, column = id)]
+   |           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+error[E0277]: the `shipment` table can't reference the `warehouse` table, because the `shipment` table has no accepted `#[spacetimedsl::dsl]`
+  --> tests/ui/foreign_key_without_table.rs:15:57
+   |
+15 |         #[referenced_by(path = crate::shipment, table = shipment)]
+   |                                                         ^^^^^^^^ fix the `#[spacetimedsl::dsl]` of the `shipment` table first, or add one
+   |
+help: the trait `ShipmentTableIsAccepted` is not implemented for `shipment::shipment__TableHandle`
+  --> tests/ui/foreign_key_without_table.rs:22:5
+   |
+22 |     #[spacetimedb::table(accessor = shipment, public)]
+   |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+   = note: this error originates in the attribute macro `spacetimedb::table` (in Nightly builds, run with -Z macro-backtrace for more info)

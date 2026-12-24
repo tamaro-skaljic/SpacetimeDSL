@@ -27,7 +27,12 @@ See [`docs/MIGRATION.md`](docs/MIGRATION.md) for what changes when you upgrade t
 - [🎛️ Method Configuration](docs/DOCUMENTATION.md#method-configuration) — Explicit control over which operations are allowed on your tables.
 - [🚨 Rich Error Types](docs/DOCUMENTATION.md#error-handling) — Detailed error information beyond what **SpacetimeDB** provides.
 - [📊 Deletion Results](docs/DOCUMENTATION.md#deletionresult) — Complete audit trails for delete operations with cascade tracking.
-- [🔄 Automatic Accessors](docs/DOCUMENTATION.md#accessor-methods-getterssetters) — Generated getters, mut-getters and setters with visibility controls.
+- [🔄 Automatic Getters and Setters](docs/DOCUMENTATION.md#getters-and-setters) — Generated getters, mut-getters and setters with visibility controls.
+- [🧪 Module Unit Testing](docs/DOCUMENTATION.md#module-unit-testing) — Test `#[dsl]` modules natively with **SpacetimeDB**'s `TestContext`, without a server.
+- [🌍 Typed Environment Variables](docs/DOCUMENTATION.md#typed-environment-variables) — Read **SpacetimeDB**'s typed environment variables in hooks, through `dsl.ctx().env()`.
+- [📮 Outboxes](docs/DOCUMENTATION.md#outboxes) — Send rows to a reducer of another module through `send_*`, with hooks around it.
+- [📁 File Storage](docs/DOCUMENTATION.md#file-storage) — Keep `FileId` and `FileRef` columns and keys in `#[dsl]` tables, and reach the files in hooks through `dsl.ctx().files()`.
+- [🚚 Migrations](docs/DOCUMENTATION.md#migrations) — Migrate `#[dsl]` tables through **SpacetimeDB**'s manual migrations, which **SpacetimeDSL** stays out of.
 
 ### Additional Information
 
@@ -105,7 +110,7 @@ Let's see what happens when adding **SpacetimeDSL**:
 
 ```rust
 #[spacetimedsl::dsl( // Added
-    plural_name = entities,
+    plural_accessor = entities,
     method(update = false, delete = true),
 )]
 #[spacetimedb::table(
@@ -123,9 +128,9 @@ pub struct Entity {
 }
 
 #[spacetimedsl::dsl( // Added
-    plural_name = positions,
+    plural_accessor = positions,
     method(update = true, delete = true),
-    unique_index(name = x_y),
+    unique_index(accessor = x_y),
     hook(before(insert, update)),
 )]
 #[spacetimedb::table(
@@ -219,7 +224,7 @@ fn before_position_hook_helper(
 - 🔗 Foreign-key validation ensures referenced `Entity` exists on create (and update, if the `entity_id` column would be mutable).
 - 🚫 `#[disallow(zero)]`, `#[disallow(decreasing)]` and `#[disallow(increasing)]` refuse a forbidden value or change, whichever DSL method writes the row.
 - 🧹 Referential cleanup on delete keeps dependent `Position` rows in sync automatically when deleting their corresponding `Entity`.
-- 🎲 `unique_index(name = x_y)` enforces unique multi-column `(x, y)` positions.
+- 🎲 `unique_index(accessor = x_y)` enforces unique multi-column `(x, y)` positions.
 
 **Hooks for Domain Rules:**
 
@@ -232,7 +237,7 @@ fn before_position_hook_helper(
 ```toml
 
 # https://crates.io/crates/spacetimedsl The SpacetimeDB Rust Server Module meta-framework
-spacetimedsl = { version = "0.29.0" }
+spacetimedsl = { version = "0.30.0" }
 
 ```
 

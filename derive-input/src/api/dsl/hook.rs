@@ -14,6 +14,8 @@ pub enum Timing {
 #[derive(Clone, Copy, Debug, PartialEq, Eq, PartialOrd, Ord, Hash)]
 pub enum Operation {
     Insert,
+    /// The insert of an outbox, `send_<accessor>`.
+    Send,
     Update,
     Delete,
     SoftDelete,
@@ -22,7 +24,7 @@ pub enum Operation {
 /// A hook `#[dsl(hook(<timing>(<operation>)))]` can declare.
 ///
 /// The derived order — every before hook ahead of every after hook, each timing in the
-/// order insert, update, delete, soft delete — is the order the hooks are emitted in.
+/// order insert, send, update, delete, soft delete — is the order the hooks are emitted in.
 #[derive(Clone, Copy, Debug, PartialEq, Eq, PartialOrd, Ord, Hash)]
 pub struct HookKind {
     pub timing: Timing,
@@ -33,6 +35,10 @@ impl HookKind {
     pub const BEFORE_INSERT: HookKind = HookKind {
         timing: Timing::Before,
         operation: Operation::Insert,
+    };
+    pub const BEFORE_SEND: HookKind = HookKind {
+        timing: Timing::Before,
+        operation: Operation::Send,
     };
     pub const BEFORE_UPDATE: HookKind = HookKind {
         timing: Timing::Before,
@@ -50,6 +56,10 @@ impl HookKind {
         timing: Timing::After,
         operation: Operation::Insert,
     };
+    pub const AFTER_SEND: HookKind = HookKind {
+        timing: Timing::After,
+        operation: Operation::Send,
+    };
     pub const AFTER_UPDATE: HookKind = HookKind {
         timing: Timing::After,
         operation: Operation::Update,
@@ -64,12 +74,14 @@ impl HookKind {
     };
 
     /// Every kind, in their order.
-    pub const ALL: [HookKind; 8] = [
+    pub const ALL: [HookKind; 10] = [
         HookKind::BEFORE_INSERT,
+        HookKind::BEFORE_SEND,
         HookKind::BEFORE_UPDATE,
         HookKind::BEFORE_DELETE,
         HookKind::BEFORE_SOFT_DELETE,
         HookKind::AFTER_INSERT,
+        HookKind::AFTER_SEND,
         HookKind::AFTER_UPDATE,
         HookKind::AFTER_DELETE,
         HookKind::AFTER_SOFT_DELETE,
@@ -106,8 +118,8 @@ pub struct SpacetimeDSLMethodHook {
     pub function_name: Ident,
     /// The parameters of the hook function: the DSL, then the row or rows it sees.
     pub function_args: Vec<SpacetimeDSLArg>,
-    /// What the hook function returns: for a before hook of an insert, update or soft
-    /// deletion the value to write, otherwise `()`, in a `Result` with `SpacetimeDSLError`.
+    /// What the hook function returns: for a before hook of an insert, a send, an update or a
+    /// soft deletion the value to write, otherwise `()`, in a `Result` with `SpacetimeDSLError`.
     pub return_type: TokenStream,
 }
 

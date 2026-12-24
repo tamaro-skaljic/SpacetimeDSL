@@ -3,7 +3,7 @@
 //! cascade entry point and declares the traits which let a foreign key without strategies
 //! compile; the referencing table imports them and generates no strategy implementation.
 
-#[spacetimedsl::dsl(plural_name = currencies, method(update = false, delete = false))]
+#[spacetimedsl::dsl(plural_accessor = currencies, method(update = false, delete = false))]
 #[spacetimedb::table(accessor = currency, public)]
 pub struct Currency {
     #[primary_key]
@@ -13,7 +13,7 @@ pub struct Currency {
     id: u64,
 }
 
-#[spacetimedsl::dsl(plural_name = prices, method(update = true, delete = true))]
+#[spacetimedsl::dsl(plural_accessor = prices, method(update = true, delete = true))]
 #[spacetimedb::table(accessor = price, public)]
 pub struct Price {
     #[primary_key]

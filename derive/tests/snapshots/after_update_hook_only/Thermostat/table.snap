@@ -8,6 +8,7 @@ pub struct ThermostatTable;
 impl crate::spacetimedsl::internal::AcceptedTable for thermostat__TableHandle {}
 impl crate::spacetimedsl::internal::HasDeleteMethod for ThermostatTable {}
 impl crate::spacetimedsl::internal::IsNotSoftDeletable for ThermostatTable {}
+impl crate::spacetimedsl::internal::IsNotAnOutbox for ThermostatTable {}
 #[derive(
     Clone,
     Debug,

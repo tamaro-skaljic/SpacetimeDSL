@@ -18,7 +18,8 @@ Try to get a `Singleton` from the `singleton` table whose value matches the valu
                 return Err(crate::spacetimedsl::error::SpacetimeDSLError::NotFoundError {
                     table_name: "singleton".into(),
                     column_names_and_row_values: format!(
-                        "{{ id : {} }}", id.clone().into().value()
+                        "{{ id : {} }}", crate ::spacetimedsl::written_message_value!(id
+                        .clone().into().value())
                     )
                         .into(),
                 });
@@ -43,7 +44,8 @@ Try to get a `Singleton` from the `singleton` table whose value matches the valu
                 return Err(crate::spacetimedsl::error::SpacetimeDSLError::NotFoundError {
                     table_name: "singleton".into(),
                     column_names_and_row_values: format!(
-                        "{{ id : {} }}", id.clone().into().value()
+                        "{{ id : {} }}", crate ::spacetimedsl::written_message_value!(id
+                        .clone().into().value())
                     )
                         .into(),
                 });

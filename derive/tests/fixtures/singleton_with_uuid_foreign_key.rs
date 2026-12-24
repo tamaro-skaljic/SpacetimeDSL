@@ -7,7 +7,7 @@
 
 use spacetimedb::Uuid;
 
-#[spacetimedsl::dsl(plural_name = brackets, method(update = true))]
+#[spacetimedsl::dsl(plural_accessor = brackets, method(update = true))]
 #[spacetimedb::table(accessor = bracket, public)]
 pub struct Bracket {
     #[primary_key]

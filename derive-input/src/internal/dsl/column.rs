@@ -9,7 +9,11 @@ use {
             },
             rust::{column::RustField, table::RustStruct},
         },
-        internal::{column::ColumnTypeKind, dsl::disallow, error},
+        internal::{
+            column::ColumnTypeKind,
+            dsl::{accessor::AccessorArgument, disallow},
+            error,
+        },
     },
     spacetime_bindings_macro_input::sats::SatsField,
     syn::Ident,
@@ -22,7 +26,7 @@ impl SpacetimeDSLColumn {
         rust_struct: &RustStruct,
         rust_field: &RustField,
         spacetimedb_column: &SpacetimeDBColumn,
-        unique_multi_column_index: Option<&Ident>,
+        unique_multi_column_index: Option<&AccessorArgument>,
     ) -> syn::Result<SpacetimeDSLColumn> {
         let is_singleton = spacetimedsl_table.is_singleton();
         let is_option =
@@ -126,16 +130,16 @@ impl SpacetimeDSLColumn {
 pub fn reject_primary_key_prefixed_with_table_name(
     column_name: &Ident,
     is_primary_key: bool,
-    singular_table_name: &Ident,
+    table_accessor: &Ident,
 ) -> syn::Result<()> {
     if is_primary_key
         && column_name
             .to_string()
-            .starts_with(&singular_table_name.to_string())
+            .starts_with(&table_accessor.to_string())
     {
         return Err(error::primary_key_prefixed_with_table_name(
             column_name,
-            singular_table_name,
+            table_accessor,
         ));
     }
 

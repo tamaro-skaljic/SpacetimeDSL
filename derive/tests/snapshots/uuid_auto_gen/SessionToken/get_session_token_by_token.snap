@@ -18,7 +18,9 @@ Try to get a `SessionToken` from the `session_token` table whose value matches t
                 return Err(crate::spacetimedsl::error::SpacetimeDSLError::NotFoundError {
                     table_name: "session_token".into(),
                     column_names_and_row_values: format!(
-                        "{{ token : {} }}", token.clone().into().value()
+                        "{{ token : {} }}", crate
+                        ::spacetimedsl::written_message_value!(token.clone().into()
+                        .value())
                     )
                         .into(),
                 });
@@ -43,7 +45,9 @@ Try to get a `SessionToken` from the `session_token` table whose value matches t
                 return Err(crate::spacetimedsl::error::SpacetimeDSLError::NotFoundError {
                     table_name: "session_token".into(),
                     column_names_and_row_values: format!(
-                        "{{ token : {} }}", token.clone().into().value()
+                        "{{ token : {} }}", crate
+                        ::spacetimedsl::written_message_value!(token.clone().into()
+                        .value())
                     )
                         .into(),
                 });

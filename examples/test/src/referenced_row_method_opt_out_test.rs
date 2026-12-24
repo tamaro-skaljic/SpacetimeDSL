@@ -8,7 +8,7 @@
 
 use crate::spacetimedsl::prelude::*;
 
-#[spacetimedsl::dsl(plural_name = opt_out_accounts, method(update = true, delete = false))]
+#[spacetimedsl::dsl(plural_accessor = opt_out_accounts, method(update = true, delete = false))]
 #[spacetimedb::table(accessor = opt_out_account)]
 pub struct OptOutAccount {
     #[primary_key]
@@ -28,7 +28,7 @@ pub struct OptOutAccount {
     pub character_id: u64,
 }
 
-#[spacetimedsl::dsl(plural_name = opt_out_characters, method(update = true, delete = false))]
+#[spacetimedsl::dsl(plural_accessor = opt_out_characters, method(update = true, delete = false))]
 #[spacetimedb::table(accessor = opt_out_character)]
 pub struct OptOutCharacter {
     #[primary_key]

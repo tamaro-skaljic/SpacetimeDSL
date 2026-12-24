@@ -76,11 +76,11 @@ Recommendation: Give the enum one authoritative definition. Options: (a) a small
 
 ### `delete.rs`: `DeletionResult::to_csv(&self) -> String` and `DeletionResultEntry::to_csv(&self, entry_id: u128, parent_entry_id: u128, message: String) -> (u128, String)`
 
-**Violates:** Robustness Principle — "Enforce strict output formats before sending responses"; Separation of Concerns — "Keep persistence, formatting, business logic in separate classes"; Hide Implementation Details
+**Violates:** Separation of Concerns — "Keep persistence, formatting, business logic in separate classes"; Hide Implementation Details
 
-The header row ends with a trailing comma and therefore has one field more than every data row. Values are neither quoted nor escaped, although `row_value` is the `Display` output of a wrapper (`ThingId { id: 5 }`) and a wrapper around a string key can contain commas. The recursive helper that threads the running id and the output buffer through its arguments is `pub`, so the traversal mechanics are public API, and the formatting lives inside the data types (`Display for DeletionResult` delegates to it).
+The recursive helper that threads the running id and the output buffer through its arguments is `pub`, so the traversal mechanics are public API, and the formatting lives inside the data types (`Display for DeletionResult` delegates to it).
 
-Recommendation: The developers first decide what this output is. If other tools parse it, fix the header, quote the fields and document the format; if it is a report for humans, render it as one (for example as an indented tree) and stop calling it CSV. Either way make the recursive helper private or move the rendering into a formatting module, and pin the rendered text of a cascade with a runtime assertion. Decide it together with the wrapper `Display` in `derive-input/src/internal/dsl/wrapper.rs`, whose text every row contains.
+Recommendation: Make the recursive helper private, or move the rendering into a formatting module. `examples/test/src/deletion_csv_test.rs` pins the text of a cascade, so both are pure refactorings.
 
 ## `src/error.rs`
 
@@ -201,14 +201,6 @@ One function marks DSL-unique indices, builds the hooks, validates the update me
 The final check that raises `update_method_disabled_with_set_on_update_column` can never be reached: inside the loop, a `set_on_update` column without the update method and a non-private column without the update method both return earlier, so `all_columns_are_private` only feeds that dead check.
 
 Recommendation: Split into focused validators and keep DSL uniqueness out of the SpacetimeDB model (for example as a set of DSL-unique index names on the DSL side). The unreachable check is dead code: the developers must decide whether its rule is fully covered by `set_on_update_column_without_update_method` (then delete the check, the flag and the error function) or whether its unreachability hides a missing case (then first write the compile-test that should raise it).
-
-### `table.rs`: the types in `DSLData::unique_indices`
-
-**Violates:** Robustness Principle — "Accept unknown inputs only when semantics remain clear"
-
-`#[dsl(unique_index(name = x))]` only has an effect when `x` names a BTree multi-column index. A single-column index or a hash multi-column index is accepted without effect and without a diagnostic.
-
-Recommendation: When single-column and hash indices are meant to be supported, they should be added, with a snapshot and a runtime test. Otherwise reject them with a compile-test.
 
 ## `derive-input/src/internal/dsl/singleton.rs`
 

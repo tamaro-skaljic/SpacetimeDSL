@@ -1,0 +1,76 @@
+---
+source: derive/src/characterization_tests.rs
+---
+impl<T: crate::spacetimedsl::WriteContext> crate::spacetimedsl::DSL<'_, T> {
+    #[allow(clippy::needless_lifetimes, clippy::too_many_arguments)]
+    /**Create a row in the `mailbox` table.
+
+# Foreign keys
+
+Fails with `ReferenceIntegrityViolation` unless each column references a row:
+
+- `owner_id`: a row of the `owner` table (`self`), or `0`*/
+    pub fn create_mailbox<'a>(
+        &'a self,
+        mailbox: CreateMailbox,
+    ) -> Result<Mailbox, crate::spacetimedsl::error::SpacetimeDSLError> {
+        use crate::spacetimedsl::Wrapper;
+        use ::spacetimedb::{CtxDbRead, CtxDbWrite, Table as _};
+        let id = u64::default();
+        let owner_id = mailbox.owner_id.value();
+        let label = mailbox.label;
+        let mailbox = Mailbox { id, owner_id, label };
+        let mut the_same_or_another_mailbox: Option<Mailbox> = None;
+        if owner_id.ne(&0) {
+            match self::OwnerTable::get_by_primary_key(
+                &crate::spacetimedsl::read_only_dsl(self.ctx()),
+                mailbox.get_owner_id(),
+            ) {
+                Ok(_) => {}
+                Err(_) => {
+                    return Err(
+                        crate::spacetimedsl::error::SpacetimeDSLError::ReferenceIntegrityViolation(crate::spacetimedsl::error::ReferenceIntegrityViolationError::OnCreateOrUpdate {
+                            table_name: "mailbox".into(),
+                            create_or_update: crate::spacetimedsl::error::CreateOrUpdate::Create,
+                            column_names_and_row_values: format!(
+                                "{{ owner_id : {} }}", crate
+                                ::spacetimedsl::written_message_value!(mailbox
+                                .get_owner_id().value())
+                            )
+                                .into(),
+                        }),
+                    );
+                }
+            };
+        }
+        let unique_column_values = (mailbox.id.clone(), mailbox.owner_id.clone());
+        match self.db().mailbox().try_insert(mailbox) {
+            Ok(entity) => Ok(entity),
+            Err(error) => {
+                match error {
+                    ::spacetimedb::TryInsertError::UniqueConstraintViolation(_) => {
+                        Err(crate::spacetimedsl::error::SpacetimeDSLError::UniqueConstraintViolation {
+                            table_name: "mailbox".into(),
+                            action: crate::spacetimedsl::error::Action::Create,
+                            error_from: crate::spacetimedsl::error::ErrorFrom::SpacetimeDB,
+                            one_or_multiple: crate::spacetimedsl::error::OneOrMultiple::One,
+                            column_names_and_row_values: format!(
+                                "{{ id : {}, owner_id : {} }}", crate
+                                ::spacetimedsl::written_message_value!(unique_column_values
+                                .0), crate
+                                ::spacetimedsl::written_message_value!(unique_column_values
+                                .1)
+                            )
+                                .into(),
+                        })
+                    }
+                    ::spacetimedb::TryInsertError::AutoIncOverflow(_) => {
+                        Err(crate::spacetimedsl::error::SpacetimeDSLError::AutoIncOverflow {
+                            table_name: "mailbox".into(),
+                        })
+                    }
+                }
+            }
+        }
+    }
+}

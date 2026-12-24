@@ -4,7 +4,7 @@
 
 pub mod audit_entry {
     #[spacetimedsl::dsl(
-        plural_name = audit_entries,
+        plural_accessor = audit_entries,
         method(update = false, delete = false),
         hook(after(delete)),
     )]

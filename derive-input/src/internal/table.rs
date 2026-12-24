@@ -51,6 +51,8 @@ pub fn try_parse(
     let spacetimedb_table =
         SpacetimeDBTable::map(table_args, multi_column_indices, &dsl_unique_index_names);
 
+    let unique_indices = dsl_data.unique_indices.clone();
+
     let mut spacetimedsl_table =
         SpacetimeDSLTable::try_parse(dsl_data, column_args, &table_args.accessor.unraw())?;
 
@@ -65,6 +67,7 @@ pub fn try_parse(
         &spacetimedb_table,
         single_column_index_by_column,
         &spacetimedsl_table,
+        &unique_indices,
     )?;
 
     let context = MethodGenerationContext::new(
@@ -133,8 +136,8 @@ fn assign_indices(table_args: &TableArgs, column_names: &[&Ident]) -> syn::Resul
         {
             return Err(error::multiple_single_column_indices_on_column(
                 column_name,
-                &index.name,
-                &second_index.name,
+                &index.accessor,
+                &second_index.accessor,
             ));
         }
 
@@ -157,12 +160,17 @@ fn single_column_of(index: &Index) -> Option<&Ident> {
     }
 }
 
-/// The B-tree multi-column indices `#[dsl(unique_index(name = …))]` makes unique.
+/// The multi-column indices, B-tree or hash, that `#[dsl(unique_index(accessor = …))]` makes
+/// unique.
 fn dsl_unique_index_names(dsl_data: &DSLData, multi_column_indices: &[Index]) -> BTreeSet<Ident> {
     multi_column_indices
         .iter()
-        .filter(|index| matches!(index.index_type, IndexType::BTreeMultiColumn { .. }))
-        .filter(|index| dsl_data.unique_indices.contains(&index.name))
-        .map(|index| index.name.clone())
+        .filter(|index| {
+            dsl_data
+                .unique_indices
+                .iter()
+                .any(|unique_index| unique_index.accessor == index.accessor)
+        })
+        .map(|index| index.accessor.clone())
         .collect()
 }

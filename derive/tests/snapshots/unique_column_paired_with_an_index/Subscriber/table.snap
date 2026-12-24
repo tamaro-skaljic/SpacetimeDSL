@@ -1,0 +1,108 @@
+---
+source: derive/src/characterization_tests.rs
+---
+/// The type through which the tables on the other side of this table's foreign keys
+/// reach it.
+#[doc(hidden)]
+pub struct SubscriberTable;
+impl crate::spacetimedsl::internal::AcceptedTable for subscriber__TableHandle {}
+impl crate::spacetimedsl::internal::HasDeleteMethod for SubscriberTable {}
+impl crate::spacetimedsl::internal::IsNotSoftDeletable for SubscriberTable {}
+impl crate::spacetimedsl::internal::IsNotAnOutbox for SubscriberTable {}
+#[derive(
+    Clone,
+    Debug,
+    PartialEq,
+    PartialOrd,
+    Eq,
+    Ord,
+    Hash,
+    ::spacetimedb::SpacetimeType
+)]
+pub struct SubscriberId {
+    value: u64,
+}
+impl Default for SubscriberId {
+    fn default() -> SubscriberId {
+        SubscriberId {
+            value: Default::default(),
+        }
+    }
+}
+impl std::fmt::Display for SubscriberId {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        write!(f, "{} {{ id: {:?} }}", "SubscriberId", self.value)
+    }
+}
+impl crate::spacetimedsl::Wrapper<u64> for SubscriberId {
+    fn new(value: u64) -> Self {
+        Self { value }
+    }
+    fn value(&self) -> u64 {
+        self.value.clone()
+    }
+}
+impl From<&Subscriber> for SubscriberId {
+    fn from(value: &Subscriber) -> Self {
+        SubscriberId {
+            value: value.id.clone(),
+        }
+    }
+}
+impl From<&Subscriber> for Option<SubscriberId> {
+    fn from(value: &Subscriber) -> Option<SubscriberId> {
+        Some(SubscriberId {
+            value: value.id.clone(),
+        })
+    }
+}
+impl From<&SubscriberId> for Option<SubscriberId> {
+    fn from(value: &SubscriberId) -> Option<SubscriberId> {
+        use crate::spacetimedsl::Wrapper;
+        Some(SubscriberId::new(value.value()))
+    }
+}
+impl From<&SubscriberId> for SubscriberId {
+    fn from(value: &SubscriberId) -> Self {
+        use crate::spacetimedsl::Wrapper;
+        SubscriberId::new(value.value())
+    }
+}
+impl Subscriber {
+    ///
+    pub fn get_id(&self) -> SubscriberId {
+        use crate::spacetimedsl::Wrapper;
+        SubscriberId::new(self.id.clone())
+    }
+    ///
+    pub fn get_email(&self) -> &String {
+        use crate::spacetimedsl::Wrapper;
+        &self.email
+    }
+    ///
+    pub fn get_email_mut(&mut self) -> &mut String {
+        use crate::spacetimedsl::Wrapper;
+        &mut self.email
+    }
+    ///
+    pub fn set_email(&mut self, email: String) -> String {
+        use crate::spacetimedsl::Wrapper;
+        let old_value = std::mem::replace(&mut self.email, email);
+        old_value
+    }
+}
+///
+pub struct CreateSubscriber {
+    pub email: String,
+}
+
+// Generated DSL methods:
+// count_of_all_subscribers
+// create_subscriber
+// delete_subscriber_by_email
+// delete_subscriber_by_id
+// get_all_subscribers
+// get_by_primary_key
+// get_subscriber_by_email
+// get_subscriber_by_id
+// update_subscriber_by_id

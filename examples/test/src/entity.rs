@@ -5,7 +5,7 @@ use {
 
 /// A Entity is a unique machine-readable identifier - it contains no data other than that and has no behavior.
 #[spacetimedsl::dsl(
-    plural_name = entities,
+    plural_accessor = entities,
     method(
         update = true,
     )
@@ -34,10 +34,10 @@ pub struct Entity {
 }
 
 #[spacetimedsl::dsl(
-    plural_name = tables,
+    plural_accessor = tables,
     method(update = true),
-    unique_index(name = id_and_name1),
-    unique_index(name = id_and_name3),
+    unique_index(accessor = id_and_name1),
+    unique_index(accessor = id_and_name3),
 )]
 #[spacetimedb::table(
     accessor = table,
@@ -69,9 +69,9 @@ pub struct Table {
 }
 
 #[spacetimedsl::dsl(
-    plural_name = entity_relationships,
+    plural_accessor = entity_relationships,
     method(update = true),
-    unique_index(name = parent_child_entity_id)
+    unique_index(accessor = parent_child_entity_id)
 )]
 #[spacetimedb::table(
     accessor = entity_relationship,
@@ -100,7 +100,7 @@ pub struct EntityRelationship {
 }
 
 #[spacetimedsl::dsl(
-    plural_name = entity_relationships2,
+    plural_accessor = entity_relationships2,
     method(update = true),
 )]
 #[spacetimedb::table(
@@ -131,7 +131,7 @@ pub struct EntityRelationship2 {
 }
 
 #[spacetimedsl::dsl(
-    plural_name = entity_relationships3,
+    plural_accessor = entity_relationships3,
     method(update = true),
 )]
 #[spacetimedb::table(
@@ -153,7 +153,7 @@ pub struct EntityRelationship3 {
 }
 
 #[spacetimedsl::dsl(
-    plural_name = entity_relationships4,
+    plural_accessor = entity_relationships4,
     method(update = true),
 )]
 #[spacetimedb::table(
@@ -210,6 +210,7 @@ pub fn run_tests(dsl: &DSL<'_, ReducerContext>) -> Result<(), String> {
     update_rejects_a_new_reference_to_a_deleted_row(dsl)?;
     create_rejects_a_reference_to_a_deleted_row(dsl)?;
     views_read_through_the_read_only_dsl(dsl)?;
+    the_anonymous_view_context_of_a_view_context_reads_the_reducers_database(dsl)?;
 
     Ok(())
 }
@@ -427,7 +428,7 @@ fn on_delete_ignore_keeps_the_reference_to_a_deleted_row(
 
     if deletion.entries[0]
         .row_value
-        .ne(&referenced.get_id().to_string().into())
+        .ne(&referenced.get_id().value().to_string().into())
     {
         return Err(format!(
             "The deletion result should name the deleted entity relationship 4 {} first! Got:\n{deletion}",
@@ -553,6 +554,28 @@ fn views_read_through_the_read_only_dsl(dsl: &DSL<'_, ReducerContext>) -> Result
     if entity_of_view.is_some() || !entities_of_anonymous_view.is_empty() {
         return Err("The views should find no Entity with ID 0!".to_string());
     }
+
+    Ok(())
+}
+
+/// A view context's own conversion to an anonymous one reads the database that the reducer
+/// reads, so it finds an Entity that the reducer has just created.
+fn the_anonymous_view_context_of_a_view_context_reads_the_reducers_database(
+    dsl: &DSL<'_, ReducerContext>,
+) -> Result<(), String> {
+    let entity = dsl
+        .create_entity()
+        .map_err(|error| format!("Should be able to create an Entity! Got:\n{error}"))?;
+
+    let anonymous_view_context = dsl.ctx().as_view_context()?.as_anonymous_view_context()?;
+
+    read_only_dsl(&anonymous_view_context)
+        .get_entity_by_obj_id(entity.get_obj_id())
+        .map_err(|error| {
+            format!(
+                "The anonymous view context of a view context should find the Entity the reducer created! Got:\n{error}"
+            )
+        })?;
 
     Ok(())
 }

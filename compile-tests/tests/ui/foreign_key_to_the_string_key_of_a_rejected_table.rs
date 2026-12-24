@@ -17,7 +17,7 @@ pub mod country {
 }
 
 pub mod city {
-    #[spacetimedsl::dsl(plural_name = cities, method(update = false, delete = true))]
+    #[spacetimedsl::dsl(plural_accessor = cities, method(update = false, delete = true))]
     #[spacetimedb::table(accessor = city, public)]
     pub struct City {
         #[primary_key]

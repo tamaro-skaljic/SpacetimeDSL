@@ -5,7 +5,7 @@
 //! `mut` first.
 
 #[spacetimedsl::dsl(
-    plural_name = audited_entries,
+    plural_accessor = audited_entries,
     method(update = true),
     hook(before(update), after(update)),
 )]

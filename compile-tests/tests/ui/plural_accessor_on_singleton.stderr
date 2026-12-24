@@ -1,0 +1,5 @@
+error: `plural_accessor` is not allowed on singleton tables! Use `#[dsl(singleton)]` without `plural_accessor`.
+ --> tests/ui/plural_accessor_on_singleton.rs:7:54
+  |
+7 |     #[spacetimedsl::dsl(singleton, plural_accessor = configurations, method(update = true))]
+  |                                                      ^^^^^^^^^^^^^^

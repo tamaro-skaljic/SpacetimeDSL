@@ -1,7 +1,7 @@
 use {crate::spacetimedsl::prelude::*, spacetimedb::Timestamp};
 
 #[spacetimedsl::dsl(
-    plural_name = timestamp_records,
+    plural_accessor = timestamp_records,
     method(update = true),
 )]
 #[spacetimedb::table(

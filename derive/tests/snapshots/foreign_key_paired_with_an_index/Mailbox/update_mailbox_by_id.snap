@@ -1,0 +1,78 @@
+---
+source: derive/src/characterization_tests.rs
+---
+impl<T: crate::spacetimedsl::WriteContext> crate::spacetimedsl::DSL<'_, T> {
+    #[allow(clippy::needless_lifetimes, clippy::too_many_arguments)]
+    /**
+
+Try to update a `Mailbox` row of the `mailbox` table whose value matches the value from the unique single-column btree index on the `id` column.
+
+# Foreign keys
+
+Fails with `ReferenceIntegrityViolation` unless each of these columns references a row whenever its value changes:
+
+- `owner_id`: a row of the `owner` table (`self`), or `0`*/
+    pub fn update_mailbox_by_id<'a>(
+        &'a self,
+        mailbox: Mailbox,
+    ) -> Result<Mailbox, crate::spacetimedsl::error::SpacetimeDSLError> {
+        use crate::spacetimedsl::Wrapper;
+        use ::spacetimedb::{CtxDbRead, CtxDbWrite, Table as _};
+        let mut mailbox = mailbox;
+        let mut the_same_or_another_mailbox: Option<Mailbox> = None;
+        let owner_id = mailbox.get_owner_id().value();
+        if owner_id.ne(&0) {
+            if the_same_or_another_mailbox.is_none() {
+                the_same_or_another_mailbox = match self
+                    .db()
+                    .mailbox()
+                    .id()
+                    .find(mailbox.get_id().value())
+                {
+                    Some(mailbox) => Some(mailbox),
+                    None => {
+                        return Err(crate::spacetimedsl::error::SpacetimeDSLError::NotFoundError {
+                            table_name: "mailbox".into(),
+                            column_names_and_row_values: format!(
+                                "{{ id : {} }}", crate
+                                ::spacetimedsl::written_message_value!(mailbox.get_id()
+                                .value())
+                            )
+                                .into(),
+                        });
+                    }
+                };
+            }
+            if the_same_or_another_mailbox
+                .as_ref()
+                .expect(
+                    "the stored row is looked up by its primary key before the row to write is compared with it",
+                )
+                .get_owner_id()
+                .ne(&mailbox.get_owner_id())
+            {
+                match self::OwnerTable::get_by_primary_key(
+                    &crate::spacetimedsl::read_only_dsl(self.ctx()),
+                    mailbox.get_owner_id(),
+                ) {
+                    Ok(_) => {}
+                    Err(_) => {
+                        return Err(
+                            crate::spacetimedsl::error::SpacetimeDSLError::ReferenceIntegrityViolation(crate::spacetimedsl::error::ReferenceIntegrityViolationError::OnCreateOrUpdate {
+                                table_name: "mailbox".into(),
+                                create_or_update: crate::spacetimedsl::error::CreateOrUpdate::Update,
+                                column_names_and_row_values: format!(
+                                    "{{ owner_id : {} }}", crate
+                                    ::spacetimedsl::written_message_value!(owner_id)
+                                )
+                                    .into(),
+                            }),
+                        );
+                    }
+                };
+            }
+        }
+        let mailbox = self.db().mailbox().id().update(mailbox);
+        Ok(mailbox)
+    }
+}

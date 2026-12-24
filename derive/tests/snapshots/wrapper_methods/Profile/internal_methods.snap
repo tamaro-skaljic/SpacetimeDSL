@@ -43,7 +43,9 @@ for ProfileTable {
                                     table_name: "profile".into(),
                                     column_name: "account_id".into(),
                                     strategy: crate::spacetimedsl::delete::OnDeleteStrategy::Error,
-                                    row_value: format!("{}", AccountId::new(account_id.clone()))
+                                    row_value: crate::spacetimedsl::written_message_value!(
+                                        account_id
+                                    )
                                         .into(),
                                     child_entries: child_entries,
                                 });
@@ -118,14 +120,17 @@ for ProfileTable {
                                     .unwrap_or_else(|| {
                                         panic!(
                                             "every primary key value of a removed row of the referenced table was given an entry list before its strategies ran, which does not hold for {}",
-                                            primary_key_value_of_a_row_of_another_table_to_delete
+                                            crate
+                                            ::spacetimedsl::written_message_value!(primary_key_value_of_a_row_of_another_table_to_delete)
                                         )
                                     })
                                     .push(crate::spacetimedsl::delete::DeletionResultEntry {
                                         table_name: "profile".into(),
                                         column_name: "account_id".into(),
                                         strategy: crate::spacetimedsl::delete::OnDeleteStrategy::Error,
-                                        row_value: format!("{}", AccountId::new(account_id.clone()))
+                                        row_value: crate::spacetimedsl::written_message_value!(
+                                            account_id
+                                        )
                                             .into(),
                                         child_entries: child_entries,
                                     });

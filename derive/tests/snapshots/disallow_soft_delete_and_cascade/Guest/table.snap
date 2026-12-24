@@ -16,6 +16,7 @@ pub struct GuestTable;
 impl crate::spacetimedsl::internal::AcceptedTable for guest__TableHandle {}
 impl crate::spacetimedsl::internal::HasNoDeleteMethod for GuestTable {}
 impl crate::spacetimedsl::internal::IsSoftDeletable for GuestTable {}
+impl crate::spacetimedsl::internal::IsNotAnOutbox for GuestTable {}
 const _: () = {
     const _: () = {
         #[diagnostic::on_unimplemented(
@@ -29,6 +30,20 @@ const _: () = {
         impl<T: crate::spacetimedsl::internal::AcceptedTable> GuildTableIsAccepted
         for T {}
         const _: () = <self::guild__TableHandle as GuildTableIsAccepted>::HOLDS;
+    };
+    const _: () = {
+        #[diagnostic::on_unimplemented(
+            message = "the `guild` table is an outbox, which no foreign key can reference",
+            label = "SpacetimeDB deletes the rows of the `guild` table once it has delivered them, outside SpacetimeDSL",
+            note = "remove this `#[foreign_key]`"
+        )]
+        trait GuildTableIsNotAnOutbox {
+            const HOLDS: () = ();
+        }
+        #[diagnostic::do_not_recommend]
+        impl<T: crate::spacetimedsl::internal::IsNotAnOutbox> GuildTableIsNotAnOutbox
+        for T {}
+        const _: () = <self::GuildTable as GuildTableIsNotAnOutbox>::HOLDS;
     };
     const _: () = {
         #[diagnostic::on_unimplemented(

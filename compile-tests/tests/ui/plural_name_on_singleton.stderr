@@ -1,5 +1,5 @@
 error: `plural_name` is not allowed on singleton tables! Use `#[dsl(singleton)]` without `plural_name`.
- --> tests/ui/plural_name_on_singleton.rs:7:50
-  |
-7 |     #[spacetimedsl::dsl(singleton, plural_name = configurations, method(update = true))]
-  |                                                  ^^^^^^^^^^^^^^
+  --> tests/ui/plural_name_on_singleton.rs:10:50
+   |
+10 |     #[spacetimedsl::dsl(singleton, plural_name = configurations, method(update = true))]
+   |                                                  ^^^^^^^^^^^^^^

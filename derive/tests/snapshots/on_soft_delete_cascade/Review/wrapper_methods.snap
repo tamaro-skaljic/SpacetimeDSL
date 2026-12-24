@@ -28,7 +28,10 @@ Use it like `review_id.get_book(&dsl)`.*/
         if review.book_id == 0 {
             return Err(crate::spacetimedsl::error::SpacetimeDSLError::NotFoundError {
                 table_name: "book".into(),
-                column_names_and_row_values: format!("{{ id : {} }}", 0).into(),
+                column_names_and_row_values: format!(
+                    "{{ id : {} }}", crate ::spacetimedsl::written_message_value!(0)
+                )
+                    .into(),
             });
         }
         self::BookTable::get_by_primary_key(&dsl, review.get_book_id())

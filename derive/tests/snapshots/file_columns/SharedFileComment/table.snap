@@ -1,0 +1,182 @@
+---
+source: derive/src/characterization_tests.rs
+---
+// Documentation appended to the struct:
+///
+/// # Foreign keys of the `shared_file_comment` table
+///
+/// - `download` references the `download` column of the `shared_file` table (`self`).
+///   - On delete: `Delete`
+///   - On soft delete: none, the `shared_file` table is not soft-deletable
+
+/// The type through which the tables on the other side of this table's foreign keys
+/// reach it.
+#[doc(hidden)]
+pub struct SharedFileCommentTable;
+impl crate::spacetimedsl::internal::AcceptedTable for shared_file_comment__TableHandle {}
+impl crate::spacetimedsl::internal::HasDeleteMethod for SharedFileCommentTable {}
+impl crate::spacetimedsl::internal::IsNotSoftDeletable for SharedFileCommentTable {}
+impl crate::spacetimedsl::internal::IsNotAnOutbox for SharedFileCommentTable {}
+const _: () = {
+    const _: () = {
+        #[diagnostic::on_unimplemented(
+            message = "the `shared_file` table can't be referenced, because it has no accepted `#[spacetimedsl::dsl]`",
+            label = "fix the `#[spacetimedsl::dsl]` of the `shared_file` table first, or add one"
+        )]
+        trait SharedFileTableIsAccepted {
+            const HOLDS: () = ();
+        }
+        #[diagnostic::do_not_recommend]
+        impl<T: crate::spacetimedsl::internal::AcceptedTable> SharedFileTableIsAccepted
+        for T {}
+        const _: () = <self::shared_file__TableHandle as SharedFileTableIsAccepted>::HOLDS;
+    };
+    const _: () = {
+        #[diagnostic::on_unimplemented(
+            message = "the `shared_file` table is an outbox, which no foreign key can reference",
+            label = "SpacetimeDB deletes the rows of the `shared_file` table once it has delivered them, outside SpacetimeDSL",
+            note = "remove this `#[foreign_key]`"
+        )]
+        trait SharedFileTableIsNotAnOutbox {
+            const HOLDS: () = ();
+        }
+        #[diagnostic::do_not_recommend]
+        impl<
+            T: crate::spacetimedsl::internal::IsNotAnOutbox,
+        > SharedFileTableIsNotAnOutbox for T {}
+        const _: () = <self::SharedFileTable as SharedFileTableIsNotAnOutbox>::HOLDS;
+    };
+    const _: () = {
+        #[diagnostic::on_unimplemented(
+            message = "the `shared_file` table has no `#[referenced_by]` naming the `shared_file_comment` table",
+            label = "the `shared_file` table doesn't know about this foreign key",
+            note = "add `#[referenced_by(path = …, table = shared_file_comment)]` to the primary key column of the `shared_file` table, or remove this `#[foreign_key]`"
+        )]
+        trait ReferencedByTheSharedFileCommentTable {
+            const HOLDS: () = ();
+        }
+        #[diagnostic::do_not_recommend]
+        impl<
+            T: crate::spacetimedsl::internal::ReferencedBy<SharedFileCommentTable>,
+        > ReferencedByTheSharedFileCommentTable for T {}
+        const _: () = <self::SharedFileTable as ReferencedByTheSharedFileCommentTable>::HOLDS;
+    };
+    const _: () = {
+        #[diagnostic::on_unimplemented(
+            message = "the `shared_file` table has no delete method, so `on_delete` can't apply",
+            label = "remove `on_delete`, or add `delete = true` to the `shared_file`'s `#[dsl(method(...))]`"
+        )]
+        trait SharedFileTableHasADeleteMethod {
+            const HOLDS: () = ();
+        }
+        #[diagnostic::do_not_recommend]
+        impl<
+            T: crate::spacetimedsl::internal::HasDeleteMethod,
+        > SharedFileTableHasADeleteMethod for T {}
+        const _: () = <self::SharedFileTable as SharedFileTableHasADeleteMethod>::HOLDS;
+    };
+    const _: () = {
+        #[diagnostic::on_unimplemented(
+            message = "the `shared_file` table is soft-deletable, so this foreign key needs `on_soft_delete`",
+            label = "add `on_soft_delete = …`, or remove `soft_delete = true` from the `shared_file`'s `#[dsl(method(...))]`",
+            note = "`on_soft_delete` takes `Error`, `SoftDelete` or `Ignore`"
+        )]
+        trait SharedFileTableIsNotSoftDeletable {
+            const HOLDS: () = ();
+        }
+        #[diagnostic::do_not_recommend]
+        impl<
+            T: crate::spacetimedsl::internal::IsNotSoftDeletable,
+        > SharedFileTableIsNotSoftDeletable for T {}
+        const _: () = <self::SharedFileTable as SharedFileTableIsNotSoftDeletable>::HOLDS;
+    };
+};
+#[derive(
+    Clone,
+    Debug,
+    PartialEq,
+    PartialOrd,
+    Eq,
+    Ord,
+    Hash,
+    ::spacetimedb::SpacetimeType
+)]
+pub struct SharedFileCommentId {
+    value: u64,
+}
+impl Default for SharedFileCommentId {
+    fn default() -> SharedFileCommentId {
+        SharedFileCommentId {
+            value: Default::default(),
+        }
+    }
+}
+impl std::fmt::Display for SharedFileCommentId {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        write!(f, "{} {{ id: {:?} }}", "SharedFileCommentId", self.value)
+    }
+}
+impl crate::spacetimedsl::Wrapper<u64> for SharedFileCommentId {
+    fn new(value: u64) -> Self {
+        Self { value }
+    }
+    fn value(&self) -> u64 {
+        self.value.clone()
+    }
+}
+impl From<&SharedFileComment> for SharedFileCommentId {
+    fn from(value: &SharedFileComment) -> Self {
+        SharedFileCommentId {
+            value: value.id.clone(),
+        }
+    }
+}
+impl From<&SharedFileComment> for Option<SharedFileCommentId> {
+    fn from(value: &SharedFileComment) -> Option<SharedFileCommentId> {
+        Some(SharedFileCommentId {
+            value: value.id.clone(),
+        })
+    }
+}
+impl From<&SharedFileCommentId> for Option<SharedFileCommentId> {
+    fn from(value: &SharedFileCommentId) -> Option<SharedFileCommentId> {
+        use crate::spacetimedsl::Wrapper;
+        Some(SharedFileCommentId::new(value.value()))
+    }
+}
+impl From<&SharedFileCommentId> for SharedFileCommentId {
+    fn from(value: &SharedFileCommentId) -> Self {
+        use crate::spacetimedsl::Wrapper;
+        SharedFileCommentId::new(value.value())
+    }
+}
+impl SharedFileComment {
+    ///
+    pub fn get_id(&self) -> SharedFileCommentId {
+        use crate::spacetimedsl::Wrapper;
+        SharedFileCommentId::new(self.id.clone())
+    }
+    /**References the `download` column of the `shared_file` table (`self`).
+
+- On delete: `Delete`
+- On soft delete: none, the `shared_file` table is not soft-deletable*/
+    pub fn get_download(&self) -> SharedFileDownload {
+        use crate::spacetimedsl::Wrapper;
+        SharedFileDownload::new(self.download.clone())
+    }
+}
+///
+pub struct CreateSharedFileComment {
+    pub download: SharedFileDownload,
+}
+
+// Generated DSL methods:
+// SharedFileTable
+// count_of_all_shared_file_comments
+// create_shared_file_comment
+// delete_shared_file_comment_by_id
+// delete_shared_file_comments_by_download
+// get_all_shared_file_comments
+// get_by_primary_key
+// get_shared_file_comment_by_id
+// get_shared_file_comments_by_download

@@ -2,7 +2,7 @@
 //! accessor `by_shelf` rather than the column's name. The cascade finds the referencing
 //! rows through that accessor.
 
-#[spacetimedsl::dsl(plural_name = shelves, method(update = false, delete = true))]
+#[spacetimedsl::dsl(plural_accessor = shelves, method(update = false, delete = true))]
 #[spacetimedb::table(accessor = shelf, public)]
 pub struct Shelf {
     #[primary_key]
@@ -12,7 +12,7 @@ pub struct Shelf {
     id: u64,
 }
 
-#[spacetimedsl::dsl(plural_name = shelved_books, method(update = false, delete = true))]
+#[spacetimedsl::dsl(plural_accessor = shelved_books, method(update = false, delete = true))]
 #[spacetimedb::table(
     accessor = shelved_book,
     index(accessor = by_shelf, btree(columns = [shelf_id])),

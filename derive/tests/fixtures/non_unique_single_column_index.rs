@@ -3,7 +3,7 @@
 //! `delete_many` - the plural counterparts of the methods
 //! `unique_single_column_index` pins.
 
-#[spacetimedsl::dsl(plural_name = memberships, method(update = true))]
+#[spacetimedsl::dsl(plural_accessor = memberships, method(update = true))]
 #[spacetimedb::table(accessor = membership, public)]
 pub struct Membership {
     #[primary_key]

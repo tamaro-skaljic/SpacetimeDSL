@@ -12,8 +12,8 @@
 
 Authoritative reference to transform **SpacetimeDB** Rust Server Modules to use **SpacetimeDSL**.
 
-- **SpacetimeDSL** version **0.29.0**
-- **SpacetimeDB** version **2.17.0**
+- **SpacetimeDSL** version **0.30.0**
+- **SpacetimeDB** version **2.19.0**
 
 Upgrading from an earlier release? See [`MIGRATION.md`](MIGRATION.md).
 
@@ -25,10 +25,10 @@ When transforming a **SpacetimeDB** module to use **SpacetimeDSL**, follow these
 2. Add `::spacetimedsl::spacetimedsl!();` at the top of `lib.rs` (before table definitions - the starting `::` is required to avoid macro expansion context issues!)
 3. Add `use crate::spacetimedsl::prelude::*;` at the top of every file that uses DSL features
 4. Add `#[spacetimedsl::dsl]` attribute above each `#[spacetimedb::table]`
-5. Define `plural_name`, `method(update = ..., delete = ...)`, and `table = <accessor>` on a struct with several `#[spacetimedb::table]` attributes
+5. Define `plural_accessor`, `method(update = ..., delete = ...)`, and `table = <accessor>` on a struct with several `#[spacetimedb::table]` attributes
 6. Add `#[create_wrapper]` / `#[use_wrapper]` on `#[primary_key]`, `#[unique]`, and `#[index]` columns
 7. Add `#[foreign_key]` + `#[referenced_by]` for relationships
-8. Replace all `ctx.db.table_name()` calls with DSL methods
+8. Replace all `ctx.db.<accessor>()` calls with DSL methods
 9. Change reducer return type to `Result<(), SpacetimeDSLError>`
 
 ---
@@ -45,7 +45,7 @@ When transforming a **SpacetimeDB** module to use **SpacetimeDSL**, follow these
   - **Unique multi-column indices** with enforcement on create/update
   - **Hooks** (before/after insert, update, delete)
   - **Wrapper types** eliminating primitive obsession
-  - **Automatic accessors** (getters, setters, mut-getters) with column-level mutability constraints
+  - **Automatic getters and setters** (getters, mut-getters and setters) with column-level mutability constraints
   - **Smart defaults** for auto-inc, timestamps
   - **Rich error types** with metadata
 
@@ -60,7 +60,7 @@ When transforming a **SpacetimeDB** module to use **SpacetimeDSL**, follow these
 ```toml
 
 # https://crates.io/crates/spacetimedsl The SpacetimeDB Rust Server Module meta-framework
-spacetimedsl = { version = "0.21.0" }
+spacetimedsl = { version = "0.30.0" }
 
 ```
 
@@ -93,7 +93,7 @@ use crate::spacetimedsl::prelude::*;
   - `DeletionResult`, `DeletionResultEntry`, `OnDeleteStrategy`, `OnDeleteStrategyFailure` — deletion types
   - `SpacetimeDSLError`, `ReferenceIntegrityViolationError` — error types
   - `err!` — `Err(SpacetimeDSLError::Error(…))` with a message built like `format!`
-  - `GetAuth`, `GetSender`, `GetTimestamp`, `NewUUID`, `GetConnectionId`, `GetModuleIdentity`, `GetRandom`, `GetRandomNumberGenerator`, `GetImmutableDatabase`, `GetMutableDatabase`, `AsReducerContext`, `AsViewContext`, `AsAnonymousViewContext` — context accessor traits
+  - `GetAuth`, `GetSender`, `GetTimestamp`, `NewUUID`, `GetConnectionId`, `GetEnvironment`, `GetFiles`, `GetModuleIdentity`, `GetRandom`, `GetRandomNumberGenerator`, `GetImmutableDatabase`, `GetMutableDatabase`, `AsReducerContext`, `AsViewContext`, `AsAnonymousViewContext` — traits for the parts of a context
   - `Itertools` — re-exported from `itertools` crate
 - `AnonymousViewContext`, `Identity`, `ProcedureContext`, `ReducerContext`, `ScheduleAt`, `SpacetimeType`, `Table`, `TimeDuration`, `Timestamp`, `ViewContext`, `rand::Rng` — re-exported from `spacetimedb`
 
@@ -160,7 +160,7 @@ pub struct Task {
 > **Note on index syntax:**
 > Use `#[index(btree)]` on a single column for single-column indices.
 >
-> Use table-level `index(accessor = ..., btree(columns = [...]))` only for multi-column indices.
+> Use table-level `index(accessor = ..., btree(columns = [...]))` only for multi-column indices. On a `#[unique]` or `#[primary_key]` column, a single-column `index(...)` is that column's one unique index: see [By Unique Column](#by-unique-column).
 
 **With SpacetimeDSL:**
 
@@ -168,7 +168,7 @@ pub struct Task {
 use spacetimedb::{table, reducer, Table, ReducerContext, Identity, Timestamp};
 use crate::spacetimedsl::prelude::*;
 
-#[spacetimedsl::dsl(plural_name = users, method(update = true, delete = true))]
+#[spacetimedsl::dsl(plural_accessor = users, method(update = true, delete = true))]
 #[spacetimedb::table(accessor = user, public)]
 pub struct User {
     #[primary_key]
@@ -182,7 +182,7 @@ pub struct User {
     pub online: bool,
 }
 
-#[spacetimedsl::dsl(plural_name = messages, method(update = false))]
+#[spacetimedsl::dsl(plural_accessor = messages, method(update = false))]
 #[spacetimedb::table(accessor = message, public)]
 pub struct Message {
     #[primary_key]
@@ -195,7 +195,7 @@ pub struct Message {
     sent: Timestamp,
 }
 
-#[spacetimedsl::dsl(plural_name = tasks, method(update = true, delete = true))]
+#[spacetimedsl::dsl(plural_accessor = tasks, method(update = true, delete = true))]
 #[spacetimedb::table(accessor = task, public)]
 pub struct Task {
     #[primary_key]
@@ -216,7 +216,12 @@ pub struct Task {
 ```rust
 #[spacetimedb::table(accessor = my_table)]           // Private table (default)
 #[spacetimedb::table(accessor = my_table, public)]   // Public — clients can subscribe
+#[spacetimedb::table(accessor = my_table, name = "my_tables")]  // Canonical name, which the database stores, instead of one derived from the accessor
+#[spacetimedb::table(accessor = my_table, cache_policy = required_on_disk)]  // How far the table's rows may be evicted: required_in_memory (default, not at all), required_on_disk (to local disk) or no_requirement (any tier, remote storage included)
+#[spacetimedb::table(accessor = my_table, index(accessor = by_owner, name = "my_tables_by_owner", btree(columns = [owner])))]  // An index's canonical name
 ```
+
+`#[spacetimedsl::dsl]` passes these arguments on unchanged. Its own arguments name a table and an index by their accessors, also where they have canonical names.
 
 #### Column Attributes
 
@@ -269,7 +274,7 @@ dsl.ctx().new_uuid_v7()? // Sortable UUID v7 (`NewUUID` trait, fails outside red
 **Common mistakes**:
 
 - `ctx.sender` (field access) — WRONG, use `dsl.ctx().sender()` (method call)
-- `ctx.timestamp()` (method call) — WRONG, use `dsl.ctx().timestamp` (field access)
+- `ctx.timestamp()` (method call) without `?` — WRONG, since `GetTimestamp`'s `timestamp()` returns a `Result`: use `dsl.ctx().timestamp` (field access), or `dsl.ctx().timestamp()?` in code that is generic over the context
 - `ctx.db()` (method call) — WRONG, use `dsl.ctx().db` (field access)
 - `ctx.rng` (field access) — WRONG, use `dsl.ctx().rng()` (method call)
 
@@ -335,7 +340,7 @@ pub fn client_disconnected(ctx: &ReducerContext) -> Result<(), SpacetimeDSLError
 ```rust
 use spacetimedb::{table, reducer, ReducerContext, ScheduleAt, Timestamp};
 
-#[spacetimedsl::dsl(plural_name = cleanup_jobs, method(update = false))]
+#[spacetimedsl::dsl(plural_accessor = cleanup_jobs, method(update = false))]
 #[spacetimedb::table(accessor = cleanup_job, scheduled(cleanup_expired))]
 pub struct CleanupJob {
     #[primary_key]
@@ -443,6 +448,303 @@ log::warn!("Warning");
 log::error!("Error occurred");
 ```
 
+### Typed Environment Variables
+
+**SpacetimeDB**'s [`#[spacetimedb::env]`](https://docs.rs/spacetimedb/2.19.0/spacetimedb/attr.env.html) declares the environment variables of a module, whose values each publish supplies, and generates a trait named after its struct, such as `EnvAccess` for `Env`, with an accessor per variable. A reducer reads them through `ctx.env`, and a hook, which is generic over its context, through `dsl.ctx().env()`, which `GetEnvironment` gives every context:
+
+```rust
+#[derive(spacetimedb::EnvironmentValue)]
+pub enum SignUps {
+    Open,
+    Closed,
+}
+
+#[spacetimedb::env]
+pub struct Env {
+    pub SIGN_UPS: SignUps,
+}
+
+#[spacetimedsl::hook]
+fn before_account_insert(
+    dsl: &DSL<'_, T>,
+    create_request: CreateAccount,
+) -> Result<CreateAccount, SpacetimeDSLError> {
+    match dsl.ctx().env().SIGN_UPS() {
+        SignUps::Open => Ok(create_request),
+        SignUps::Closed => err!("Sign-ups are closed"),
+    }
+}
+```
+
+Where `Env` lives in another module, the hook's module imports its trait, such as `use crate::config::EnvAccess;`. The view contexts that `as_view_context()` and `as_anonymous_view_context()` give read the environment of the context that they convert, so a view that a reducer calls reads the reducer's.
+
+### Outboxes
+
+`outbox(receiver::reducer)` on `#[spacetimedb::table]` makes a table an outbox: once a transaction commits, **SpacetimeDB** sends each of its rows as a call of a reducer of another module, and deletes the row once it has the result. The table compiles against the receiving module's bindings, which `spacetime generate --lang rust --bindings module --module-path <receiver> --out-dir <dir>` writes into a module of the sending crate.
+
+**SpacetimeDB** sends the rows for each receiving database in order, and retries each call until it has a result: while the receiver isn't published, the call gets HTTP 404 and is retried with a backoff, and its row stays, so the sending module can be published before its receiver.
+
+In **SpacetimeDB** 2.19.0, a module can't send to itself through an outbox.
+
+An outbox's rows are only inserted, so its `#[spacetimedsl::dsl]` writes out `method(update = false, delete = false)`, and its insert, the insert's argument and its hooks say send:
+
+```rust
+#[spacetimedsl::dsl(
+    plural_accessor = shipment_requests,
+    method(update = false, delete = false),
+    hook(before(send))
+)]
+#[spacetimedb::table(accessor = shipment_request, outbox(warehouse::request_shipment))]
+pub struct ShipmentRequest {
+    #[primary_key]
+    #[auto_inc]
+    #[create_wrapper]
+    id: u64,
+
+    #[target]
+    warehouse: warehouse::Identity,
+
+    order_id: u64,
+}
+
+#[spacetimedsl::hook]
+fn before_shipment_request_send(
+    dsl: &DSL<'_, T>,
+    send_request: SendShipmentRequest,
+) -> Result<SendShipmentRequest, SpacetimeDSLError> {
+    // An outbox takes no foreign key, so the hook checks that the order exists.
+    dsl.get_order_by_id(OrderId::new(send_request.order_id))?;
+
+    Ok(send_request)
+}
+
+#[spacetimedb::env]
+pub struct Env {
+    /// The warehouse's database, in hex, which the environment names rather than a caller.
+    pub WAREHOUSE_IDENTITY: String,
+}
+
+#[spacetimedb::reducer]
+pub fn ship_order(ctx: &ReducerContext, order_id: u64) -> Result<(), SpacetimeDSLError> {
+    let warehouse = match Identity::from_hex(&ctx.env().WAREHOUSE_IDENTITY()) {
+        Ok(warehouse) => warehouse,
+        Err(error) => return err!("WAREHOUSE_IDENTITY holds no identity: {error}"),
+    };
+
+    dsl(ctx).send_shipment_request(SendShipmentRequest {
+        warehouse: warehouse::Identity(warehouse),
+        order_id,
+    })?;
+
+    Ok(())
+}
+```
+
+- `send_<accessor>` takes `Send<Table>` where another table's `create_<accessor>` takes `Create<Table>`, and its errors carry `Action::Send`. The checks of a create, such as those of a `#[disallow]` rule or a unique multi-column index, run on it too, and their messages say send.
+- An outbox has no `create_<accessor>` beside it, so that one word, send, names the act wherever an outbox's developer meets it.
+- `#[target]`, the column of the receiving database, and `#[param(name = ...)]`, which fills a parameter of another name, pass through to **SpacetimeDB**.
+- `hook(before(send))` and `hook(after(send))` run around it, as the insert hooks run around `create_<accessor>`.
+- The read methods, such as `get_<accessor>_by_<column>` and `count_of_all_<plural>`, find the rows that are still pending.
+- A reducer with `#[spacetimedb::reducer(on_result(<accessor>))]` gets each delivered row with the receiver's `Result<(), String>`, and reaches the DSL through `dsl(ctx)`, as any reducer does.
+- [`spacetimedb::outbox!(receiver::reducer)`](https://docs.rs/spacetimedb/2.19.0/spacetimedb/macro.outbox.html) declares an outbox without a struct, which `#[spacetimedsl::dsl]` can't stand on: declare the table as above to use the DSL.
+
+An outbox refuses what its rows can't do, each with a diagnostic that names the fix:
+
+- `method(...)` other than `update = false, delete = false`, written out, and `soft_delete`;
+- the columns that an update or a soft deletion writes: one that [an update refreshes](#automatic-timestamp-refresh), such as `modified_at`, and a [marker column](#the-marker-column), such as `deleted`;
+- `singleton`;
+- `hook(before(insert))` and `hook(after(insert))`, whose place `before(send)` and `after(send)` take, and the hooks of an update, a deletion and a soft deletion, while any other table refuses the send hooks;
+- `#[foreign_key]` and `#[referenced_by]` on its columns, and a `#[foreign_key]` of another table that references it, since **SpacetimeDB** deletes a delivered row outside **SpacetimeDSL**: a `before(send)` hook checks a row that a message refers to.
+
+### File Storage
+
+**SpacetimeDB** stores files beside a module's tables: a module creates, copies and deletes them through [`ctx.files()`](https://docs.rs/spacetimedb/2.19.0/spacetimedb/files/struct.Files.html), and clients upload and download them over HTTP, as [**SpacetimeDB**'s guide](https://spacetimedb.com/docs/file-storage/) says. A [`FileId`](https://docs.rs/spacetimedb/2.19.0/spacetimedb/files/struct.FileId.html) names a file and grants nothing, while a [`FileRef`](https://docs.rs/spacetimedb/2.19.0/spacetimedb/files/struct.FileRef.html) is the capability to read it, whose `Display` prints its read secret.
+
+`#[spacetimedsl::dsl]` tables take both as columns, also as primary keys, unique and index columns, and foreign keys:
+
+```rust
+#[spacetimedsl::dsl(
+    plural_accessor = documents,
+    method(update = true, delete = true),
+    hook(before(insert))
+)]
+#[spacetimedb::table(accessor = document)]
+pub struct Document {
+    #[primary_key]
+    #[create_wrapper]
+    file: FileId,
+
+    #[unique]
+    download: FileRef,
+
+    pub title: String,
+}
+
+#[spacetimedsl::hook]
+fn before_document_insert(
+    dsl: &DSL<'_, T>,
+    create_document_request: CreateDocument,
+) -> Result<CreateDocument, SpacetimeDSLError> {
+    let download = dsl.ctx().files().reference(create_document_request.file);
+
+    if download != Some(create_document_request.download) {
+        return err!("A document needs a file that exists, with its download!");
+    }
+
+    Ok(create_document_request)
+}
+```
+
+- **Hooks** reach the module's files through `dsl.ctx().files()`, which `GetFiles`, of the [prelude](#prelude-exports), gives the contexts that write, a reducer's and a procedure's transaction. A view resolves files through **SpacetimeDB**'s own `ctx.files()`.
+- **Natively,** in [module unit tests](#module-unit-testing), **SpacetimeDB**'s file calls fail: `create`, `copy` and `delete` return an error, while `id`, `reference` and `metadata` panic. Test the file calls of a module on a server.
+- **The wrapper of a `FileRef`,** which `#[create_wrapper]` gives a `FileRef` primary key, has no `Default`, since a `FileRef` has none. **SpacetimeDSL** knows a `FileRef` by its spelling, `FileRef`, `spacetimedb::FileRef` or `spacetimedb::files::FileRef`: a `#[create_wrapper]` on an alias or a renamed import of it fails to compile on that `Default`. Spell it one of these ways, or wrap it by hand through `#[use_wrapper]`.
+- **A foreign key to a `FileRef` key** checks every value, since no `FileRef` references no row.
+- **`#[auto_inc]` and `#[index(direct)]`** on a file column are refused by **SpacetimeDB** itself.
+- **Messages** name a `FileRef` through its `Debug`, `FileRef { id: FileId(…), .. }`, which hides its read secret, however its type is spelled, such as through an alias. A [deletion result](#deletionresult) names a row by its raw key, so a hand-written wrapper of a `FileRef` key doesn't print the secret into it either.
+
+A `FileRef` in a public table gives every subscriber the capability to read its file, so keep it in a private table, or in a view that shows it only to those who may read the file.
+
+Prefer `FileId` for keys: a `FileRef` orders by its secret, so a btree range over a `FileRef` column doesn't follow the files' ids, and it carries its read capability wherever the key goes, such as into the foreign keys of other tables.
+
+### Migrations
+
+**SpacetimeDSL** takes no part in a [manual migration](https://spacetimedb.com/docs/databases/manual-migrations), whose page says how **SpacetimeDB** runs it and how `spacetime migrate generate` writes it. The migration reads the old tables through `ctx.dropped` and writes the new ones through `ctx.db`, **SpacetimeDB**'s own API:
+
+- `dsl(ctx)` doesn't take a `MigrationContext`. So no hook runs, and **SpacetimeDSL** checks no foreign key, unique multi-column index or disallowed value, while **SpacetimeDB**'s own unique constraints hold.
+- The rows keep the values that the migration gives them, their ids and timestamps included.
+- A `MigrationContext` holds only `db` and `dropped`, without a timestamp, a sender, random numbers, the environment or files, and `Timestamp::now()` panics in a module.
+- An outbox that the migration recreates needs each pending row copied with its id, or the publish fails.
+
+**SpacetimeDSL** stays out of a migration's way on purpose: it is convenience, which has no place in a production data migration.
+
+**SpacetimeDSL** requires private columns where it fills them, such as the timestamps, and everywhere in a table with [`method(update = false)`](#method-configuration), while a table's id is usually private too, so that it gets no setter. `migrate.rs`, in `src/migration`, can't set them, so the table's own module builds its rows, through a constructor that the migration calls. A table in the crate root needs none, since every module of the crate sees its private fields.
+
+#### Example
+
+A `player` table whose `level` grows from `u8` to `u16`, which no automatic migration does:
+
+```rust
+// src/player.rs, the table's own module
+#[spacetimedsl::dsl(plural_accessor = players, method(update = true, delete = true))]
+#[spacetimedb::table(accessor = player, public)]
+pub struct Player {
+    #[primary_key]
+    #[auto_inc]
+    #[create_wrapper]
+    id: u64,
+
+    pub name: String,
+
+    pub level: u16,
+
+    created_at: Timestamp,
+
+    modified_at: Option<Timestamp>,
+}
+
+impl Player {
+    /// The row as a migration writes it, with the id and the timestamps of the old one.
+    pub(crate) fn migrated(
+        id: u64,
+        name: String,
+        level: u16,
+        created_at: Timestamp,
+        modified_at: Option<Timestamp>,
+    ) -> Self {
+        Self { id, name, level, created_at, modified_at }
+    }
+}
+```
+
+```rust
+// src/migration/migration_<hash>/migrate.rs, which `spacetime migrate generate` wrote
+use super::Dropped;
+use crate::player::{Player, player};
+use spacetimedb::{MigrationContext, Table};
+
+pub(super) fn migrate(ctx: &MigrationContext<Dropped>) -> Result<(), String> {
+    for old in ctx.dropped.player().iter() {
+        ctx.db.player().insert(Player::migrated(
+            old.id,
+            old.name,
+            u16::from(old.level),
+            old.created_at,
+            old.modified_at,
+        ));
+    }
+
+    Ok(())
+}
+```
+
+### Module Unit Testing
+
+**SpacetimeDB**'s `TestContext` runs a module's code natively, with `cargo test` and without a server, each test context with a database of its own. It comes with **SpacetimeDB**'s feature `test-utils`, at the version that **SpacetimeDSL** requires, as a dev-dependency, so that the module's `wasm32` build doesn't get it:
+
+```toml
+[dev-dependencies]
+spacetimedb = { version = "=2.19.0", features = ["test-utils"] }
+```
+
+Each of its ways in hands out a context that the DSL wraps as anywhere else:
+
+| Code under test     | `TestContext`'s function                            | The DSL wraps                                                                                |
+| ------------------- | --------------------------------------------------- | -------------------------------------------------------------------------------------------- |
+| A reducer's logic   | `with_reducer_tx(auth, body)`                       | with `dsl(ctx)`, the `&ReducerContext` of a transaction that commits where `body` gives `Ok` |
+| A procedure's logic | `procedure_context(auth)`                           | with `dsl(ctx)`, the `&TxContext` that the procedure's `try_with_tx` opens                   |
+| A view              | `view_context(auth)` and `anonymous_view_context()` | with `read_only_dsl(&ctx)`, the view context, which the view function takes as well          |
+
+**SpacetimeDSL** adds no test helpers of its own to `TestContext`.
+
+#### Example
+
+```rust
+#[cfg(test)]
+mod tests {
+    use {
+        super::*,
+        spacetimedb::test_utils::{TestAuth, TestContext},
+    };
+
+    #[test]
+    fn a_created_entity_is_found_through_a_view_context() {
+        let test_context = TestContext::new().unwrap();
+
+        let entity_id = test_context
+            .with_reducer_tx(TestAuth::internal(), |ctx| {
+                dsl(ctx).create_entity().map(|entity| entity.get_obj_id())
+            })
+            .unwrap();
+
+        let view_context = test_context.view_context(TestAuth::internal());
+
+        assert!(read_only_dsl(&view_context).get_entity_by_obj_id(entity_id).is_ok());
+    }
+
+    #[test]
+    fn my_procedure_succeeds() {
+        let test_context = TestContext::new().unwrap();
+
+        my_procedure(&mut test_context.procedure_context(TestAuth::internal())).unwrap();
+    }
+}
+```
+
+#### What differs from a server
+
+- **Sender:** `TestAuth::internal()` calls as the test context's `identity`, `Identity::ZERO` unless the test sets it, without a connection id. `TestAuth::from_jwt_payload(...)` calls as an authenticated client.
+- **Clock:** `ctx.timestamp`, and with it the `created_at` and `modified_at` columns, comes from `test_context.clock`, which starts at the Unix epoch, and which `set` and `advance` move.
+- **Random numbers:** they start from the seed 0, unless `test_context.rng` sets another.
+- **Environment:** its variables hold what `test_context.set_env(..)` sets, since no publish supplies them.
+- **Logging:** `log` records show nothing, since **SpacetimeDB** installs its logger only on a server.
+- **Procedures:** `procedure_context` needs **SpacetimeDB**'s feature `unstable`, which **SpacetimeDSL**'s dependency on **SpacetimeDB** enables already.
+
+#### Limits
+
+- **Canonical names outside a transaction:** there, `test_context.db`, `view_context(..)` and `anonymous_view_context()` find a table by its canonical name only. Counting the rows of a table whose canonical name differs from its accessor, such as `score2`, canonically `score_2`, or a table with a `name = "..."` of its own, panics with `No such table`, also through `count_of_all_*()`. Index lookups work there, and inside `with_reducer_tx` everything does. **SpacetimeDB**'s issue [#6909](https://github.com/clockworklabs/SpacetimeDB/issues/6909) tracks it, and **SpacetimeDSL** has no workaround for it, so the limit ends with the **SpacetimeDB** release that fixes it.
+
+The rest of `TestContext`, such as `fork()` and `template()`, and the signatures of what this guide names, stand in its source, [`test_utils.rs`](https://github.com/clockworklabs/SpacetimeDB/blob/v2.19.0/crates/bindings/src/test_utils.rs), since docs.rs builds **SpacetimeDB** without `test-utils`.
+
 ---
 
 ## DSL Core Concepts
@@ -478,7 +780,7 @@ Do NOT use `read_only_dsl` in reducers — it is for views only.
 ```rust
 let ctx = dsl.ctx();        // Returns &ReducerContext
 let sender = dsl.ctx().sender();
-let ts = dsl.ctx().timestamp();
+let ts = dsl.ctx().timestamp;
 ```
 
 ### Best Practice: Create DSL Once
@@ -505,23 +807,36 @@ fn helper(dsl: &DSL<'_, ReducerContext>) -> Result<(), SpacetimeDSLError> {
 }
 ```
 
-Trait-bound signature (when needed for more than one context - e.g. a helper used by both a reducer and a view):
+Trait-bound signatures, for a helper that more than one context calls. A helper that writes, such as one that a reducer and a procedure's transaction share, takes the `DSL` of any `WriteContext`:
 
 ```rust
-fn helper<T: ReadContext>(dsl: &DSL<'_, T>) -> Result<(), SpacetimeDSLError> {
+fn helper<T: WriteContext>(dsl: &DSL<'_, T>) -> Result<(), SpacetimeDSLError> {
     // ...
     Ok(())
 }
 ```
 
-`WriteContext` is for write operations (reducers). `ReadContext` is for read-only operations (views). Just know they exist for generic helper signatures.
+A helper that only reads, such as one that a reducer and a view share, takes the `ReadOnlyDSL` of any `ReadContext`, which a reducer builds from its `DSL`:
+
+```rust
+fn helper<T: ReadContext>(dsl: &ReadOnlyDSL<'_, T>) -> Result<(), SpacetimeDSLError> {
+    // ...
+    Ok(())
+}
+
+// In a reducer:
+helper(&ReadOnlyDSL::from(&dsl))?;
+
+// In a view:
+helper(&read_only_dsl(ctx))?;
+```
 
 ### Method Configuration
 
 Every `#[spacetimedsl::dsl]` attribute requires a `method(...)` configuration:
 
 ```rust
-#[spacetimedsl::dsl(plural_name = entities, method(update = true, delete = true))]
+#[spacetimedsl::dsl(plural_accessor = entities, method(update = true, delete = true))]
 ```
 
 Rules:
@@ -549,12 +864,16 @@ Compile-time validation:
 
 ```rust
 #[spacetimedsl::dsl(
-    plural_name = entities,
+    plural_accessor = entities,
     method(update = true, delete = true),
-    unique_index(name = some_index),
+    unique_index(accessor = some_index),
     hook(before(insert, update, delete), after(insert, update, delete)),
 )]
-#[spacetimedb::table(accessor = entity, public)]
+#[spacetimedb::table(
+    accessor = entity,
+    index(accessor = some_index, btree(columns = [some_column, another_column])),
+    public,
+)]
 pub struct Entity {
     // columns...
 }
@@ -565,7 +884,7 @@ pub struct Entity {
 Every `#[spacetimedsl::dsl]` attribute belongs to one `#[spacetimedb::table]` attribute on the same struct. Write it above that table; on a struct with several tables, name the table with [`table = <accessor>`](#table):
 
 ```rust
-#[spacetimedsl::dsl(plural_name = entities, method(update = true, delete = true))]
+#[spacetimedsl::dsl(plural_accessor = entities, method(update = true, delete = true))]
 #[spacetimedb::table(accessor = entity, public)]
 pub struct Entity { ... }
 ```
@@ -637,11 +956,11 @@ pub struct GameConfig {
 
 **Singleton constraints:**
 
-- No `plural_name` attribute in `#[spacetimedsl::dsl]` (no `get_all_*` / `count_of_all_*` methods generated)
+- No `plural_accessor` attribute in `#[spacetimedsl::dsl]` (no `get_all_*` / `count_of_all_*` methods generated)
 - No `#[index]` or `#[unique]` attributes (`#[foreign_key]` allowed without them here!)
 - No `index(...)` in `#[spacetimedb::table]`
 - No `#[referenced_by]` (are only allowed on `#[primary_key]` and it's generated automatically for you here)
-- Only one `#[spacetimedb::table]` attribute allowed (disallows [multiple `#[spacetimedsl::dsl]` + `#[spacetimedb::table]` pairs on the same struct](#multiple-dsl--table-on-same-struct))
+- Only one `#[spacetimedb::table]` attribute allowed (disallows [multiple `#[spacetimedsl::dsl]` + `#[spacetimedb::table]` pairs on the same struct](#multiple-spacetimedsldsl--spacetimedbtable-on-same-struct))
 
 **Example:**
 
@@ -684,7 +1003,7 @@ Implement `DefaultSingleton` on the table struct. It is part of the prelude.
 > - [random](https://github.com/tamaro-skaljic/SpacetimeDSL/blob/main/src/get_random.rs),
 > - [random number generator](https://github.com/tamaro-skaljic/SpacetimeDSL/blob/main/src/get_random_number_generator.rs),
 > - [sender (user identity)](https://github.com/tamaro-skaljic/SpacetimeDSL/blob/main/src/get_sender.rs), and
-> - [timestamp]([TODO](https://github.com/tamaro-skaljic/SpacetimeDSL/blob/main/src/get_timestamp.rs)) (see https://github.com/clockworklabs/SpacetimeDB/issues/4533).
+> - [timestamp](https://github.com/tamaro-skaljic/SpacetimeDSL/blob/main/src/get_timestamp.rs) (see [SpacetimeDB#4533](https://github.com/clockworklabs/SpacetimeDB/issues/4533)).
 >
 > This is also the reason why you are only allowed to define `Option<Timestamp>` columns (even for `#[set_on_create]` columns) on `singleton(with_default)`-tables, not `Timestamp` columns.
 
@@ -718,7 +1037,7 @@ impl DefaultSingleton for WorldSettings {
 
 Through the `dsl: &ReadOnlyDSL` you have read-access to data of other tables but no write-access.
 If you want to change data of other tables, you should define [after-insert and/or after-update hooks](#hooks-system)
-and call the `upsert_<table_name>` method on `DSL` (the one with write-access).
+and call the [`upsert_{table}`](#generated-names-reference) method on `DSL` (the one with write-access).
 
 **Generated methods:**
 
@@ -735,7 +1054,7 @@ and call the `upsert_<table_name>` method on `DSL` (the one with write-access).
 - There is **no** `update_*` method. `upsert_*` replaces it.
 - `#[dsl(method(update = false))]` is rejected.
 - `delete_*` still fails with a `NotFoundError` when no row exists.
-  Calling `get_<table_name>` after that returns the default again.
+  Calling `get_{table}` after that returns the default again.
   If you want you can [disable the delete DSL method](#delete-methods).
 
 **Timestamp columns:**
@@ -776,13 +1095,11 @@ settings.set_maximum_player_count(64);
 dsl.upsert_world_settings(settings)?;
 ```
 
-### `plural_name`
+### `plural_accessor`
 
-The `plural_name` parameter is required (except on singleton tables) and controls method names for multi-row operations:
+The `plural_accessor` parameter is required (except on singleton tables) and names the methods that return or delete many rows, such as `get_all_entities()`, `count_of_all_entities()` and `delete_entities_by_status()`: it is `{plural}` in the [method naming patterns](#method-naming-patterns).
 
-- `get_all_{plural_name}()` — e.g., `get_all_entities()`
-- `count_of_all_{plural_name}()` — e.g., `count_of_all_entities()`
-- `delete_{plural_name}_by_{column}()` — e.g., `delete_entities_by_status()`
+`plural_name = ...` is its deprecated form: it means the same, gets a deprecation warning, and a later release removes it.
 
 ### `table`
 
@@ -800,7 +1117,7 @@ A single struct can have multiple `#[spacetimedsl::dsl]` + `#[spacetimedb::table
 
 ```rust
 #[spacetimedsl::dsl(
-    plural_name = offline_players,
+    plural_accessor = offline_players,
     table = offline_player,
     method(update = true, delete = true),
 )]
@@ -809,7 +1126,7 @@ A single struct can have multiple `#[spacetimedsl::dsl]` + `#[spacetimedb::table
     public,
 )]
 #[spacetimedsl::dsl(
-    plural_name = online_players,
+    plural_accessor = online_players,
     table = online_player,
     method(update = true, delete = true),
 )]
@@ -830,7 +1147,7 @@ pub struct Player {
 
 Here, `Player` is the struct definition for both the `offline_player` and `online_player` tables.
 
-They share the same fields but have different singular and plural names and only online players can be found by their name.
+They share the same fields but have different accessors and plural accessors, and only online players can be found by their name.
 
 Wrapper types (see below) are shared across all table instances of the same struct.
 
@@ -848,7 +1165,7 @@ Primitive obsession — passing a raw `u128` where an `EntityId` is expected lea
 
 ```rust
 #[primary_key]
-#[create_wrapper]            // Generates EntityId wrapper (default: {TableName}{ColumnName})
+#[create_wrapper]            // Generates EntityId wrapper (default: {Table}{Column})
 id: u128,
 
 #[primary_key]
@@ -864,7 +1181,7 @@ entity_id: u128,
 
 ### Naming Convention
 
-Default name: `{SingularTableNamePascalCase}{ColumnNamePascalCase}`
+Default name: `{Table}{Column}`
 
 | Table          | Column      | Wrapper Name          |
 | -------------- | ----------- | --------------------- |
@@ -886,9 +1203,9 @@ pub trait Wrapper<WrappedType: Clone>:
 }
 ```
 
-A generated wrapper also implements `Default`, except when it wraps a `spacetimedb::Uuid`:
-`Uuid` has no `Default`. A `Uuid` wrapper has two constructors instead, which generate a fresh
-value:
+A generated wrapper also implements `Default`, except when it wraps a `spacetimedb::Uuid` or a
+[`FileRef`](#file-storage), neither of which has a `Default`. A `Uuid` wrapper has two
+constructors instead, which generate a fresh value:
 
 ```rust
 let id = AccountId::v4(&dsl)?; // Random UUID v4
@@ -899,7 +1216,7 @@ Use `new` only to wrap a UUID which already exists.
 
 ### Requirement
 
-Every `#[primary_key]`, `#[unique]`, and `#[index]` column needs a wrapper — either `#[create_wrapper]` or `#[use_wrapper]`.
+Every `#[primary_key]` column of a table that isn't a singleton needs a wrapper, either `#[create_wrapper]` or `#[use_wrapper]`. A `#[foreign_key]` column needs `#[use_wrapper]`, and an `#[auto_gen]` column `#[create_wrapper]`. A `#[unique]` or `#[index]` column needs none.
 
 ### Common Error
 
@@ -964,7 +1281,7 @@ You can see that the `consume_entity_timer`, `food` and `circle` tables each hav
 
 #### What Fields are Included
 
-`Create{SingularTableNamePascalCase}` structs include ALL non-auto-defaulted fields **regardless of visibility** (pub or private).
+`Create{Table}` structs include ALL non-auto-defaulted fields **regardless of visibility** (pub or private).
 
 #### What Fields are Excluded (Auto-Defaulted)
 
@@ -1024,7 +1341,7 @@ fails outside reducers, like `ctx.timestamp` does.
 `#[creation_default(<expression>)]` leaves a column out of `Create{Table}` and fills it with the expression instead, each time `create_<table>` builds a row:
 
 ```rust
-#[spacetimedsl::dsl(plural_name = players, method(update = true))]
+#[spacetimedsl::dsl(plural_accessor = players, method(update = true))]
 #[spacetimedb::table(accessor = player, public)]
 pub struct Player {
     #[primary_key]
@@ -1056,7 +1373,7 @@ let player = dsl.create_player(CreatePlayer { name: "Ada".to_string() })?;
 Simple example:
 
 ```rust
-#[spacetimedsl::dsl(plural_name = entities, method(update = true, delete = true))]
+#[spacetimedsl::dsl(plural_accessor = entities, method(update = true, delete = true))]
 #[spacetimedb::table(accessor = entity, public)]
 pub struct Entity {
     #[primary_key]
@@ -1119,9 +1436,11 @@ let identifier = dsl.get_identifier_by_entity_id(&entity)?;
 let identifier = dsl.get_identifier_by_value("PLAYER")?;
 ```
 
-#### By BTree Index
+A `#[unique]` or `#[primary_key]` column paired with an `index(...)` of `#[table]` on it alone, such as `index(accessor = by_email, hash(columns = [email]))` with `#[unique] email`, has one unique index, of the algorithm that the `index(...)` names. Its methods take the column's name, as **SpacetimeDB**'s table handle does: `get_subscriber_by_email`, not `get_subscriber_by_by_email`.
 
-Returns an iterator over matching rows:
+#### By Non-Unique Index
+
+Returns an iterator over matching rows. The method takes the index's accessor: the field's name for `#[index(btree)]` or `#[index(hash)]` on a field, and the `accessor` of a non-unique `index(...)` in `#[table]`, also over one column. So `index(accessor = by_player, btree(columns = [player_id]))` gives `get_circles_by_by_player`, and an accessor without `by_`, such as `player_id`, gives `get_circles_by_player_id`:
 
 ```rust
 let circles = dsl.get_circles_by_player_id(&player);
@@ -1167,7 +1486,7 @@ let module = dsl.get_module1_by_database_and_parent_id_and_name(&0, &0, "")?;
 
 Requires `method(update = true)` in `#[spacetimedsl::dsl]`.
 
-The update method is generated for the primary key only. A `#[unique]` column and a `unique_index(name = ...)` get a getter and a deleter, but no updater: **SpacetimeDB**'s `update` lives on the primary key index, and no other index implements `PrimaryKey`.
+The update method is generated for the primary key only. A `#[unique]` column and a `unique_index(accessor = ...)` get a getter and a deleter, but no updater: **SpacetimeDB**'s `update` lives on the primary key index, and no other index implements `PrimaryKey`.
 
 #### By Primary Key
 
@@ -1228,12 +1547,12 @@ Returns `Result<DeletionResult, SpacetimeDSLError>`:
 let result = dsl.delete_identifier_by_entity_id(&entity)?;
 ```
 
-#### By BTree Index (Many)
+#### By Non-Unique Index (Many)
 
-Returns `Result<DeletionResult, SpacetimeDSLError>`:
+Returns `Result<DeletionResult, SpacetimeDSLError>`, and takes the index's accessor, as [the get method by a non-unique index](#by-non-unique-index) does:
 
 ```rust
-let result = dsl.delete_tests_by_btree_index(some_value)?;
+let result = dsl.delete_circles_by_player_id(&player)?;
 ```
 
 #### DeletionResult
@@ -1259,13 +1578,13 @@ pub struct DeletionResultEntry {
 }
 ```
 
-Use `result.to_csv()` to get a CSV-formatted audit trail:
+Use `result.to_csv()` to get a CSV-formatted audit trail, in which a row value that holds a comma, a quote or a line break stands in quotes:
 
 ```csv
-entry_id, parent_entry_id, table_name, column_name, strategy, row_value
-1,        0,               entity,     id,          Delete,   42
-2,        1,               position,   entity_id,   Delete,   42
-3,        1,               identifier, entity_id,   Delete,   42
+entry_id,parent_entry_id,table_name,column_name,strategy,row_value
+1,0,entity,id,Delete,42
+2,1,position,entity_id,Delete,42
+3,1,identifier,entity_id,Delete,42
 ```
 
 Printing the result with `Display` prints the same CSV, preceded by an
@@ -1280,7 +1599,7 @@ marker column records that it is gone. Enable it with `method(soft_delete = true
 
 ```rust
 #[spacetimedsl::dsl(
-    plural_name = archives,
+    plural_accessor = archives,
     method(update = true, delete = true, soft_delete = true),
 )]
 #[spacetimedb::table(accessor = archive, public)]
@@ -1410,7 +1729,7 @@ offers.
 
 ---
 
-## Accessor Methods (Getters/Setters)
+## Getters and Setters
 
 All fields become private automatically when the last `#[spacetimedsl::dsl]` of a `#[spacetimedb::table]` struct is applied.
 
@@ -1445,7 +1764,7 @@ pub struct Entity {
 **With SpacetimeDSL:**
 
 ```rust
-#[spacetimedsl::dsl(plural_name = entities, method(update = true, delete = true))]
+#[spacetimedsl::dsl(plural_accessor = entities, method(update = true, delete = true))]
 #[spacetimedb::table(accessor = entity, public)]
 pub struct Entity {
     #[primary_key]
@@ -1493,7 +1812,7 @@ player.set_position_id(&position);
 `#[disallow(...)]` on a column names what its value must not be. Every DSL method which writes the row refuses a value a rule forbids and fails with a `SpacetimeDSLError::Error` whose message starts with *Disallowed Value Error*:
 
 ```rust
-#[spacetimedsl::dsl(plural_name = players, method(update = true))]
+#[spacetimedsl::dsl(plural_accessor = players, method(update = true))]
 #[spacetimedb::table(accessor = player, public)]
 pub struct Player {
     #[primary_key]
@@ -1555,7 +1874,7 @@ entity_id: u128,
 `path`, `table` and `column` are required:
 
 - `path` — module path: `path = self` for same module, `path = crate::module::path` for cross-module
-- `table` — the **SpacetimeDB** table accessor name
+- `table` — the accessor of the referenced **SpacetimeDB** table
 - `column` — always the **primary key column** of the referenced table
 
 The two strategy parameters follow what the referenced table does. Set `on_delete` exactly when it has a delete method, and `on_soft_delete` exactly when it is soft-deletable:
@@ -1650,7 +1969,7 @@ error[E0277]: the `entity` table has a delete method, so this foreign key needs 
 ### Example: Full Foreign Key Setup
 
 ```rust
-#[spacetimedsl::dsl(plural_name = entities, method(update = true, delete = true))]
+#[spacetimedsl::dsl(plural_accessor = entities, method(update = true, delete = true))]
 #[spacetimedb::table(accessor = entity, public)]
 pub struct Entity {
     #[primary_key]
@@ -1665,7 +1984,7 @@ pub struct Entity {
     pub mass: i32,
 }
 
-#[spacetimedsl::dsl(plural_name = circles, method(update = true, delete = true))]
+#[spacetimedsl::dsl(plural_accessor = circles, method(update = true, delete = true))]
 #[spacetimedb::table(accessor = circle, public)]
 pub struct Circle {
     #[primary_key]
@@ -1686,7 +2005,7 @@ pub struct Circle {
 ### Self-Referencing Tables
 
 ```rust
-#[spacetimedsl::dsl(plural_name = entity, method(update = true, delete = true))]
+#[spacetimedsl::dsl(plural_accessor = entities, method(update = true, delete = true))]
 #[spacetimedb::table(accessor = entity, public)]
 pub struct Entity {
     #[primary_key]
@@ -1708,9 +2027,9 @@ pub struct Entity {
 
 ```rust
 #[spacetimedsl::dsl(
-    plural_name = entity_relationships,
+    plural_accessor = entity_relationships,
     method(update = true, delete = true),
-    unique_index(name = parent_child_entity_id),
+    unique_index(accessor = parent_child_entity_id),
 )]
 #[spacetimedb::table(
     accessor = entity_relationship,
@@ -1756,9 +2075,9 @@ let position: Position = entity.get_id().get_position(&dsl)?;
 let circles: Vec<Circle> = player.get_id().get_circles(&dsl);
 ```
 
-- A unique column (`#[primary_key]` or `#[unique]`) adds `get_<singular_table_name>`. It returns `Result<Row, SpacetimeDSLError>`, like `dsl.get_<singular_table_name>_by_<column>(...)`.
-- A non-unique column (`#[index]`) adds `get_<plural_table_name>`. It returns a `Vec<Row>`.
-  - Note that the `dsl.get_<plural_table_name>_by_<column>(...)` returns an `impl Iterator` rather than a `Vec`, which is preferred because it avoids allocating a `Vec` unnecessarily. This is because the method creates an internal `ReadOnlyDSL` which that iterator would borrow.
+- A unique column (`#[primary_key]` or `#[unique]`) adds `get_{table}`. It returns `Result<Row, SpacetimeDSLError>`, like `dsl.get_{table}_by_{column}(...)`.
+- A non-unique column (`#[index]`) adds `get_{plural}`. It returns a `Vec<Row>`.
+  - Note that the `dsl.get_{plural}_by_{index}(...)` returns an `impl Iterator` rather than a `Vec`, which is preferred because it avoids allocating a `Vec` unnecessarily. This is because the method creates an internal `ReadOnlyDSL` which that iterator would borrow.
 - Two or more columns of one table reference the same table, or a column references its own table: each method takes the full name of the DSL method it calls, for example `get_entity_relationships_by_parent_entity_id`.
 - Multi-column indices and the foreign key columns of singleton tables add no method.
 - Pass `&dsl` from a reducer or `&read_only_dsl` from a view.
@@ -1831,13 +2150,19 @@ You MUST return the error from the reducer or procedure, otherwise deletions whi
 
 ### Declaration
 
-The `unique_index(name = ...)` in `#[spacetimedsl::dsl]` must match a **SpacetimeDB** `index(accessor = ...)` on the same table. Use `name` (not `accessor`) in the DSL attribute. A name no index of the table has is rejected with a list of the table's indices, and so is naming the same index twice:
+The `unique_index(accessor = ...)` in `#[spacetimedsl::dsl]` gives the accessor of a **SpacetimeDB** `index(accessor = ...)` of the same table:
+
+- **Over several columns:** a B-tree or a hash index. An index over one column is made unique by `#[unique]` on its column instead, which the refusal of such an index says.
+- **As an identifier:** a string, such as the canonical `name = "..."` that the `index(...)` may also have, is rejected with the accessor to write where it names an index, and with the accessors of the table's indices over several columns otherwise.
+- **Once each, of an index the table has:** an unknown accessor is rejected with the accessors of the table's indices over several columns, and naming the same index twice is rejected as well.
+
+For example:
 
 ```rust
 #[spacetimedsl::dsl(
-    plural_name = entity_relationships,
+    plural_accessor = entity_relationships,
     method(update = true, delete = true),
-    unique_index(name = parent_child_entity_id)
+    unique_index(accessor = parent_child_entity_id)
 )]
 #[spacetimedb::table(
     accessor = entity_relationship,
@@ -1859,6 +2184,8 @@ pub struct EntityRelationship {
     child_entity_id: u128,
 }
 ```
+
+`unique_index(name = ...)` is its deprecated form: it means the same, gets a deprecation warning, and a later release removes it.
 
 ### Generated Methods
 
@@ -1889,7 +2216,7 @@ Like foreign keys, uniqueness is only enforced via DSL methods. Bypassing the DS
 
 ```rust
 #[spacetimedsl::dsl(
-    plural_name = attributes,
+    plural_accessor = attributes,
     method(update = true, delete = true),
     hook(
         before(
@@ -1917,9 +2244,9 @@ pub struct Attribute {
 
 ### Hook Function Naming
 
-Pattern: `{before|after}_{table_name}_{insert|update|delete|soft_delete}`
+Pattern: `{before|after}_{table}_{insert|send|update|delete|soft_delete}`, where `send` is an [outbox](#outboxes)'s in the place of `insert`
 
-Examples: `before_attribute_insert`, `after_player_update`, `before_entity_delete`, `after_archive_soft_delete`
+Examples: `before_attribute_insert`, `before_shipment_request_send`, `after_player_update`, `before_entity_delete`, `after_archive_soft_delete`
 
 ### The `#[spacetimedsl::hook]` Attribute
 
@@ -1927,43 +2254,53 @@ Apply `#[spacetimedsl::hook]` (or `#[hook]` with prelude) to each hook function.
 
 ### Hook Signatures
 
+In these signatures, `{Struct}` is the table's struct, whose name can differ from `{Table}`, the table's accessor in PascalCase.
+
 **before_insert** — Can modify or validate the create request before insertion, may return an error to abort:
 
 `fn before_{table}_insert(dsl: &DSL<'_, T>, create: Create{Table}) -> Result<Create{Table}, SpacetimeDSLError>`
 
 (e.g., `fn before_attribute_insert(dsl: &DSL<'_, T>, create: CreateAttribute) -> Result<CreateAttribute, SpacetimeDSLError>`)
 
+Where the table asks for no column, such as where each one has a `#[creation_default(...)]`, `Create{Table}` has no field, and `create_{table}` takes it only because of this hook.
+
 On a [`singleton(with_default)`](#singletons-with-a-default-exactly-one-row) table there is no `Create{Table}` struct, so this hook takes and returns the row itself:
 
-`fn before_{table}_insert(dsl: &DSL<'_, T>, new_{table}: {Table}) -> Result<{Table}, SpacetimeDSLError>`
+`fn before_{table}_insert(dsl: &DSL<'_, T>, new_{table}: {Struct}) -> Result<{Struct}, SpacetimeDSLError>`
 
 **after_insert** — React to a newly inserted row:
 
-`fn after_{table}_insert(dsl: &DSL<'_, T>, row: &{Table}) -> Result<(), SpacetimeDSLError>`
+`fn after_{table}_insert(dsl: &DSL<'_, T>, row: &{Struct}) -> Result<(), SpacetimeDSLError>`
 
 (e.g., `fn after_attribute_insert(dsl: &DSL<'_, T>, row: &Attribute) -> Result<(), SpacetimeDSLError>`)
 
+**before_send** and **after_send** — An [outbox](#outboxes)'s, in the place of `before_insert` and `after_insert`, with `Send{Table}` in the place of `Create{Table}`:
+
+`fn before_{table}_send(dsl: &DSL<'_, T>, send: Send{Table}) -> Result<Send{Table}, SpacetimeDSLError>`
+
+`fn after_{table}_send(dsl: &DSL<'_, T>, row: &{Struct}) -> Result<(), SpacetimeDSLError>`
+
 **before_update** — Can modify or validate the new row before update, may return an error to abort:
 
-`fn before_{table}_update(dsl: &DSL<'_, T>, old: &{Table}, new: {Table}) -> Result<{Table}, SpacetimeDSLError>`
+`fn before_{table}_update(dsl: &DSL<'_, T>, old: &{Struct}, new: {Struct}) -> Result<{Struct}, SpacetimeDSLError>`
 
 (e.g., `fn before_attribute_update(dsl: &DSL<'_, T>, old: &Attribute, new: Attribute) -> Result<Attribute, SpacetimeDSLError>`)
 
 **after_update** — React to an update:
 
-`fn after_{table}_update(dsl: &DSL<'_, T>, old: &{Table}, new: &{Table}) -> Result<(), SpacetimeDSLError>`
+`fn after_{table}_update(dsl: &DSL<'_, T>, old: &{Struct}, new: &{Struct}) -> Result<(), SpacetimeDSLError>`
 
 (e.g., `fn after_attribute_update(dsl: &DSL<'_, T>, old: &Attribute, new: &Attribute) -> Result<(), SpacetimeDSLError>`)
 
 **before_delete** — Validate before deletion, may return an error to abort:
 
-`fn before_{table}_delete(dsl: &DSL<'_, T>, row: &{Table}) -> Result<(), SpacetimeDSLError>`
+`fn before_{table}_delete(dsl: &DSL<'_, T>, row: &{Struct}) -> Result<(), SpacetimeDSLError>`
 
 (e.g., `fn before_attribute_delete(dsl: &DSL<'_, T>, row: &Attribute) -> Result<(), SpacetimeDSLError>`)
 
 **after_delete** — React to deletion:
 
-`fn after_{table}_delete(dsl: &DSL<'_, T>, row: &{Table}) -> Result<(), SpacetimeDSLError>`
+`fn after_{table}_delete(dsl: &DSL<'_, T>, row: &{Struct}) -> Result<(), SpacetimeDSLError>`
 
 (e.g., `fn after_attribute_delete(dsl: &DSL<'_, T>, row: &Attribute) -> Result<(), SpacetimeDSLError>`)
 
@@ -1990,8 +2327,8 @@ returns an error. The hook's own error is carried on the `DeletionResult` as
 ```txt
 Error which stopped the cascade: this lock holder is locked
 
-entry_id, parent_entry_id, table_name, column_name, strategy, row_value,
-1,        0,               lock_holder, group_id,   Delete,   7
+entry_id,parent_entry_id,table_name,column_name,strategy,row_value
+1,0,lock_holder,group_id,Delete,7
 ```
 
 A `#[disallow]` rule which a row written by the cascade breaks stops it the same way; see [Disallowed Values](#disallowed-values).
@@ -2004,7 +2341,7 @@ from your reducer so SpacetimeDB rolls the transaction back.
 - `before_update`/`after_update` hooks require `method(update = true)`
 - `before_delete`/`after_delete` hooks require `method(delete = true)`
 - `before_soft_delete`/`after_soft_delete` hooks require `method(soft_delete = true)`
-- `before_insert`/`after_insert` hooks always allowed (create is always available)
+- `before_insert`/`after_insert` hooks always allowed, since `create_{table}` always exists, apart from an [outbox](#outboxes), which takes `before_send`/`after_send` in their place, and no other hooks
 
 ### Location Requirement
 
@@ -2027,10 +2364,11 @@ pub enum SpacetimeDSLError {
         column_names_and_row_values: Box<str>,
     },
 
-    /// Unique constraint violated on create/update
+    /// Unique constraint violated on create, send or update, or several rows found through a
+    /// unique multi-column index on get or delete
     UniqueConstraintViolation {
         table_name: Box<str>,
-        action: Action,          // Create, Get, Update, Delete
+        action: Action,          // Create, Send, Get, Update, Delete
         error_from: ErrorFrom,   // SpacetimeDB or SpacetimeDSL
         one_or_multiple: OneOrMultiple,
         column_names_and_row_values: Box<str>,
@@ -2144,8 +2482,8 @@ Reference Integrity Violation Error while trying to create a row in the `positio
 ```txt
 Reference Integrity Violation Error while trying to delete a row in the `entity` table because of:
 
-entry_id, parent_entry_id, table_name, column_name, strategy, row_value,
-1,        0,               circle,     entity_id,   Error,    42
+entry_id,parent_entry_id,table_name,column_name,strategy,row_value
+1,0,circle,entity_id,Error,42
 ```
 
 **Delete with a hook that refused during the cascade:**
@@ -2153,52 +2491,67 @@ entry_id, parent_entry_id, table_name, column_name, strategy, row_value,
 ```txt
 Delete One Error: An error occurred after changing the database state! If the reducer running this doesn't return an error, the state changes are persisted and you have problems now! Here is the deletion result: Error which stopped the cascade: this lock holder is locked
 
-entry_id, parent_entry_id, table_name, column_name, strategy, row_value,
-1,        0,               lock_holder, group_id,   Delete,   7
+entry_id,parent_entry_id,table_name,column_name,strategy,row_value
+1,0,lock_holder,group_id,Delete,7
 ```
 
 ---
 
-## Generated Trait Names Reference
+## Generated Names Reference
 
-All generated traits follow consistent naming patterns. The table name used in trait names is always PascalCase singular.
+The generated names follow these patterns, in which `{table}` is the table's accessor, `{plural}` its plural accessor, `{Table}` the PascalCase form of its accessor, `{column}` a column's name, `{Column}` its PascalCase form, and `{index}` an index's accessor.
 
-### Trait Naming Patterns
+### Method Naming Patterns
 
-| Operation                 | Trait Name Pattern              | Method Name Pattern            | Example                                               |
-| ------------------------- | ------------------------------- | ------------------------------ | ----------------------------------------------------- |
-| Create                    | `Create{Table}Row`              | `create_{table}()`             | `CreateEntityRow` + `create_entity()`                 |
-| Get by PK/unique          | `Get{Table}RowOptionBy{Column}` | `get_{table}_by_{column}()`    | `GetEntityRowOptionById` + `get_entity_by_id()`       |
-| Get by index (many)       | `Get{Table}RowsBy{Index}`       | `get_{plural}_by_{index}()`    | `GetPositionRowsByPlayerId` + `get_positions_by_id()` |
-| Get all                   | `GetAll{Table}Rows`             | `get_all_{plural}()`           | `GetAllEntityRows` + `get_all_entities()`             |
-| Count all                 | `CountOfAll{Table}Rows`         | `count_of_all_{plural}()`      | `CountOfAllEntityRows` + `count_of_all_entities()`    |
-| Update by PK              | `Update{Table}RowBy{Column}`    | `update_{table}_by_{column}()` | `UpdateEntityRowById` + `update_entity_by_id()`       |
-| Delete by PK/unique (one) | `Delete{Table}RowBy{Column}`    | `delete_{table}_by_{column}()` | `DeleteEntityRowById` + `delete_entity_by_id()`       |
-| Delete by index (many)    | `Delete{Table}RowsBy{Index}`    | `delete_{plural}_by_{index}()` | `DeletePositionRowsById` + `delete_positions_by_id()` |
+| Operation                                   | Method Name Pattern                 | Example                                                       |
+| ------------------------------------------- | ----------------------------------- | ------------------------------------------------------------- |
+| Create                                      | `create_{table}()`                  | `create_entity()`                                             |
+| Send through an [outbox](#outboxes)         | `send_{table}()`                    | `send_shipment_request()`                                     |
+| Get by primary key or unique column         | `get_{table}_by_{column}()`         | `get_entity_by_id()`                                          |
+| Get by unique multi-column index            | `get_{table}_by_{index}()`          | `get_entity_relationship_by_parent_child_entity_id()`         |
+| Get by non-unique index (many)              | `get_{plural}_by_{index}()`         | `get_positions_by_player_id()`                                |
+| Get all                                     | `get_all_{plural}()`                | `get_all_entities()`                                          |
+| Count all                                   | `count_of_all_{plural}()`           | `count_of_all_entities()`                                     |
+| Update by primary key                       | `update_{table}_by_{column}()`      | `update_entity_by_id()`                                       |
+| Delete by primary key or unique column      | `delete_{table}_by_{column}()`      | `delete_entity_by_id()`                                       |
+| Delete by unique multi-column index         | `delete_{table}_by_{index}()`       | `delete_entity_relationship_by_parent_child_entity_id()`      |
+| Delete by non-unique index (many)           | `delete_{plural}_by_{index}()`      | `delete_positions_by_player_id()`                             |
+| Soft-delete by primary key or unique column | `soft_delete_{table}_by_{column}()` | `soft_delete_ticket_by_id()`                                  |
+| Soft-delete by unique multi-column index    | `soft_delete_{table}_by_{index}()`  | `soft_delete_entity_relationship_by_parent_child_entity_id()` |
+| Soft-delete by non-unique index (many)      | `soft_delete_{plural}_by_{index}()` | `soft_delete_tickets_by_priority()`                           |
+| Get a singleton's row                       | `get_{table}()`                     | `get_game_config()`                                           |
+| Update a singleton's row                    | `update_{table}()`                  | `update_game_config()`                                        |
+| Write a singleton's row, with a default     | `upsert_{table}()`                  | `upsert_world_settings()`                                     |
+| Delete a singleton's row                    | `delete_{table}()`                  | `delete_game_config()`                                        |
+
+A unique column, also one paired with an `index(...)` of `#[table]` on it alone, takes the column's name, as [By Unique Column](#by-unique-column) says; every other index takes its accessor, as [By Non-Unique Index](#by-non-unique-index) says.
 
 ### Struct Naming Patterns
 
 | Type                   | Pattern           | Example                                                            |
 | ---------------------- | ----------------- | ------------------------------------------------------------------ |
 | Create argument struct | `Create{Table}`   | `CreateEntity`, `CreatePosition`, `CreateUser`, `CreateGameConfig` |
+| Send argument struct   | `Send{Table}`     | `SendShipmentRequest`, on an [outbox](#outboxes)                   |
 | Wrapper type (default) | `{Table}{Column}` | `EntityObjId`, `PositionId`, `UserProfilePublicId`, `TaskOwnerId`  |
 | Wrapper type (custom)  | User-specified    | `EntityId`, `PlayerId`, `CircleId`, `CleanupJobScheduledId`        |
 | Table type             | `{Table}Table`    | `EntityTable`, `PositionTable`, `UserTable`, `GameConfigTable`     |
 
-`{Table}` is the PascalCase form of the table's accessor. The table type is `#[doc(hidden)]` and as visible as its struct: the tables on the other side of a table's foreign keys reach it through its table type. A struct named like the table type of its own table, such as `struct EntityTable` with `accessor = entity`, is rejected, and any other item of that name in the table's module fails to compile.
+The table type is `#[doc(hidden)]` and as visible as its struct: the tables on the other side of a table's foreign keys reach it through its table type. A struct named like the table type of its own table, such as `struct EntityTable` with `accessor = entity`, is rejected, and any other item of that name in the table's module fails to compile.
 
 ### Hook Trait Naming Patterns
 
-| Hook               | Trait Name Pattern            | Example                      |
-| ------------------ | ----------------------------- | ---------------------------- |
-| Before insert      | `Before{Table}InsertHook`     | `BeforeEntityInsertHook`     |
-| After insert       | `After{Table}InsertHook`      | `AfterEntityInsertHook`      |
-| Before update      | `Before{Table}UpdateHook`     | `BeforeEntityUpdateHook`     |
-| After update       | `After{Table}UpdateHook`      | `AfterEntityUpdateHook`      |
-| Before delete      | `Before{Table}DeleteHook`     | `BeforeEntityDeleteHook`     |
-| After delete       | `After{Table}DeleteHook`      | `AfterEntityDeleteHook`      |
-| Before soft delete | `Before{Table}SoftDeleteHook` | `BeforeEntitySoftDeleteHook` |
-| After soft delete  | `After{Table}SoftDeleteHook`  | `AfterEntitySoftDeleteHook`  |
+| Hook               | Trait Name Pattern            | Example                         |
+| ------------------ | ----------------------------- | ------------------------------- |
+| Before insert      | `Before{Table}InsertHook`     | `BeforeEntityInsertHook`        |
+| After insert       | `After{Table}InsertHook`      | `AfterEntityInsertHook`         |
+| Before send        | `Before{Table}SendHook`       | `BeforeShipmentRequestSendHook` |
+| After send         | `After{Table}SendHook`        | `AfterShipmentRequestSendHook`  |
+| Before update      | `Before{Table}UpdateHook`     | `BeforeEntityUpdateHook`        |
+| After update       | `After{Table}UpdateHook`      | `AfterEntityUpdateHook`         |
+| Before delete      | `Before{Table}DeleteHook`     | `BeforeEntityDeleteHook`        |
+| After delete       | `After{Table}DeleteHook`      | `AfterEntityDeleteHook`         |
+| Before soft delete | `Before{Table}SoftDeleteHook` | `BeforeEntitySoftDeleteHook`    |
+| After soft delete  | `After{Table}SoftDeleteHook`  | `AfterEntitySoftDeleteHook`     |
 
 ### Cross-Module Usage
 
@@ -2217,7 +2570,7 @@ use crate::component::position::{CreatePosition, PositionId};
 Given this user code:
 
 ```rust
-#[spacetimedsl::dsl(plural_name = configs, method(update = false))]
+#[spacetimedsl::dsl(plural_accessor = configs, method(update = false))]
 #[spacetimedb::table(accessor = config, public)]
 pub struct Config {
     #[primary_key]
@@ -2274,7 +2627,11 @@ impl<T: spacetimedsl::WriteContext> crate::spacetimedsl::DSL<'_, T> {
             Some(config) => Ok(config),
             None => Err(SpacetimeDSLError::NotFoundError {
                 table_name: "config".into(),
-                column_names_and_row_values: format!("{{ id : {} }}", id).into(),
+                column_names_and_row_values: format!(
+                    "{{ id : {} }}",
+                    crate::spacetimedsl::written_message_value!(id.value())
+                )
+                .into(),
             }),
         }
     }
@@ -2307,21 +2664,20 @@ impl Config {
 
 ### DSL-Specific Mistakes
 
-| Mistake                                                | Fix                                                                                                     |
-| ------------------------------------------------------ | ------------------------------------------------------------------------------------------------------- |
-| Bypassing DSL: `ctx.db.table().insert(...)`            | Use `dsl.create_table(...)` — raw access breaks FK/unique checks                                        |
-| `dsl.ctx().db.table().insert(...)`                     | Still bypasses DSL — use DSL methods exclusively                                                        |
-| Wrong hook name: `before_entity_create`                | Correct: `before_entity_insert`                                                                         |
-| Missing `#[referenced_by]` for a `#[foreign_key]`      | Every foreign key needs a matching `referenced_by` on the referenced PK                                 |
-| Missing `#[foreign_key]` for a `#[referenced_by]`      | Every referenced table needs a matching `foreign_key` on the referencing table                          |
-| A foreign key without `on_delete` to a deletable table | Set `on_delete`; each foreign key reacts to every removal its referenced table performs                 |
-| A private struct paired with a table in another module | Make the struct `pub(crate)`; tables paired across modules have to be visible to each other             |
-| `update = true` without pub fields or timestamp        | Add a `pub` field or `modified_at`/`updated_at` column                                                  |
-| Omitting `update` parameter entirely                   | Compilation error — `update` is required (unlike `delete` which defaults to `true`)                     |
-| `unique_index(accessor = ...)`                         | Correct: `unique_index(name = ...)` — `accessor` is for **SpacetimeDB** `index`, not DSL `unique_index` |
-| Passing raw numeric where wrapper expected             | Use `EntityId::new(42)` or `entity.get_id()`                                                            |
-| Using `read_only_dsl` in a reducer                     | `read_only_dsl` is for views only — use `dsl` for reducers                                              |
-| Missing `column` param in `#[foreign_key]`             | `column` is always required — name the PK column of the referenced table                                |
+| Mistake                                                | Fix                                                                                         |
+| ------------------------------------------------------ | ------------------------------------------------------------------------------------------- |
+| Bypassing DSL: `ctx.db.table().insert(...)`            | Use `dsl.create_table(...)` — raw access breaks FK/unique checks                            |
+| `dsl.ctx().db.table().insert(...)`                     | Still bypasses DSL — use DSL methods exclusively                                            |
+| Wrong hook name: `before_entity_create`                | Correct: `before_entity_insert`                                                             |
+| Missing `#[referenced_by]` for a `#[foreign_key]`      | Every foreign key needs a matching `referenced_by` on the referenced PK                     |
+| Missing `#[foreign_key]` for a `#[referenced_by]`      | Every referenced table needs a matching `foreign_key` on the referencing table              |
+| A foreign key without `on_delete` to a deletable table | Set `on_delete`; each foreign key reacts to every removal its referenced table performs     |
+| A private struct paired with a table in another module | Make the struct `pub(crate)`; tables paired across modules have to be visible to each other |
+| `update = true` without pub fields or timestamp        | Add a `pub` field or `modified_at`/`updated_at` column                                      |
+| Omitting `update` parameter entirely                   | Compilation error — `update` is required (unlike `delete` which defaults to `true`)         |
+| Passing raw numeric where wrapper expected             | Use `EntityId::new(42)` or `entity.get_id()`                                                |
+| Using `read_only_dsl` in a reducer                     | `read_only_dsl` is for views only — use `dsl` for reducers                                  |
+| Missing `column` param in `#[foreign_key]`             | `column` is always required — name the PK column of the referenced table                    |
 
 ---
 

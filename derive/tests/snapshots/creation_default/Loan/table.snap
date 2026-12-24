@@ -16,6 +16,7 @@ pub struct LoanTable;
 impl crate::spacetimedsl::internal::AcceptedTable for loan__TableHandle {}
 impl crate::spacetimedsl::internal::HasDeleteMethod for LoanTable {}
 impl crate::spacetimedsl::internal::IsNotSoftDeletable for LoanTable {}
+impl crate::spacetimedsl::internal::IsNotAnOutbox for LoanTable {}
 const _: () = {
     const _: () = {
         #[diagnostic::on_unimplemented(
@@ -29,6 +30,20 @@ const _: () = {
         impl<T: crate::spacetimedsl::internal::AcceptedTable> BranchTableIsAccepted
         for T {}
         const _: () = <self::branch__TableHandle as BranchTableIsAccepted>::HOLDS;
+    };
+    const _: () = {
+        #[diagnostic::on_unimplemented(
+            message = "the `branch` table is an outbox, which no foreign key can reference",
+            label = "SpacetimeDB deletes the rows of the `branch` table once it has delivered them, outside SpacetimeDSL",
+            note = "remove this `#[foreign_key]`"
+        )]
+        trait BranchTableIsNotAnOutbox {
+            const HOLDS: () = ();
+        }
+        #[diagnostic::do_not_recommend]
+        impl<T: crate::spacetimedsl::internal::IsNotAnOutbox> BranchTableIsNotAnOutbox
+        for T {}
+        const _: () = <self::BranchTable as BranchTableIsNotAnOutbox>::HOLDS;
     };
     const _: () = {
         #[diagnostic::on_unimplemented(

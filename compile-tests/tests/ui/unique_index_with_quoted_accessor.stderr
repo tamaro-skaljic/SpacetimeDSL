@@ -1,0 +1,5 @@
+error: `unique_index` takes the accessor of an index as an identifier, not a string such as its canonical name! Write `unique_index(accessor = shelf_and_position)`.
+  --> tests/ui/unique_index_with_quoted_accessor.rs:11:33
+   |
+11 |         unique_index(accessor = "shelf_and_position"),
+   |                                 ^^^^^^^^^^^^^^^^^^^^

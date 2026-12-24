@@ -3,7 +3,7 @@
 
 use crate::spacetimedsl::prelude::*;
 
-#[spacetimedsl::dsl(plural_name = constraint_badges, method(update = false, delete = false))]
+#[spacetimedsl::dsl(plural_accessor = constraint_badges, method(update = false, delete = false))]
 #[spacetimedb::table(accessor = constraint_badge)]
 pub struct ConstraintBadge {
     #[primary_key]

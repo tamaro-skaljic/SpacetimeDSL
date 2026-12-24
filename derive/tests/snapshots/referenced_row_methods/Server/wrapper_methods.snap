@@ -28,7 +28,10 @@ Use it like `server_id.get_season(&dsl)`.*/
         if server.season_id == 0 {
             return Err(crate::spacetimedsl::error::SpacetimeDSLError::NotFoundError {
                 table_name: "season".into(),
-                column_names_and_row_values: format!("{{ id : {} }}", 0).into(),
+                column_names_and_row_values: format!(
+                    "{{ id : {} }}", crate ::spacetimedsl::written_message_value!(0)
+                )
+                    .into(),
             });
         }
         self::SeasonTable::get_by_primary_key(&dsl, server.get_season_id())

@@ -1,0 +1,113 @@
+---
+source: derive/src/characterization_tests.rs
+---
+impl<T: crate::spacetimedsl::WriteContext> crate::spacetimedsl::DSL<'_, T> {
+    #[allow(clippy::needless_lifetimes, clippy::too_many_arguments)]
+    /**Warning: The unique multi-column index feature of SpacetimeDSL is experimental.
+- It will be removed if unique multi-column indices are implemented in SpacetimeDB.
+- SpacetimeDSL is only able to enforce referential integrity if you never use the (mutating) `insert`, `update` and `delete` methods of `spacetimedb::ReducerContext` yourself.
+
+Try to get a `ArchivedReport` from the `archived_report` table whose values match the values from the unique multi-column btree index `author_and_title` on the columns `author` and `title`.*/
+    pub fn get_archived_report_by_author_and_title<'a>(
+        &'a self,
+        author: &str,
+        title: &str,
+    ) -> Result<ArchivedReport, crate::spacetimedsl::error::SpacetimeDSLError> {
+        use crate::spacetimedsl::Wrapper;
+        use ::spacetimedb::{CtxDbRead, CtxDbWrite, Table as _};
+        use crate::spacetimedsl::itertools::Itertools;
+        let mut the_same_or_another_archived_report: Option<ArchivedReport> = None;
+        the_same_or_another_archived_report = match self
+            .db()
+            .archived_report()
+            .author_and_title()
+            .filter((author, title))
+            .at_most_one()
+        {
+            Ok(archived_report) => archived_report,
+            Err(_) => {
+                return Err(crate::spacetimedsl::error::SpacetimeDSLError::UniqueConstraintViolation {
+                    table_name: "archived_report".into(),
+                    action: crate::spacetimedsl::error::Action::Get,
+                    error_from: crate::spacetimedsl::error::ErrorFrom::SpacetimeDSL,
+                    one_or_multiple: crate::spacetimedsl::error::OneOrMultiple::Multiple,
+                    column_names_and_row_values: format!(
+                        "{{ author : {}, title : {} }}", crate
+                        ::spacetimedsl::written_message_value!(author), crate
+                        ::spacetimedsl::written_message_value!(title)
+                    )
+                        .into(),
+                });
+            }
+        };
+        match the_same_or_another_archived_report {
+            Some(archived_report) => Ok(archived_report),
+            None => {
+                return Err(crate::spacetimedsl::error::SpacetimeDSLError::NotFoundError {
+                    table_name: "archived_report".into(),
+                    column_names_and_row_values: format!(
+                        "{{ author : {}, title : {} }}", crate
+                        ::spacetimedsl::written_message_value!(author), crate
+                        ::spacetimedsl::written_message_value!(title)
+                    )
+                        .into(),
+                });
+            }
+        }
+    }
+}
+impl<T: crate::spacetimedsl::ReadContext> crate::spacetimedsl::ReadOnlyDSL<'_, T> {
+    #[allow(clippy::needless_lifetimes, clippy::too_many_arguments)]
+    /**Warning: The unique multi-column index feature of SpacetimeDSL is experimental.
+- It will be removed if unique multi-column indices are implemented in SpacetimeDB.
+- SpacetimeDSL is only able to enforce referential integrity if you never use the (mutating) `insert`, `update` and `delete` methods of `spacetimedb::ReducerContext` yourself.
+
+Try to get a `ArchivedReport` from the `archived_report` table whose values match the values from the unique multi-column btree index `author_and_title` on the columns `author` and `title`.*/
+    pub fn get_archived_report_by_author_and_title<'a>(
+        &'a self,
+        author: &str,
+        title: &str,
+    ) -> Result<ArchivedReport, crate::spacetimedsl::error::SpacetimeDSLError> {
+        use crate::spacetimedsl::Wrapper;
+        use ::spacetimedb::{CtxDbRead, CtxDbWrite, Table as _};
+        use crate::spacetimedsl::itertools::Itertools;
+        let mut the_same_or_another_archived_report: Option<ArchivedReport> = None;
+        the_same_or_another_archived_report = match self
+            .db()
+            .archived_report()
+            .author_and_title()
+            .filter((author, title))
+            .at_most_one()
+        {
+            Ok(archived_report) => archived_report,
+            Err(_) => {
+                return Err(crate::spacetimedsl::error::SpacetimeDSLError::UniqueConstraintViolation {
+                    table_name: "archived_report".into(),
+                    action: crate::spacetimedsl::error::Action::Get,
+                    error_from: crate::spacetimedsl::error::ErrorFrom::SpacetimeDSL,
+                    one_or_multiple: crate::spacetimedsl::error::OneOrMultiple::Multiple,
+                    column_names_and_row_values: format!(
+                        "{{ author : {}, title : {} }}", crate
+                        ::spacetimedsl::written_message_value!(author), crate
+                        ::spacetimedsl::written_message_value!(title)
+                    )
+                        .into(),
+                });
+            }
+        };
+        match the_same_or_another_archived_report {
+            Some(archived_report) => Ok(archived_report),
+            None => {
+                return Err(crate::spacetimedsl::error::SpacetimeDSLError::NotFoundError {
+                    table_name: "archived_report".into(),
+                    column_names_and_row_values: format!(
+                        "{{ author : {}, title : {} }}", crate
+                        ::spacetimedsl::written_message_value!(author), crate
+                        ::spacetimedsl::written_message_value!(title)
+                    )
+                        .into(),
+                });
+            }
+        }
+    }
+}

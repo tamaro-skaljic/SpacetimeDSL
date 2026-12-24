@@ -14,18 +14,19 @@ use {
     syn::Ident,
 };
 
-mod accessor;
 mod create_method_arg;
 mod doc_comment;
 mod function;
+mod getter_or_setter;
 mod hook;
 mod wrapper_method;
 
 /// The generated output, split so callers can inspect every DSL method on its own
 /// instead of walking the [`Table`] a second time themselves.
 pub struct GeneratedOutput {
-    /// Compile-error checks, wrapper types, the accessor `impl`, the create-argument struct and
-    /// the hook traits - everything the macro emits that is neither a DSL method nor a wrapper method.
+    /// Compile-error checks, wrapper types, the `impl` of the getters and setters, the
+    /// create-argument struct and the hook traits - everything the macro emits that is neither a
+    /// DSL method nor a wrapper method.
     pub items_outside_dsl_methods: TokenStream,
     pub dsl_methods: Vec<GeneratedDSLMethod>,
     /// The `impl` blocks which add lookup methods to the wrapper types of foreign key columns.
@@ -66,8 +67,8 @@ pub struct GeneratedDSLMethod {
 
 /// Which of the struct's `#[dsl]` attributes an expansion is.
 ///
-/// Every table of a struct shares the struct's wrapper types and accessors, so only its first
-/// expansion emits them. A method on the primary key's wrapper type which reads a row of the
+/// Every table of a struct shares the struct's wrapper types, getters and setters, so only its
+/// first expansion emits them. A method on the primary key's wrapper type which reads a row of the
 /// table would be ambiguous on a struct with several tables, because the key names a row in
 /// each of them, so only the expansion of a struct's only `#[dsl]` emits those.
 #[derive(Clone, Copy)]
@@ -140,7 +141,7 @@ pub fn build(input: &Table, pass: DSLAttributePass) -> syn::Result<GeneratedOutp
         }
     }
 
-    let table_type = table_type_name(&input.spacetimedb_table.singular_name);
+    let table_type = table_type_name(&input.spacetimedb_table.accessor);
 
     for strategies in &input
         .spacetimedsl_methods
@@ -164,15 +165,21 @@ pub fn build(input: &Table, pass: DSLAttributePass) -> syn::Result<GeneratedOutp
     for column in &input.columns {
         if pass.emits_the_struct_items() {
             if let Some(getter) = &column.spacetimedsl_column.getter {
-                table_methods.push(accessor::build(accessor::Accessor::Getter(getter)));
+                table_methods.push(getter_or_setter::build(
+                    getter_or_setter::GetterOrSetter::Getter(getter),
+                ));
             }
 
             if let Some(mut_getter) = &column.spacetimedsl_column.mut_getter {
-                table_methods.push(accessor::build(accessor::Accessor::MutGetter(mut_getter)))
+                table_methods.push(getter_or_setter::build(
+                    getter_or_setter::GetterOrSetter::MutGetter(mut_getter),
+                ))
             }
 
             if let Some(setter) = &column.spacetimedsl_column.setter {
-                table_methods.push(accessor::build(accessor::Accessor::Setter(setter)))
+                table_methods.push(getter_or_setter::build(
+                    getter_or_setter::GetterOrSetter::Setter(setter),
+                ))
             }
         }
 
@@ -182,6 +189,8 @@ pub fn build(input: &Table, pass: DSLAttributePass) -> syn::Result<GeneratedOutp
     }
 
     let pairing = &input.spacetimedsl_table.pairing;
+
+    let deprecation_warnings = &input.spacetimedsl_table.deprecation_warnings;
 
     // As visible as the struct and its `<accessor>__TableHandle`, so that a lookup through it
     // is no more public than the row it returns.
@@ -220,6 +229,8 @@ pub fn build(input: &Table, pass: DSLAttributePass) -> syn::Result<GeneratedOutp
             #table_type_visibility struct #table_type;
 
             #pairing
+
+            #deprecation_warnings
 
             #(#wrapper_types)*
 

@@ -6,7 +6,7 @@
 //! getter and a deleter but no `update_..._by_...`, because SpacetimeDB's `update` lives
 //! on the primary key index and no other index implements `PrimaryKey`.
 
-#[spacetimedsl::dsl(plural_name = accounts, method(update = true))]
+#[spacetimedsl::dsl(plural_accessor = accounts, method(update = true))]
 #[spacetimedb::table(accessor = account, public)]
 pub struct Account {
     #[primary_key]

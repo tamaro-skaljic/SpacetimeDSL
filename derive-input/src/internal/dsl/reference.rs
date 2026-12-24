@@ -4,7 +4,7 @@ use {
     spacetime_bindings_macro_input::{
         match_meta, sats::SatsField, sym::primary_key, util::check_duplicate,
     },
-    syn::{Ident, Path},
+    syn::{Attribute, Ident, Path},
 };
 
 impl ReferencingTable {
@@ -28,45 +28,51 @@ impl ReferencingTable {
                 return Err(error::referenced_by_without_primary_key(attr));
             }
 
-            let mut path_value: Option<Path> = None;
-            let mut table_name: Option<Ident> = None;
-
-            attr.parse_nested_meta(|meta| {
-                match_meta!(match meta {
-                    path => {
-                        check_duplicate(&path_value, &meta)?;
-                        path_value = Some(meta.value()?.parse()?);
-                    }
-                    table => {
-                        check_duplicate(&table_name, &meta)?;
-                        table_name = Some(meta.value()?.parse()?);
-                    }
-                });
-
-                Ok(())
-            })?;
-
-            let path_value =
-                path_value.ok_or_else(|| error::missing_referenced_by_path(&attr.meta))?;
-
-            let table_name =
-                table_name.ok_or_else(|| error::missing_referenced_by_table(&attr.meta))?;
+            let referencing_table = ReferencingTable::try_parse_attribute(attr)?;
 
             // A second attribute naming the same table, whatever path it spells, would repeat
             // the table's pairing import, which does not compile, and its cascade call.
-            if referencing_tables
-                .iter()
-                .any(|referencing_table| referencing_table.table_name == table_name)
-            {
-                return Err(error::repeated_referenced_by(&table_name));
+            if referencing_tables.iter().any(|already_named| {
+                already_named.table_accessor == referencing_table.table_accessor
+            }) {
+                return Err(error::repeated_referenced_by(
+                    &referencing_table.table_accessor,
+                ));
             }
 
-            referencing_tables.push(ReferencingTable {
-                path: path_value,
-                table_name,
-            });
+            referencing_tables.push(referencing_table);
         }
 
         Ok(referencing_tables)
+    }
+
+    /// The table that one `#[referenced_by(path = ..., table = ...)]` attribute names.
+    pub(crate) fn try_parse_attribute(attr: &Attribute) -> syn::Result<ReferencingTable> {
+        let mut path_value: Option<Path> = None;
+
+        let mut table_accessor: Option<Ident> = None;
+
+        attr.parse_nested_meta(|meta| {
+            match_meta!(match meta {
+                path => {
+                    check_duplicate(&path_value, &meta)?;
+
+                    path_value = Some(meta.value()?.parse()?);
+                }
+                table => {
+                    check_duplicate(&table_accessor, &meta)?;
+
+                    table_accessor = Some(meta.value()?.parse()?);
+                }
+            });
+
+            Ok(())
+        })?;
+
+        Ok(ReferencingTable {
+            path: path_value.ok_or_else(|| error::missing_referenced_by_path(&attr.meta))?,
+            table_accessor: table_accessor
+                .ok_or_else(|| error::missing_referenced_by_table(&attr.meta))?,
+        })
     }
 }

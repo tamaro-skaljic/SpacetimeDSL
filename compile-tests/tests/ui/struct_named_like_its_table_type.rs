@@ -4,7 +4,7 @@
 ::spacetimedsl::spacetimedsl!();
 
 pub mod server {
-    #[spacetimedsl::dsl(plural_name = servers, method(update = false))]
+    #[spacetimedsl::dsl(plural_accessor = servers, method(update = false))]
     #[spacetimedb::table(accessor = server, public)]
     pub struct ServerTable {
         #[primary_key]

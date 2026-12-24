@@ -95,7 +95,7 @@ impl WrapperType {
                     &name,
                     &wrapped_type_name_or_path,
                     &rust_field.name,
-                    ColumnTypeKind::of(&wrapped_type_name_or_path) == ColumnTypeKind::UUID,
+                    ColumnTypeKind::of(&wrapped_type_name_or_path),
                 ),
                 wrapper_struct_name: name,
                 wrapped_type_name_or_path,
@@ -114,7 +114,7 @@ fn created_wrapper_impl(
     wrapper_struct_name: &Ident,
     wrapped_type: &Path,
     field_name: &Ident,
-    wraps_uuid: bool,
+    wrapped_type_kind: ColumnTypeKind,
 ) -> TokenStream {
     let wrapper_struct_name_as_str = wrapper_struct_name.to_string();
 
@@ -122,17 +122,18 @@ fn created_wrapper_impl(
     let wrapper_trait_import = runtime::wrapper_trait_import();
     let spacetimetype_derive = spacetimedb::spacetimetype_derive();
 
-    // `Uuid` has no `Default`, so its wrapper generates a fresh value instead.
-    let constructors = if wraps_uuid {
-        uuid_wrapper_constructors(wrapper_struct_name)
-    } else {
-        quote! {
+    // `Uuid` has no `Default`, so its wrapper generates a fresh value instead. A `FileRef` has
+    // none either, and no value that a wrapper could make up, so its wrapper has no default.
+    let constructors = match wrapped_type_kind {
+        ColumnTypeKind::UUID => uuid_wrapper_constructors(wrapper_struct_name),
+        ColumnTypeKind::FileRef => TokenStream::new(),
+        _ => quote! {
             impl Default for #wrapper_struct_name {
                 fn default() -> #wrapper_struct_name {
                     #wrapper_struct_name { value: Default::default() }
                 }
             }
-        }
+        },
     };
 
     quote! {

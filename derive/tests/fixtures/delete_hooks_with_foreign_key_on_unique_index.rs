@@ -5,7 +5,7 @@
 //! deleted. The shape matters here, not any single method: delete hooks plus a cascading
 //! foreign key plus a unique - not primary key - index on the referencing column.
 
-#[spacetimedsl::dsl(plural_name = parent_records, method(update = false, delete = true))]
+#[spacetimedsl::dsl(plural_accessor = parent_records, method(update = false, delete = true))]
 #[spacetimedb::table(accessor = parent_record, public)]
 pub struct ParentRecord {
     #[primary_key]
@@ -16,7 +16,7 @@ pub struct ParentRecord {
 }
 
 #[spacetimedsl::dsl(
-    plural_name = child_markers,
+    plural_accessor = child_markers,
     method(update = true, delete = true),
     hook(
         before(insert, update, delete),

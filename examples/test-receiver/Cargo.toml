@@ -1,0 +1,11 @@
+[package]
+name = "spacetimedsl_test_receiver"
+version = "0.30.0"
+edition = "2024"
+publish = false
+
+[lib]
+crate-type = ["cdylib"]
+
+[dependencies]
+spacetimedb.workspace = true

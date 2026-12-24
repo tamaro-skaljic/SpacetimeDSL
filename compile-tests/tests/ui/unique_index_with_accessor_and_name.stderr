@@ -1,0 +1,5 @@
+error: `accessor` and its deprecated form `name` are both given! Remove `name = row_and_number`.
+  --> tests/ui/unique_index_with_accessor_and_name.rs:10:49
+   |
+10 |         unique_index(accessor = row_and_number, name = row_and_number),
+   |                                                 ^^^^^^^^^^^^^^^^^^^^^

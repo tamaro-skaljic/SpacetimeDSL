@@ -17,7 +17,7 @@ use {
         internal::column::InternalColumn,
     },
     proc_macro2::TokenStream,
-    quote::{ToTokens, format_ident},
+    quote::format_ident,
     syn::Ident,
 };
 
@@ -36,12 +36,12 @@ pub struct MethodGenerationContext<'a> {
     pub primary_key_column: &'a InternalColumn,
 
     pub struct_name: Ident,
-    pub singular_table_name: Ident,
-    pub singular_table_name_as_string: String,
-    /// The `plural_name` of the table. A singleton has none and stands in with its accessor:
+    pub table_accessor: Ident,
+    pub table_accessor_as_string: String,
+    /// The `plural_accessor` of the table. A singleton has none and stands in with its accessor:
     /// it has no index besides its primary key and no `get_all` or `count_of_all`, so no
-    /// method named after a plural name is generated for it.
-    pub plural_table_name: Ident,
+    /// method named after a plural accessor is generated for it.
+    pub plural_accessor: Ident,
     pub primary_key_column_name: Ident,
     pub primary_key_column_name_as_string: String,
     /// The local the generated code binds the row it looked up to.
@@ -56,11 +56,11 @@ impl<'a> MethodGenerationContext<'a> {
         internal_columns: &'a [InternalColumn],
         primary_key_column: &'a InternalColumn,
     ) -> MethodGenerationContext<'a> {
-        let singular_table_name = spacetimedb_table.singular_name.clone();
+        let table_accessor = spacetimedb_table.accessor.clone();
         let primary_key_column_name = primary_key_column.rust_field_name.clone();
-        let plural_table_name = match &spacetimedsl_table.kind {
-            SpacetimeDSLTableKind::Normal { plural_name } => plural_name.clone(),
-            SpacetimeDSLTableKind::Singleton(_) => singular_table_name.clone(),
+        let plural_accessor = match &spacetimedsl_table.kind {
+            SpacetimeDSLTableKind::Normal { plural_accessor } => plural_accessor.clone(),
+            SpacetimeDSLTableKind::Singleton(_) => table_accessor.clone(),
         };
 
         MethodGenerationContext {
@@ -70,11 +70,11 @@ impl<'a> MethodGenerationContext<'a> {
             primary_key_column,
 
             struct_name: rust_struct.name.clone(),
-            singular_table_name_as_string: singular_table_name.to_string(),
-            plural_table_name,
+            table_accessor_as_string: table_accessor.to_string(),
+            plural_accessor,
             primary_key_column_name_as_string: primary_key_column_name.to_string(),
-            field_name_for_found_value: format_ident!("the_same_or_another_{singular_table_name}"),
-            singular_table_name,
+            field_name_for_found_value: format_ident!("the_same_or_another_{table_accessor}"),
+            table_accessor,
             primary_key_column_name,
         }
     }
@@ -115,19 +115,4 @@ impl TableContributions {
             self.struct_doc_comment.as_str(),
         ]);
     }
-}
-
-/// The wrapper type of the primary key column, which `internal/dsl/column.rs` guarantees
-/// exists: it rejects a `#[primary_key]` column that carries neither `#[create_wrapper]`
-/// nor `#[use_wrapper(...)]`. The one exception, a singleton's injected `id: u8`, never
-/// reaches a caller of this.
-pub fn primary_key_wrapper_type(primary_key_column: &InternalColumn) -> TokenStream {
-    primary_key_column
-        .spacetimedsl_column_wrapper_type
-        .as_ref()
-        .expect(
-            "A primary key column must be accompanied by `#[create_wrapper]` or `#[use_wrapper(crate::path::to::MyIdType)]`",
-        )
-        .wrapper_path()
-        .to_token_stream()
 }

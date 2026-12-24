@@ -1,6 +1,6 @@
 //! The identifiers that generated code and the code calling it agree on by name: the
-//! accessors of a column, which user code calls and other generated methods call too, the
-//! trait a hook function implements, and the identifiers two tables in a foreign key
+//! getters and setters of a column, which user code calls and other generated methods call
+//! too, the trait a hook function implements, and the identifiers two tables in a foreign key
 //! relationship share.
 //!
 //! A table reaches a table on the other side of a foreign key through a type it does not see
@@ -15,24 +15,30 @@ use {
     ident_case::RenameRule, quote::format_ident, syn::Ident,
 };
 
-/// `get_<table>_by_<index>`, the method that finds rows by an index.
-pub fn get_by_index_method_name(table_name: &Ident, index_name: &Ident) -> Ident {
-    format_ident!("get_{table_name}_by_{index_name}")
+/// `get_<table>_by_<table handle method>`, the method that finds rows by an index.
+///
+/// An index paired with a `#[unique]` or `#[primary_key]` column takes the column's name rather
+/// than its accessor, since the lookup of a wrapper calls `get_<table>_by_<primary key column>`,
+/// which an accessor such as `by_id` would leave without its method. A non-unique index over one
+/// column takes its accessor rather than its column's name, which would rename methods that
+/// compile.
+pub fn get_by_index_method_name(table_name: &Ident, table_handle_method: &Ident) -> Ident {
+    format_ident!("get_{table_name}_by_{table_handle_method}")
 }
 
 /// `<Table>Table`, the table type through which the tables on the other side of its foreign
-/// keys reach a table: the PascalCase form of `singular_table_name` followed by `Table`, such
+/// keys reach a table: the PascalCase form of `table_accessor` followed by `Table`, such
 /// as `WarehouseTable` for `warehouse`.
 ///
 /// A table emits it, and a table on the other side of a foreign key names it from the
 /// `table = …` of its `#[foreign_key]` or `#[referenced_by]`, so both have to call this one
-/// function. It is spanned like `singular_table_name`, so that an error about the table type,
+/// function. It is spanned like `table_accessor`, so that an error about the table type,
 /// such as the privacy of a struct in another module, underlines that `table = …`.
-pub fn table_type_name(singular_table_name: &Ident) -> Ident {
+pub fn table_type_name(table_accessor: &Ident) -> Ident {
     format_ident!(
         "{}Table",
-        RenameRule::PascalCase.apply_to_field(singular_table_name.to_string()),
-        span = singular_table_name.span()
+        RenameRule::PascalCase.apply_to_field(table_accessor.to_string()),
+        span = table_accessor.span()
     )
 }
 
@@ -82,10 +88,19 @@ pub fn setter_name(column_name: &Ident) -> Ident {
 
 /// `Create<Table>`, the struct `create_<table>` takes and the `before_insert` hook of the
 /// table receives and returns.
-pub fn create_request_struct_name(singular_table_name: &Ident) -> Ident {
+pub fn create_request_struct_name(table_accessor: &Ident) -> Ident {
     format_ident!(
         "Create{}",
-        RenameRule::PascalCase.apply_to_field(singular_table_name.to_string())
+        RenameRule::PascalCase.apply_to_field(table_accessor.to_string())
+    )
+}
+
+/// `Send<Table>`, the struct `send_<outbox>` takes and the `before_send` hook of the outbox
+/// receives and returns.
+pub fn send_request_struct_name(table_accessor: &Ident) -> Ident {
+    format_ident!(
+        "Send{}",
+        RenameRule::PascalCase.apply_to_field(table_accessor.to_string())
     )
 }
 

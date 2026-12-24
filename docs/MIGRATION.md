@@ -1,6 +1,95 @@
+<!-- markdownlint-configure-file { "MD024": { "siblings_only": true } } -->
 # Migration — **SpacetimeDSL**
 
 What changes for a module, or for a crate building on `spacetimedsl_derive-input`, when it moves to a new release of **SpacetimeDSL**.
+
+## 0.29 → 0.30
+
+### For modules
+
+#### A requirement of **SpacetimeDB** that leaves out 2.19.0 moves there
+
+**SpacetimeDSL** requires `spacetimedb` in exactly the version 2.19.0, so Cargo fails to select a version where a module's own `Cargo.toml` leaves that one out, such as through `spacetimedb = "=2.17.0"` or `"~2.17.0"`: write `=2.19.0` there.
+
+A requirement that takes 2.19.0, such as `2.17.0`, needs no change.
+
+#### `plural_accessor` and `unique_index(accessor = ...)` replace `plural_name` and `unique_index(name = ...)`
+
+`#[dsl(plural_name = ...)]` and `#[dsl(unique_index(name = ...))]` are deprecated: each gets a deprecation warning at its key, which fails a build that denies warnings, and a later release removes them. Write [`plural_accessor = ...`](DOCUMENTATION.md#plural_accessor) and [`unique_index(accessor = ...)`](DOCUMENTATION.md#unique-multi-column-indices), which mean the same and call an accessor what **SpacetimeDB** 2 calls one:
+
+```rust
+// 0.29
+#[spacetimedsl::dsl(plural_name = seats, method(update = true), unique_index(name = row_and_number))]
+
+// 0.30
+#[spacetimedsl::dsl(plural_accessor = seats, method(update = true), unique_index(accessor = row_and_number))]
+```
+
+Until a table moves to the new forms, an `#[allow(deprecated)]` on the module that holds it silences its warning, while one on its struct doesn't, since the warning stands beside the struct.
+
+#### `unique_index` on an index over one column is rejected
+
+`unique_index(accessor = …)` naming an index over one column used to be accepted without effect, and is rejected now: *`…` is an index over the one column `…`, which `unique_index` doesn't make unique!* Put `#[unique]` on that column, which makes the index unique, and remove the `unique_index`. Where `#[unique]` or `#[primary_key]` makes the index unique already, the refusal says so, and only the removal is left.
+
+#### A hash index over several columns becomes unique through `unique_index`
+
+`unique_index(accessor = …)` naming a hash index over several columns used to be accepted without effect, and makes the index unique now, as it does a B-tree one:
+
+- Its methods find or delete one row: `get_{table}_by_{index}` returns a `Result` where `get_{plural}_by_{index}` returned an iterator, and `delete_{table}_by_{index}` replaces `delete_{plural}_by_{index}`. Rename their calls.
+- Create and update refuse a row whose values another row holds in the index. Rows that hold the same values from before aren't refused, but `get_{table}_by_{index}` and `delete_{table}_by_{index}` fail on those values with `UniqueConstraintViolation`: delete all but one of the rows through their primary key.
+- `on_delete = SetZero` on one of its columns is rejected, as on a B-tree one: choose another strategy, or remove the `unique_index`.
+
+#### `Action` has a variant `Send`
+
+The errors of an outbox's `send_<accessor>` carry `spacetimedsl::error::Action::Send`, as [Outboxes](DOCUMENTATION.md#outboxes) describes. A `match` on `Action` without a wildcard needs an arm for it.
+
+#### A deletion result names a row by its raw key
+
+`DeletionResultEntry::row_value` holds the value of the row's primary key, such as `7`, where it held the `Display` of its wrapper, such as `EntityId { id: 7 }`, so that a hand-written wrapper of a `FileRef` key can't print the read secret into it. Compare it with the key's value, such as `entity.get_id().value().to_string()`.
+
+#### The CSV of a deletion result has no spaces after its commas
+
+`DeletionResult::to_csv`, whose text its `Display` prints too, wrote a space after each comma and a further comma at the header's end, so that a CSV reader got names with a space in front and a nameless seventh column.
+
+It writes neither now, and puts a row value that holds a comma, a quote or a line break in quotes.
+
+Code that splits its lines at a comma and a space needs a CSV reader now, or splits them at the comma alone where no row value stands in quotes.
+
+### For crates building on `spacetimedsl_derive-input`
+
+#### Fields that hold an accessor are named after it
+
+| 0.29                                            | 0.30                                                |
+| ----------------------------------------------- | --------------------------------------------------- |
+| `Index::name`                                   | `Index::accessor`                                   |
+| `SpacetimeDBTable::singular_name`               | `SpacetimeDBTable::accessor`                        |
+| `SpacetimeDSLTableKind::Normal { plural_name }` | `SpacetimeDSLTableKind::Normal { plural_accessor }` |
+| `ForeignKey::table_name`                        | `ForeignKey::table_accessor`                        |
+| `ReferencingTable::table_name`                  | `ReferencingTable::table_accessor`                  |
+
+#### `ScheduledFunction` replaces `ScheduledReducer`
+
+A scheduled table calls a reducer or a procedure, so `api::db::reducer::ScheduledReducer { reducer_path }` became `api::db::function::ScheduledFunction { function_path }`, and `SpacetimeDBTable::scheduled_reducer` became `scheduled_function`.
+
+#### A unique hash index over several columns
+
+`Index::is_unique` is `true` for a hash index over several columns that `unique_index` names, as for a B-tree one, and its entry of `SpacetimeDSLTableMethods::multi_column_indices` is `SpacetimeDSLColumnMethods::ForUniqueIndex`.
+
+#### `SpacetimeDSLTable::deprecation_warnings`
+
+`SpacetimeDSLTable::deprecation_warnings: TokenStream` holds a deprecation warning at each `#[spacetimedsl::dsl]` argument written in a deprecated form, which names its replacement, and is empty when there is none. Emit it once per table at module level, as `spacetimedsl_derive` does, so that the deprecated forms warn.
+
+#### `Index::table_handle_method`
+
+`api::db::index::Index` gained `table_handle_method: Ident`, the method through which **SpacetimeDB**'s table handle and view handle reach the index. Call the index through it rather than through `Index::accessor`.
+
+The two differ where a `#[unique]` or `#[primary_key]` column is paired with an `index(...)` of `#[table]` on it alone, which **SpacetimeDB** makes one unique index: `index(accessor = by_email, hash(columns = [email]))` with `#[unique] email` has the `accessor` `by_email` and the `table_handle_method` `email`. **SpacetimeDSL** names the DSL methods of such an index after it: see [By Unique Column](DOCUMENTATION.md#by-unique-column).
+
+#### `SpacetimeDBTable::outbox` and the hooks of sending
+
+`api::db::table::SpacetimeDBTable` gained `outbox: Option<Outbox>`, `Some` for a table with `outbox(...)`, whose `api::db::outbox::Outbox::receiver_reducer` holds the receiving reducer. A pattern that destructures `SpacetimeDBTable` without `..` names it, and an expression that builds one sets it.
+
+`api::dsl::hook::Operation` gained `Send`, the insert of an outbox, with `HookKind::BEFORE_SEND` and `HookKind::AFTER_SEND`, which `HookKind::ALL` holds as well. A `match` on `Operation` without a wildcard needs an arm for it. On an outbox, `SpacetimeDSLTableMethods::create` holds `send_<accessor>`, and `SpacetimeDSLTable::create_dsl_method_arg` holds `Send<Table>`.
 
 ## 0.25 → 0.26
 

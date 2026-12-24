@@ -1,0 +1,46 @@
+---
+source: derive/src/characterization_tests.rs
+---
+impl<T: crate::spacetimedsl::WriteContext> crate::spacetimedsl::DSL<'_, T> {
+    #[allow(clippy::needless_lifetimes, clippy::too_many_arguments)]
+    ///Create a row in the `subscriber` table.
+    pub fn create_subscriber<'a>(
+        &'a self,
+        subscriber: CreateSubscriber,
+    ) -> Result<Subscriber, crate::spacetimedsl::error::SpacetimeDSLError> {
+        use crate::spacetimedsl::Wrapper;
+        use ::spacetimedb::{CtxDbRead, CtxDbWrite, Table as _};
+        let id = u64::default();
+        let email = subscriber.email;
+        let subscriber = Subscriber { id, email };
+        let unique_column_values = (subscriber.id.clone(), subscriber.email.clone());
+        match self.db().subscriber().try_insert(subscriber) {
+            Ok(entity) => Ok(entity),
+            Err(error) => {
+                match error {
+                    ::spacetimedb::TryInsertError::UniqueConstraintViolation(_) => {
+                        Err(crate::spacetimedsl::error::SpacetimeDSLError::UniqueConstraintViolation {
+                            table_name: "subscriber".into(),
+                            action: crate::spacetimedsl::error::Action::Create,
+                            error_from: crate::spacetimedsl::error::ErrorFrom::SpacetimeDB,
+                            one_or_multiple: crate::spacetimedsl::error::OneOrMultiple::One,
+                            column_names_and_row_values: format!(
+                                "{{ id : {}, email : {} }}", crate
+                                ::spacetimedsl::written_message_value!(unique_column_values
+                                .0), crate
+                                ::spacetimedsl::written_message_value!(unique_column_values
+                                .1)
+                            )
+                                .into(),
+                        })
+                    }
+                    ::spacetimedb::TryInsertError::AutoIncOverflow(_) => {
+                        Err(crate::spacetimedsl::error::SpacetimeDSLError::AutoIncOverflow {
+                            table_name: "subscriber".into(),
+                        })
+                    }
+                }
+            }
+        }
+    }
+}

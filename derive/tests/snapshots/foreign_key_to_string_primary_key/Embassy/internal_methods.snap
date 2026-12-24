@@ -43,7 +43,8 @@ for EmbassyTable {
                                     table_name: "embassy".into(),
                                     column_name: "country_code".into(),
                                     strategy: crate::spacetimedsl::delete::OnDeleteStrategy::Error,
-                                    row_value: format!("{}", EmbassyId::new(id.clone())).into(),
+                                    row_value: crate::spacetimedsl::written_message_value!(id)
+                                        .into(),
                                     child_entries: child_entries,
                                 });
                         }
@@ -117,14 +118,16 @@ for EmbassyTable {
                                     .unwrap_or_else(|| {
                                         panic!(
                                             "every primary key value of a removed row of the referenced table was given an entry list before its strategies ran, which does not hold for {}",
-                                            primary_key_value_of_a_row_of_another_table_to_delete
+                                            crate
+                                            ::spacetimedsl::written_message_value!(primary_key_value_of_a_row_of_another_table_to_delete)
                                         )
                                     })
                                     .push(crate::spacetimedsl::delete::DeletionResultEntry {
                                         table_name: "embassy".into(),
                                         column_name: "country_code".into(),
                                         strategy: crate::spacetimedsl::delete::OnDeleteStrategy::Error,
-                                        row_value: format!("{}", EmbassyId::new(id.clone())).into(),
+                                        row_value: crate::spacetimedsl::written_message_value!(id)
+                                            .into(),
                                         child_entries: child_entries,
                                     });
                             }

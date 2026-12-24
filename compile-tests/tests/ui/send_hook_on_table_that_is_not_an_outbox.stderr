@@ -1,0 +1,5 @@
+error: Only an outbox has a `before_send` hook, since only its insert sends: write `before(insert)`, or make the table an outbox with `outbox(...)` on `#[spacetimedb::table]`
+ --> tests/ui/send_hook_on_table_that_is_not_an_outbox.rs:9:21
+  |
+9 |         hook(before(send)),
+  |                     ^^^^

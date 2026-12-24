@@ -1,0 +1,5 @@
+error: The `greeting` table is an outbox, whose rows are never soft-deleted, so the `archived` column can't take the soft-delete marker role: remove the column, or rename it and remove `#[set_on_soft_delete]` from it
+  --> tests/ui/set_on_soft_delete_column_with_wrong_type_on_outbox.rs:27:9
+   |
+27 |         archived: String,
+   |         ^^^^^^^^

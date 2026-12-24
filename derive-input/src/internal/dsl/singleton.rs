@@ -55,7 +55,10 @@ pub fn reject_multi_column_indices(multi_column_indices: &[Index]) -> syn::Resul
         if let IndexType::BTreeMultiColumn { columns } | IndexType::HashMultiColumn { columns } =
             &index.index_type
         {
-            return Err(error::multi_column_index_on_singleton(&index.name, columns));
+            return Err(error::multi_column_index_on_singleton(
+                &index.accessor,
+                columns,
+            ));
         }
     }
 

@@ -8,7 +8,7 @@
 
 use crate::{disallow_zero_test::expect_disallowed, spacetimedsl::prelude::*};
 
-#[spacetimedsl::dsl(plural_name = disallow_change_scores, method(update = true))]
+#[spacetimedsl::dsl(plural_accessor = disallow_change_scores, method(update = true))]
 #[spacetimedb::table(accessor = disallow_change_score)]
 pub struct DisallowChangeScore {
     #[primary_key]

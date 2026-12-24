@@ -37,8 +37,9 @@ Fails with `ReferenceIntegrityViolation` unless each column references a row:
                             table_name: "session_token".into(),
                             create_or_update: crate::spacetimedsl::error::CreateOrUpdate::Create,
                             column_names_and_row_values: format!(
-                                "{{ account_id : {} }}", session_token.get_account_id()
-                                .value()
+                                "{{ account_id : {} }}", crate
+                                ::spacetimedsl::written_message_value!(session_token
+                                .get_account_id().value())
                             )
                                 .into(),
                         }),
@@ -61,8 +62,11 @@ Fails with `ReferenceIntegrityViolation` unless each column references a row:
                             error_from: crate::spacetimedsl::error::ErrorFrom::SpacetimeDB,
                             one_or_multiple: crate::spacetimedsl::error::OneOrMultiple::One,
                             column_names_and_row_values: format!(
-                                "{{ id : {}, token : {} }}", unique_column_values.0,
-                                unique_column_values.1
+                                "{{ id : {}, token : {} }}", crate
+                                ::spacetimedsl::written_message_value!(unique_column_values
+                                .0), crate
+                                ::spacetimedsl::written_message_value!(unique_column_values
+                                .1)
                             )
                                 .into(),
                         })

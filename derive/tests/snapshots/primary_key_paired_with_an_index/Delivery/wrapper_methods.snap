@@ -1,0 +1,39 @@
+---
+source: derive/src/characterization_tests.rs
+---
+impl RecipientId {
+    /**Get all `Delivery` rows whose `recipient_id` column references this `RecipientId`.
+
+Use it like `recipient_id.get_deliveries(&dsl)`.*/
+    pub fn get_deliveries<'a, T: 'a + crate::spacetimedsl::ReadContext>(
+        &self,
+        dsl: impl Into<crate::spacetimedsl::ReadOnlyDSL<'a, T>>,
+    ) -> Vec<Delivery> {
+        dsl.into().get_deliveries_by_recipient_id(self).collect()
+    }
+}
+impl DeliveryId {
+    /**Get the row of the `recipient` table which the `recipient_id` column of the `Delivery` row with this `DeliveryId` references.
+
+Use it like `delivery_id.get_recipient(&dsl)`.*/
+    pub fn get_recipient<'a, T: 'a + crate::spacetimedsl::ReadContext>(
+        &self,
+        dsl: impl Into<crate::spacetimedsl::ReadOnlyDSL<'a, T>>,
+    ) -> Result<
+        <self::recipient__TableHandle as ::spacetimedb::Table>::Row,
+        crate::spacetimedsl::error::SpacetimeDSLError,
+    > {
+        let dsl = dsl.into();
+        let delivery = dsl.get_delivery_by_id(self)?;
+        if delivery.recipient_id == 0 {
+            return Err(crate::spacetimedsl::error::SpacetimeDSLError::NotFoundError {
+                table_name: "recipient".into(),
+                column_names_and_row_values: format!(
+                    "{{ id : {} }}", crate ::spacetimedsl::written_message_value!(0)
+                )
+                    .into(),
+            });
+        }
+        self::RecipientTable::get_by_primary_key(&dsl, delivery.get_recipient_id())
+    }
+}

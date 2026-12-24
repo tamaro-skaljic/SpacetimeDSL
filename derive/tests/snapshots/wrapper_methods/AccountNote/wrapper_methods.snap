@@ -28,7 +28,10 @@ Use it like `account_note_id.get_account(&dsl)`.*/
         if account_note.account_id == 0 {
             return Err(crate::spacetimedsl::error::SpacetimeDSLError::NotFoundError {
                 table_name: "account".into(),
-                column_names_and_row_values: format!("{{ id : {} }}", 0).into(),
+                column_names_and_row_values: format!(
+                    "{{ id : {} }}", crate ::spacetimedsl::written_message_value!(0)
+                )
+                    .into(),
             });
         }
         crate::accounts::AccountTable::get_by_primary_key(

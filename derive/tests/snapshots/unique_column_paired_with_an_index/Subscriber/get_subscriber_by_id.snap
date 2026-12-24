@@ -1,0 +1,55 @@
+---
+source: derive/src/characterization_tests.rs
+---
+impl<T: crate::spacetimedsl::WriteContext> crate::spacetimedsl::DSL<'_, T> {
+    #[allow(clippy::needless_lifetimes, clippy::too_many_arguments)]
+    /**
+
+Try to get a `Subscriber` from the `subscriber` table whose value matches the value from the unique single-column btree index on the `id` column.*/
+    pub fn get_subscriber_by_id<'a>(
+        &'a self,
+        id: impl Into<SubscriberId> + Clone,
+    ) -> Result<Subscriber, crate::spacetimedsl::error::SpacetimeDSLError> {
+        use crate::spacetimedsl::Wrapper;
+        use ::spacetimedb::{CtxDbRead, CtxDbWrite, Table as _};
+        match self.db().subscriber().id().find(id.clone().into().value()) {
+            Some(subscriber) => Ok(subscriber),
+            None => {
+                return Err(crate::spacetimedsl::error::SpacetimeDSLError::NotFoundError {
+                    table_name: "subscriber".into(),
+                    column_names_and_row_values: format!(
+                        "{{ id : {} }}", crate ::spacetimedsl::written_message_value!(id
+                        .clone().into().value())
+                    )
+                        .into(),
+                });
+            }
+        }
+    }
+}
+impl<T: crate::spacetimedsl::ReadContext> crate::spacetimedsl::ReadOnlyDSL<'_, T> {
+    #[allow(clippy::needless_lifetimes, clippy::too_many_arguments)]
+    /**
+
+Try to get a `Subscriber` from the `subscriber` table whose value matches the value from the unique single-column btree index on the `id` column.*/
+    pub fn get_subscriber_by_id<'a>(
+        &'a self,
+        id: impl Into<SubscriberId> + Clone,
+    ) -> Result<Subscriber, crate::spacetimedsl::error::SpacetimeDSLError> {
+        use crate::spacetimedsl::Wrapper;
+        use ::spacetimedb::{CtxDbRead, CtxDbWrite, Table as _};
+        match self.db().subscriber().id().find(id.clone().into().value()) {
+            Some(subscriber) => Ok(subscriber),
+            None => {
+                return Err(crate::spacetimedsl::error::SpacetimeDSLError::NotFoundError {
+                    table_name: "subscriber".into(),
+                    column_names_and_row_values: format!(
+                        "{{ id : {} }}", crate ::spacetimedsl::written_message_value!(id
+                        .clone().into().value())
+                    )
+                        .into(),
+                });
+            }
+        }
+    }
+}

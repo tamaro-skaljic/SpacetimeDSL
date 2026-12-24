@@ -13,7 +13,7 @@ use {
 };
 
 #[derive(Clone, Copy)]
-enum TimestampRole {
+pub enum TimestampRole {
     CreatedAt,
     UpdatedAt,
 }
@@ -45,10 +45,16 @@ impl SpacetimeDSLTable {
     pub(crate) fn try_parse(
         dsl_data: DSLData,
         column_args: &ColumnArgs<'_>,
-        singular_table_name: &Ident,
+        table_accessor: &Ident,
     ) -> syn::Result<SpacetimeDSLTable> {
         let singleton = dsl_data.kind.singleton();
-        let hooks = super::hook::build(singular_table_name, singleton, &dsl_data.declared_hooks);
+        let declared_hooks = dsl_data.declared_hook_spans.keys().copied().collect();
+        let hooks = super::hook::build(
+            table_accessor,
+            &column_args.original_struct_name,
+            singleton,
+            &declared_hooks,
+        );
 
         let has_update_method = &dsl_data.update_method;
         let has_delete_method = &dsl_data.delete_method;
@@ -175,11 +181,12 @@ impl SpacetimeDSLTable {
             create_dsl_method_arg: None,
             struct_doc_comment: String::new(),
             hooks,
+            deprecation_warnings: dsl_data.deprecation_warnings,
         })
     }
 }
 
-fn get_timestamp_role(
+pub fn get_timestamp_role(
     field: &spacetime_bindings_macro_input::sats::SatsField<'_>,
 ) -> syn::Result<Option<TimestampRole>> {
     let column_name = field.name.as_ref().expect("should have a name");

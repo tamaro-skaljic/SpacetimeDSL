@@ -10,7 +10,7 @@
 //! a cascade function writes - through the `dsl` it takes as an argument, not `self`.
 
 #[spacetimedsl::dsl(
-    plural_name = authors,
+    plural_accessor = authors,
     method(update = true, delete = true, soft_delete = true),
 )]
 #[spacetimedb::table(accessor = author, public)]
@@ -27,7 +27,7 @@ pub struct Author {
 }
 
 #[spacetimedsl::dsl(
-    plural_name = books,
+    plural_accessor = books,
     method(update = true, delete = true, soft_delete = true),
 )]
 #[spacetimedb::table(accessor = book, public)]
@@ -46,7 +46,7 @@ pub struct Book {
     deleted_at: Option<spacetimedb::Timestamp>,
 }
 
-#[spacetimedsl::dsl(plural_name = reviews, method(update = true, delete = true))]
+#[spacetimedsl::dsl(plural_accessor = reviews, method(update = true, delete = true))]
 #[spacetimedb::table(accessor = review, public)]
 pub struct Review {
     #[primary_key]

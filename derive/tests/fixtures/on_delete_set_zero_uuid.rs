@@ -7,7 +7,7 @@
 
 use spacetimedb::Uuid;
 
-#[spacetimedsl::dsl(plural_name = authors, method(update = true))]
+#[spacetimedsl::dsl(plural_accessor = authors, method(update = true))]
 #[spacetimedb::table(accessor = author, public)]
 pub struct Author {
     #[primary_key]
@@ -19,7 +19,7 @@ pub struct Author {
     pub name: String,
 }
 
-#[spacetimedsl::dsl(plural_name = books, method(update = true))]
+#[spacetimedsl::dsl(plural_accessor = books, method(update = true))]
 #[spacetimedb::table(accessor = book, public)]
 pub struct Book {
     #[primary_key]

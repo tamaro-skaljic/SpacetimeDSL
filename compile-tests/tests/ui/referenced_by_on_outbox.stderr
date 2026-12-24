@@ -1,0 +1,5 @@
+error: The `greeting` table is an outbox, whose rows SpacetimeDB deletes once it has delivered them, outside SpacetimeDSL, so no foreign key can reference it: remove `#[referenced_by(...)]`, and the `#[foreign_key]` of the `reply` table in `crate::reply` that references it
+  --> tests/ui/referenced_by_on_outbox.rs:16:9
+   |
+16 |         #[referenced_by(path = crate::reply, table = reply)]
+   |         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^

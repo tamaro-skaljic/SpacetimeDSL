@@ -7,7 +7,7 @@
 //!
 //! The fixture is only expanded, never compiled, so `LoanState` does not have to exist.
 
-#[spacetimedsl::dsl(plural_name = branches, method(update = false, delete = false))]
+#[spacetimedsl::dsl(plural_accessor = branches, method(update = false, delete = false))]
 #[spacetimedb::table(accessor = branch, public)]
 pub struct Branch {
     #[primary_key]
@@ -17,7 +17,7 @@ pub struct Branch {
     id: u64,
 }
 
-#[spacetimedsl::dsl(plural_name = loans, method(update = true))]
+#[spacetimedsl::dsl(plural_accessor = loans, method(update = true))]
 #[spacetimedb::table(accessor = loan, public)]
 pub struct Loan {
     #[primary_key]

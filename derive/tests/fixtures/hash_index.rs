@@ -1,11 +1,11 @@
 //! Covers `#[index(hash)]` and the multi-column `hash(columns = [...])` form - the third
-//! index kind beside btree and direct, and the only one no example module uses.
+//! index kind beside btree and direct.
 //!
 //! A single-column hash index is extracted onto its column like a btree or a direct one, so
 //! its snapshots read like their btree counterparts. A multi-column hash index stays on the
 //! table and takes the multi-column path.
 
-#[spacetimedsl::dsl(plural_name = sessions, method(update = true))]
+#[spacetimedsl::dsl(plural_accessor = sessions, method(update = true))]
 #[spacetimedb::table(
     accessor = session,
     index(accessor = region_and_shard, hash(columns = [region_id, shard_id])),

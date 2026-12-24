@@ -79,7 +79,7 @@ pub fn for_foreign_key(
             .push(*column_with_foreign_key);
     }
 
-    let singular_table_name = &context.singular_table_name;
+    let table_accessor = &context.table_accessor;
     let referenced_table_name = format_ident!("{}", *referenced_table_name);
 
     let function_name = cascade_method_name(removal, one_or_multiple);
@@ -89,13 +89,13 @@ pub fn for_foreign_key(
     let (doc_comment, arg_name) = match one_or_multiple {
         OneOrMultiple::One => (
             format!(
-                "Execute On Delete Strategies of the referencing table `{singular_table_name}` after one row of the referenced table `{referenced_table_name}` {past_tense}."
+                "Execute On Delete Strategies of the referencing table `{table_accessor}` after one row of the referenced table `{referenced_table_name}` {past_tense}."
             ),
             cascade_binding::primary_key_value_of_a_row_of_another_table_to_delete(),
         ),
         OneOrMultiple::Multiple => (
             format!(
-                "Execute On Delete Strategies of the referencing table `{singular_table_name}` after multiple rows of the referenced table `{referenced_table_name}` {past_tense}."
+                "Execute On Delete Strategies of the referencing table `{table_accessor}` after multiple rows of the referenced table `{referenced_table_name}` {past_tense}."
             ),
             cascade_binding::primary_key_values_of_rows_of_another_table_to_delete(),
         ),
