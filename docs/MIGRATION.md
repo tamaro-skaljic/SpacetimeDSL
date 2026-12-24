@@ -7,11 +7,11 @@ What changes for a module, or for a crate building on `spacetimedsl_derive-input
 
 ### For modules
 
-#### An exact pin of **SpacetimeDB** moves to 2.19.0
+#### A requirement of **SpacetimeDB** that leaves out 2.19.0 moves there
 
-**SpacetimeDSL** requires `spacetimedb` in exactly the version 2.19.0, so a module that pins another one in its own `Cargo.toml`, such as `spacetimedb = "=2.17.0"`, writes `=2.19.0` there: Cargo fails to select a version otherwise.
+**SpacetimeDSL** requires `spacetimedb` in exactly the version 2.19.0, so Cargo fails to select a version where a module's own `Cargo.toml` leaves that one out, such as through `spacetimedb = "=2.17.0"` or `"~2.17.0"`: write `=2.19.0` there.
 
-A requirement that takes later versions, such as `2.17.0`, needs no change.
+A requirement that takes 2.19.0, such as `2.17.0`, needs no change.
 
 #### `plural_accessor` and `unique_index(accessor = ...)` replace `plural_name` and `unique_index(name = ...)`
 
@@ -53,7 +53,7 @@ The errors of an outbox's `send_<accessor>` carry `spacetimedsl::error::Action::
 
 It writes neither now, and puts a row value that holds a comma, a quote or a line break in quotes.
 
-Code that splits its lines at a comma and a space needs a CSV reader now, or splits them at the comma alone where no row value holds one.
+Code that splits its lines at a comma and a space needs a CSV reader now, or splits them at the comma alone where no row value stands in quotes.
 
 ### For crates building on `spacetimedsl_derive-input`
 
