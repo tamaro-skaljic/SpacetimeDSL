@@ -41,6 +41,14 @@ The errors of an outbox's `send_<accessor>` carry `spacetimedsl::error::Action::
 
 `DeletionResultEntry::row_value` holds the value of the row's primary key, such as `7`, where it held the `Display` of its wrapper, such as `EntityId { id: 7 }`, so that a hand-written wrapper of a `FileRef` key can't print the read secret into it. Compare it with the key's value, such as `entity.get_id().value().to_string()`.
 
+#### The CSV of a deletion result has no spaces after its commas
+
+`DeletionResult::to_csv`, whose text its `Display` prints too, wrote a space after each comma and a further comma at the header's end, so that a CSV reader got names with a space in front and a nameless seventh column.
+
+It writes neither now, and puts a row value that holds a comma, a quote or a line break in quotes.
+
+Code that splits its lines at a comma and a space needs a CSV reader now, or splits them at the comma alone where no row value holds one.
+
 ### For crates building on `spacetimedsl_derive-input`
 
 #### Fields that hold an accessor are named after it

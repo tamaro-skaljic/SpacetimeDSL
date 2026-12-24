@@ -356,20 +356,6 @@ fn the_messages_of_a_file_ref_hide_its_read_secret<T: WriteContext>(
 
     names_without_its_read_secret(&deletion.to_string(), &archived)?;
 
-    let csv = deletion.to_csv();
-
-    let quoted_row_value = format!("\"{archived:?}\"");
-
-    if !csv
-        .lines()
-        .nth(1)
-        .is_some_and(|row| row.ends_with(&quoted_row_value))
-    {
-        return Err(format!(
-            "The CSV of a deletion result should quote a row value that holds a comma, as {quoted_row_value}! Got:\n{csv}"
-        ));
-    }
-
     Ok(())
 }
 

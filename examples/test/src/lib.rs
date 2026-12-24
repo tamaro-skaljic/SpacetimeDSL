@@ -11,6 +11,7 @@ pub mod cache_policy_and_canonical_names_test;
 pub mod cascade_hook_error_test;
 pub mod component;
 pub mod creation_default_test;
+pub mod deletion_csv_test;
 pub mod disallow_change_test;
 pub mod disallow_soft_delete_and_cascade_test;
 pub mod disallow_zero_test;
@@ -117,6 +118,7 @@ test_groups! {
     referenced_table_without_delete_methods_test => referenced_table_without_delete_methods_test::run_tests,
     err_macro_test => err_macro_test::run_tests,
     creation_default_test => creation_default_test::run_tests,
+    deletion_csv_test => deletion_csv_test::run_tests,
     disallow_zero_test => disallow_zero_test::run_tests,
     disallow_change_test => disallow_change_test::run_tests,
     disallow_soft_delete_and_cascade_test => disallow_soft_delete_and_cascade_test::run_tests,

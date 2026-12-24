@@ -76,11 +76,11 @@ Recommendation: Give the enum one authoritative definition. Options: (a) a small
 
 ### `delete.rs`: `DeletionResult::to_csv(&self) -> String` and `DeletionResultEntry::to_csv(&self, entry_id: u128, parent_entry_id: u128, message: String) -> (u128, String)`
 
-**Violates:** Robustness Principle — "Enforce strict output formats before sending responses"; Separation of Concerns — "Keep persistence, formatting, business logic in separate classes"; Hide Implementation Details
+**Violates:** Separation of Concerns — "Keep persistence, formatting, business logic in separate classes"; Hide Implementation Details
 
-The header row ends with a trailing comma and therefore has one field more than every data row. Values are neither quoted nor escaped, although `row_value` is the `Display` output of a wrapper (`ThingId { id: 5 }`) and a wrapper around a string key can contain commas. The recursive helper that threads the running id and the output buffer through its arguments is `pub`, so the traversal mechanics are public API, and the formatting lives inside the data types (`Display for DeletionResult` delegates to it).
+The recursive helper that threads the running id and the output buffer through its arguments is `pub`, so the traversal mechanics are public API, and the formatting lives inside the data types (`Display for DeletionResult` delegates to it).
 
-Recommendation: The developers first decide what this output is. If other tools parse it, fix the header, quote the fields and document the format; if it is a report for humans, render it as one (for example as an indented tree) and stop calling it CSV. Either way make the recursive helper private or move the rendering into a formatting module, and pin the rendered text of a cascade with a runtime assertion. Decide it together with the wrapper `Display` in `derive-input/src/internal/dsl/wrapper.rs`, whose text every row contains.
+Recommendation: Make the recursive helper private, or move the rendering into a formatting module. `examples/test/src/deletion_csv_test.rs` pins the text of a cascade, so both are pure refactorings.
 
 ## `src/error.rs`
 

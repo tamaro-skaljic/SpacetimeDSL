@@ -116,7 +116,7 @@ impl DeletionResultEntry {
         let row_value = csv_field(&self.row_value);
 
         message.push_str(&format!(
-            "{entry_id}, {parent_entry_id}, {table_name}, {column_name}, {strategy}, {row_value}\n"
+            "{entry_id},{parent_entry_id},{table_name},{column_name},{strategy},{row_value}\n"
         ));
 
         parent_entry_id = entry_id;
@@ -148,8 +148,7 @@ impl DeletionResult {
     pub fn to_csv(&self) -> String {
         let mut message: String = String::new();
 
-        message
-            .push_str("entry_id, parent_entry_id, table_name, column_name, strategy, row_value,\n");
+        message.push_str("entry_id,parent_entry_id,table_name,column_name,strategy,row_value\n");
 
         let mut entry_id: u128 = 0;
 

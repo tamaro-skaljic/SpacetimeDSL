@@ -870,9 +870,9 @@ pub struct DeletionResultEntry {
 Use `result.to_csv()` to get a CSV-formatted audit trail:
 
 ```csv
-entry_id, parent_entry_id, table_name, column_name, strategy, row_value,
-1, 0, entity, id, Delete, 42
-2, 1, position, entity_id, Delete, 42
+entry_id,parent_entry_id,table_name,column_name,strategy,row_value
+1,0,entity,id,Delete,42
+2,1,position,entity_id,Delete,42
 ```
 
 ---
@@ -1414,8 +1414,8 @@ because of {{ entity_id : 1 }}!
 ```txt
 Reference Integrity Violation Error while trying to delete a row in the `entity` table because of:
 
-entry_id, parent_entry_id, table_name, column_name, strategy, row_value,
-1, 0, circle, entity_id, Error, 42
+entry_id,parent_entry_id,table_name,column_name,strategy,row_value
+1,0,circle,entity_id,Error,42
 ```
 
 ---

@@ -1578,13 +1578,13 @@ pub struct DeletionResultEntry {
 }
 ```
 
-Use `result.to_csv()` to get a CSV-formatted audit trail:
+Use `result.to_csv()` to get a CSV-formatted audit trail, in which a row value that holds a comma, a quote or a line break stands in quotes:
 
 ```csv
-entry_id, parent_entry_id, table_name, column_name, strategy, row_value
-1,        0,               entity,     id,          Delete,   42
-2,        1,               position,   entity_id,   Delete,   42
-3,        1,               identifier, entity_id,   Delete,   42
+entry_id,parent_entry_id,table_name,column_name,strategy,row_value
+1,0,entity,id,Delete,42
+2,1,position,entity_id,Delete,42
+3,1,identifier,entity_id,Delete,42
 ```
 
 Printing the result with `Display` prints the same CSV, preceded by an
@@ -2327,8 +2327,8 @@ returns an error. The hook's own error is carried on the `DeletionResult` as
 ```txt
 Error which stopped the cascade: this lock holder is locked
 
-entry_id, parent_entry_id, table_name, column_name, strategy, row_value,
-1,        0,               lock_holder, group_id,   Delete,   7
+entry_id,parent_entry_id,table_name,column_name,strategy,row_value
+1,0,lock_holder,group_id,Delete,7
 ```
 
 A `#[disallow]` rule which a row written by the cascade breaks stops it the same way; see [Disallowed Values](#disallowed-values).
@@ -2482,8 +2482,8 @@ Reference Integrity Violation Error while trying to create a row in the `positio
 ```txt
 Reference Integrity Violation Error while trying to delete a row in the `entity` table because of:
 
-entry_id, parent_entry_id, table_name, column_name, strategy, row_value,
-1,        0,               circle,     entity_id,   Error,    42
+entry_id,parent_entry_id,table_name,column_name,strategy,row_value
+1,0,circle,entity_id,Error,42
 ```
 
 **Delete with a hook that refused during the cascade:**
@@ -2491,8 +2491,8 @@ entry_id, parent_entry_id, table_name, column_name, strategy, row_value,
 ```txt
 Delete One Error: An error occurred after changing the database state! If the reducer running this doesn't return an error, the state changes are persisted and you have problems now! Here is the deletion result: Error which stopped the cascade: this lock holder is locked
 
-entry_id, parent_entry_id, table_name, column_name, strategy, row_value,
-1,        0,               lock_holder, group_id,   Delete,   7
+entry_id,parent_entry_id,table_name,column_name,strategy,row_value
+1,0,lock_holder,group_id,Delete,7
 ```
 
 ---
