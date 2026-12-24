@@ -49,7 +49,12 @@ impl SpacetimeDSLTable {
     ) -> syn::Result<SpacetimeDSLTable> {
         let singleton = dsl_data.kind.singleton();
         let declared_hooks = dsl_data.declared_hook_spans.keys().copied().collect();
-        let hooks = super::hook::build(table_accessor, singleton, &declared_hooks);
+        let hooks = super::hook::build(
+            table_accessor,
+            &column_args.original_struct_name,
+            singleton,
+            &declared_hooks,
+        );
 
         let has_update_method = &dsl_data.update_method;
         let has_delete_method = &dsl_data.delete_method;

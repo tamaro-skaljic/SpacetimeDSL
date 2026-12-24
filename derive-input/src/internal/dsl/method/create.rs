@@ -378,7 +378,16 @@ pub fn for_create(context: &MethodGenerationContext) -> (SpacetimeDSLMethod, Tab
         constructor_arg_names.push(constructor_arg_name)
     }
 
-    if !method_arg_members.is_empty() {
+    let asks_for_a_column = !method_arg_members.is_empty();
+
+    // A before hook takes the request and returns it, so a table that asks for no column gets an
+    // empty one where it declares that hook.
+    let has_before_hook = spacetimedsl_table
+        .hooks
+        .get(insertion.before_hook())
+        .is_some();
+
+    if asks_for_a_column || has_before_hook {
         let method_arg_name = insertion.request_struct_name(table_accessor);
 
         method_args.push(SpacetimeDSLArg {
@@ -446,8 +455,14 @@ pub fn for_create(context: &MethodGenerationContext) -> (SpacetimeDSLMethod, Tab
                 &quote! { self, #table_accessor },
             );
 
-            quote! {
-                let #table_accessor = #hook_call?;
+            match asks_for_a_column {
+                true => quote! {
+                    let #table_accessor = #hook_call?;
+                },
+                // The row takes nothing from an empty request.
+                false => quote! {
+                    #hook_call?;
+                },
             }
         },
     );

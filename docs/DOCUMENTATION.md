@@ -2254,19 +2254,23 @@ Apply `#[spacetimedsl::hook]` (or `#[hook]` with prelude) to each hook function.
 
 ### Hook Signatures
 
+In these signatures, `{Struct}` is the table's struct, whose name can differ from `{Table}`, the table's accessor in PascalCase.
+
 **before_insert** — Can modify or validate the create request before insertion, may return an error to abort:
 
 `fn before_{table}_insert(dsl: &DSL<'_, T>, create: Create{Table}) -> Result<Create{Table}, SpacetimeDSLError>`
 
 (e.g., `fn before_attribute_insert(dsl: &DSL<'_, T>, create: CreateAttribute) -> Result<CreateAttribute, SpacetimeDSLError>`)
 
+Where the table asks for no column, such as where each one has a `#[creation_default(...)]`, `Create{Table}` has no field, and `create_{table}` takes it only because of this hook.
+
 On a [`singleton(with_default)`](#singletons-with-a-default-exactly-one-row) table there is no `Create{Table}` struct, so this hook takes and returns the row itself:
 
-`fn before_{table}_insert(dsl: &DSL<'_, T>, new_{table}: {Table}) -> Result<{Table}, SpacetimeDSLError>`
+`fn before_{table}_insert(dsl: &DSL<'_, T>, new_{table}: {Struct}) -> Result<{Struct}, SpacetimeDSLError>`
 
 **after_insert** — React to a newly inserted row:
 
-`fn after_{table}_insert(dsl: &DSL<'_, T>, row: &{Table}) -> Result<(), SpacetimeDSLError>`
+`fn after_{table}_insert(dsl: &DSL<'_, T>, row: &{Struct}) -> Result<(), SpacetimeDSLError>`
 
 (e.g., `fn after_attribute_insert(dsl: &DSL<'_, T>, row: &Attribute) -> Result<(), SpacetimeDSLError>`)
 
@@ -2274,29 +2278,29 @@ On a [`singleton(with_default)`](#singletons-with-a-default-exactly-one-row) tab
 
 `fn before_{table}_send(dsl: &DSL<'_, T>, send: Send{Table}) -> Result<Send{Table}, SpacetimeDSLError>`
 
-`fn after_{table}_send(dsl: &DSL<'_, T>, row: &{Table}) -> Result<(), SpacetimeDSLError>`
+`fn after_{table}_send(dsl: &DSL<'_, T>, row: &{Struct}) -> Result<(), SpacetimeDSLError>`
 
 **before_update** — Can modify or validate the new row before update, may return an error to abort:
 
-`fn before_{table}_update(dsl: &DSL<'_, T>, old: &{Table}, new: {Table}) -> Result<{Table}, SpacetimeDSLError>`
+`fn before_{table}_update(dsl: &DSL<'_, T>, old: &{Struct}, new: {Struct}) -> Result<{Struct}, SpacetimeDSLError>`
 
 (e.g., `fn before_attribute_update(dsl: &DSL<'_, T>, old: &Attribute, new: Attribute) -> Result<Attribute, SpacetimeDSLError>`)
 
 **after_update** — React to an update:
 
-`fn after_{table}_update(dsl: &DSL<'_, T>, old: &{Table}, new: &{Table}) -> Result<(), SpacetimeDSLError>`
+`fn after_{table}_update(dsl: &DSL<'_, T>, old: &{Struct}, new: &{Struct}) -> Result<(), SpacetimeDSLError>`
 
 (e.g., `fn after_attribute_update(dsl: &DSL<'_, T>, old: &Attribute, new: &Attribute) -> Result<(), SpacetimeDSLError>`)
 
 **before_delete** — Validate before deletion, may return an error to abort:
 
-`fn before_{table}_delete(dsl: &DSL<'_, T>, row: &{Table}) -> Result<(), SpacetimeDSLError>`
+`fn before_{table}_delete(dsl: &DSL<'_, T>, row: &{Struct}) -> Result<(), SpacetimeDSLError>`
 
 (e.g., `fn before_attribute_delete(dsl: &DSL<'_, T>, row: &Attribute) -> Result<(), SpacetimeDSLError>`)
 
 **after_delete** — React to deletion:
 
-`fn after_{table}_delete(dsl: &DSL<'_, T>, row: &{Table}) -> Result<(), SpacetimeDSLError>`
+`fn after_{table}_delete(dsl: &DSL<'_, T>, row: &{Struct}) -> Result<(), SpacetimeDSLError>`
 
 (e.g., `fn after_attribute_delete(dsl: &DSL<'_, T>, row: &Attribute) -> Result<(), SpacetimeDSLError>`)
 

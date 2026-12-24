@@ -70,7 +70,8 @@ pub struct SpacetimeDSLTable {
     /// at module level.
     pub deprecation_warnings: TokenStream,
     /// The `Create<Table>` struct the create method takes, or `Send<Table>` on an outbox. `None`
-    /// when the table has no create method.
+    /// when the table has no create method, or when that method asks for no column and no before
+    /// hook takes the struct.
     pub create_dsl_method_arg: Option<CreateDSLMethodArg>,
     /// The hooks `#[dsl(hook(...))]` declares.
     pub hooks: SpacetimeDSLMethodHooks,

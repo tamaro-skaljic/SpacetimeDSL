@@ -12,7 +12,6 @@ use {
         },
         internal::dsl::method::naming,
     },
-    ident_case::RenameRule,
     proc_macro2::TokenStream,
     quote::{format_ident, quote},
     std::collections::BTreeSet,
@@ -41,6 +40,7 @@ impl InsertedValue {
 
 pub fn build(
     table_accessor: &syn::Ident,
+    struct_name: &syn::Ident,
     singleton: Option<SingletonKind>,
     declared: &BTreeSet<HookKind>,
 ) -> SpacetimeDSLMethodHooks {
@@ -49,7 +49,12 @@ pub fn build(
     SpacetimeDSLMethodHooks {
         declared: declared
             .iter()
-            .map(|&kind| (kind, build_one(kind, table_accessor, inserted_value)))
+            .map(|&kind| {
+                (
+                    kind,
+                    build_one(kind, table_accessor, struct_name, inserted_value),
+                )
+            })
             .collect(),
     }
 }
@@ -57,13 +62,9 @@ pub fn build(
 fn build_one(
     HookKind { timing, operation }: HookKind,
     table_accessor: &syn::Ident,
+    struct_name: &syn::Ident,
     inserted_value: InsertedValue,
 ) -> SpacetimeDSLMethodHook {
-    let table_accessor_pascal_case = format_ident!(
-        "{}",
-        RenameRule::PascalCase.apply_to_field(table_accessor.to_string())
-    );
-
     let function_name = get_function_name(&timing, table_accessor, &operation);
 
     SpacetimeDSLMethodHook {
@@ -72,7 +73,7 @@ fn build_one(
         function_args: get_function_args(
             &timing,
             table_accessor,
-            &table_accessor_pascal_case,
+            struct_name,
             &operation,
             inserted_value,
         ),
@@ -80,7 +81,7 @@ fn build_one(
             &timing,
             &operation,
             table_accessor,
-            &table_accessor_pascal_case,
+            struct_name,
             inserted_value,
         ),
     }
@@ -122,7 +123,7 @@ pub fn operation_word(operation: Operation) -> &'static str {
 fn get_function_args(
     timing: &Timing,
     table_accessor: &syn::Ident,
-    table_accessor_pascal_case: &syn::Ident,
+    struct_name: &syn::Ident,
     operation: &Operation,
     inserted_value: InsertedValue,
 ) -> Vec<SpacetimeDSLArg> {
@@ -143,7 +144,7 @@ fn get_function_args(
                 build_dsl_function_arg(),
                 build_function_arg(
                     format_ident!("new_{table_accessor}"),
-                    quote! { #table_accessor_pascal_case },
+                    quote! { #struct_name },
                 ),
             ],
         },
@@ -162,7 +163,7 @@ fn get_function_args(
             build_dsl_function_arg(),
             build_function_arg(
                 format_ident!("new_{table_accessor}"),
-                quote! { &#table_accessor_pascal_case },
+                quote! { &#struct_name },
             ),
         ],
         // A soft deletion writes the row rather than removing it, so both its hooks take
@@ -171,29 +172,29 @@ fn get_function_args(
             build_dsl_function_arg(),
             build_function_arg(
                 format_ident!("old_{table_accessor}"),
-                quote! { &#table_accessor_pascal_case },
+                quote! { &#struct_name },
             ),
             build_function_arg(
                 format_ident!("new_{table_accessor}"),
-                quote! { #table_accessor_pascal_case },
+                quote! { #struct_name },
             ),
         ],
         (Timing::After, Operation::Update | Operation::SoftDelete) => vec![
             build_dsl_function_arg(),
             build_function_arg(
                 format_ident!("old_{table_accessor}"),
-                quote! { &#table_accessor_pascal_case },
+                quote! { &#struct_name },
             ),
             build_function_arg(
                 format_ident!("new_{table_accessor}"),
-                quote! { &#table_accessor_pascal_case },
+                quote! { &#struct_name },
             ),
         ],
         (_, Operation::Delete) => vec![
             build_dsl_function_arg(),
             build_function_arg(
                 format_ident!("old_{table_accessor}"),
-                quote! { &#table_accessor_pascal_case },
+                quote! { &#struct_name },
             ),
         ],
     }
@@ -203,7 +204,7 @@ fn get_return_type(
     timing: &Timing,
     operation: &Operation,
     table_accessor: &syn::Ident,
-    table_accessor_pascal_case: &syn::Ident,
+    struct_name: &syn::Ident,
     inserted_value: InsertedValue,
 ) -> TokenStream {
     let error_type = runtime::spacetimedsl_error_type();
@@ -212,7 +213,7 @@ fn get_return_type(
         (Timing::Before, Operation::Insert) => {
             let returned_type = match inserted_value {
                 InsertedValue::CreateRequest => naming::create_request_struct_name(table_accessor),
-                InsertedValue::WholeRow => table_accessor_pascal_case.clone(),
+                InsertedValue::WholeRow => struct_name.clone(),
             };
             quote! {
                 Result<#returned_type, #error_type>
@@ -226,7 +227,7 @@ fn get_return_type(
             }
         }
         (Timing::Before, Operation::Update | Operation::SoftDelete) => quote! {
-            Result<#table_accessor_pascal_case, #error_type>
+            Result<#struct_name, #error_type>
         },
         _ => quote! {
             Result<(), #error_type>

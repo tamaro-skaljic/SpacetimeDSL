@@ -20,6 +20,7 @@ pub mod err_macro_test;
 pub mod file_storage_test;
 pub mod hand_written_wrapper_test;
 pub mod hash_index_test;
+pub mod hook_signature_test;
 pub mod hook_trait_name_test;
 pub mod mutual_reference_cascade_test;
 #[cfg(test)]
@@ -103,6 +104,7 @@ test_groups! {
     hand_written_wrapper_test => hand_written_wrapper_test::run_tests,
     hash_index_test => hash_index_test::run_tests,
     table_level_index_foreign_key_test => table_level_index_foreign_key_test::run_tests,
+    hook_signature_test => hook_signature_test::run_tests,
     hook_trait_name_test => hook_trait_name_test::run_tests,
     primary_key_foreign_key_cascade_test => primary_key_foreign_key_cascade_test::run_tests,
     cascade_hook_error_test => cascade_hook_error_test::run_tests,
